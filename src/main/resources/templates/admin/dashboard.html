@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Tổng quan Quản trị Võ đường', 'admin-dashboard', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Tổng quan Quản trị &amp; Báo cáo Vận hành</h2>
+            <p class="page-header__subtitle">
+                Tổng hợp doanh thu thực thu, tỷ lệ lấp đầy lớp học, khối lượng giảng dạy và đánh giá đội ngũ Võ sư / HLV.
+            </p>
+        </div>
+        <div class="table-actions">
+            <a class="btn btn--secondary btn--sm" th:href="@{/admin/refunds}">Duyệt hoàn tiền</a>
+            <a class="btn btn--secondary btn--sm" th:href="@{/admin/promotions}">Duyệt lên đai</a>
+            <a class="btn btn--primary btn--sm" th:href="@{/admin/classes}">Quản lý Lớp học</a>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <article class="kpi-card">
+            <span class="kpi-card__label">Tổng doanh thu đã thu</span>
+            <strong class="kpi-card__value tabular-nums"
+                    th:text="${#numbers.formatDecimal(dashboard.revenueReport.totalPaidRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong>
+            <span class="kpi-card__sub tabular-nums"
+                  th:text="'Tháng này: ' + ${#numbers.formatDecimal(dashboard.revenueReport.currentMonthRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label">Công nợ chưa thanh toán</span>
+            <strong class="kpi-card__value tabular-nums"
+                    th:text="${#numbers.formatDecimal(dashboard.revenueReport.unpaidOutstandingAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong>
+            <span class="kpi-card__sub">Hóa đơn đang chờ thanh toán</span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label">Học viên &amp; HLV hoạt động</span>
+            <strong class="kpi-card__value tabular-nums"
+                    th:text="${dashboard.totalActiveStudents} + ' HV · ' + ${dashboard.totalActiveInstructors} + ' HLV'">0</strong>
+            <span class="kpi-card__sub tabular-nums" th:text="${dashboard.openOrActiveClasses} + ' lớp cố định đang mở'"></span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label">Chờ xử lý nghiệp vụ</span>
+            <strong class="kpi-card__value tabular-nums"
+                    th:text="${dashboard.pendingPromotionApprovals} + ' lên đai · ' + ${dashboard.pendingRefundRequests} + ' hoàn tiền'">0</strong>
+            <span class="kpi-card__sub tabular-nums" th:text="${dashboard.openTrialRequests} + ' yêu cầu học thử mới/đang tư vấn'"></span>
+        </article>
+    </div>
+
+    <div class="dashboard-two-col">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Doanh thu theo Bộ môn võ</h3>
+            </div>
+            <div class="card__body">
+                <div class="bar-list" th:if="${!#lists.isEmpty(dashboard.revenueReport.martialArtBreakdown)}">
+                    <div class="bar-row" th:each="item : ${dashboard.revenueReport.martialArtBreakdown}">
+                        <div class="bar-row__head">
+                            <strong th:text="${item.martialArtName}">Taekwondo</strong>
+                            <span class="tabular-nums text-sm"
+                                  th:text="${#numbers.formatDecimal(item.revenue, 0, 'COMMA', 0, 'POINT')} + ' đ (' + ${item.invoiceCount} + ' HĐ)'"></span>
+                        </div>
+                        <progress class="metric-progress"
+                                  max="100"
+                                  th:value="${item.barPercent}"
+                                  th:attr="aria-label='Tỷ trọng doanh thu bộ môn ' + ${item.martialArtName}"></progress>
+                    </div>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.revenueReport.martialArtBreakdown)}">
+                    Chưa có hóa đơn đã thanh toán nào để thống kê doanh thu.
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Doanh thu theo Tháng</h3>
+            </div>
+            <div class="card__body">
+                <div class="bar-list" th:if="${!#lists.isEmpty(dashboard.revenueReport.monthlyBreakdown)}">
+                    <div class="bar-row" th:each="item : ${dashboard.revenueReport.monthlyBreakdown}">
+                        <div class="bar-row__head">
+                            <strong class="mono" th:text="${item.yearMonthLabel}">2026-12</strong>
+                            <span class="tabular-nums text-sm"
+                                  th:text="${#numbers.formatDecimal(item.revenue, 0, 'COMMA', 0, 'POINT')} + ' đ (' + ${item.invoiceCount} + ' HĐ)'"></span>
+                        </div>
+                        <progress class="metric-progress metric-progress--jade"
+                                  max="100"
+                                  th:value="${item.barPercent}"
+                                  th:attr="aria-label='Tỷ trọng doanh thu tháng ' + ${item.yearMonthLabel}"></progress>
+                    </div>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.revenueReport.monthlyBreakdown)}">
+                    Chưa có dữ liệu doanh thu theo tháng.
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="dashboard-two-col">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Tỷ lệ lấp đầy Lớp học cố định</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.classOccupancies)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Lớp học</th>
+                            <th>Sĩ số</th>
+                            <th>Mức lấp đầy</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="cls : ${dashboard.classOccupancies}">
+                            <td>
+                                <strong th:text="${cls.className}"></strong>
+                                <div class="text-xs text-muted" th:text="${cls.classCode} + ' · ' + ${cls.martialArtName}"></div>
+                            </td>
+                            <td class="tabular-nums" th:text="${cls.activeStudents} + ' / ' + ${cls.maxStudents}"></td>
+                            <td>
+                                <div class="bar-row">
+                                    <progress class="metric-progress"
+                                              max="100"
+                                              th:value="${cls.occupancyPercent}"
+                                              th:attr="aria-label='Tỷ lệ lấp đầy lớp ' + ${cls.className}"></progress>
+                                    <span class="text-xs text-muted tabular-nums" th:text="${cls.occupancyPercent} + '%'"></span>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.classOccupancies)}">
+                    Chưa có lớp cố định đang mở.
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Khối lượng Giảng dạy &amp; Đánh giá HLV</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.instructorWorkloads)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Huấn luyện viên</th>
+                            <th>Buổi nhóm (30 ngày)</th>
+                            <th>Buổi 1-1</th>
+                            <th>Đánh giá</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="hlv : ${dashboard.instructorWorkloads}">
+                            <td>
+                                <strong th:text="${hlv.instructorName}"></strong>
+                                <div class="mono text-xs text-muted" th:text="${hlv.instructorCode}"></div>
+                            </td>
+                            <td class="tabular-nums" th:text="${hlv.groupSessionsCount}">0</td>
+                            <td class="tabular-nums" th:text="${hlv.privateSessionsCount}">0</td>
+                            <td class="tabular-nums">
+                                <span class="badge badge--jade"
+                                      th:if="${hlv.totalReviews > 0}"
+                                      th:text="${hlv.averageRating} + ' / 5 (' + ${hlv.totalReviews} + ')'"></span>
+                                <span class="text-xs text-muted" th:if="${hlv.totalReviews == 0}">Chưa có</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.instructorWorkloads)}">
+                    Chưa có dữ liệu khối lượng giảng dạy Huấn luyện viên.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

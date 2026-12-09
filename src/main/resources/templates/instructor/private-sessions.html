@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{instructor.private.pageTitle}, 'instructor-private-sessions', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{instructor.private.heading}">Yêu cầu &amp; Lịch Kèm riêng 1-1</h1>
+            <p class="page-header__subtitle" th:text="#{instructor.private.subtitle}">
+                Duyệt yêu cầu đặt lịch (hệ thống tự động kiểm tra trùng lịch), hoàn thành buổi tập và ghi nhận xét chuyên môn.
+            </p>
+        </div>
+        <a class="btn btn--secondary btn--sm" th:href="@{/instructor/availabilities}"
+           th:text="#{instructor.private.settingsBtn}">Cài đặt lịch rảnh 1-1</a>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title">
+                <span th:text="#{instructor.private.listTitle}">Danh sách buổi kèm riêng</span> (<span class="tabular-nums" th:text="${#lists.size(privateView.sessions)}">0</span>)
+            </h3>
+            <span class="badge"
+                  th:classappend="${privateView.acceptingPrivate} ? ' badge--jade' : ' badge--neutral'"
+                  th:text="${privateView.acceptingPrivate} ? #{instructor.avail.statusOpen} : #{instructor.avail.statusPaused}"></span>
+        </div>
+        <div class="card__body">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(privateView.sessions)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{student.dashboard.nextGroup.colDateTime}">Ngày &amp; Giờ</th>
+                        <th th:text="#{instructor.private.colStudentArt}">Học viên &amp; Bộ môn</th>
+                        <th th:text="#{instructor.private.colFormatRoom}">Hình thức &amp; Phòng</th>
+                        <th th:text="#{common.status}">Trạng thái</th>
+                        <th th:text="#{instructor.private.colActions}">Thao tác nghiệp vụ</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ps : ${privateView.sessions}">
+                        <td class="tabular-nums">
+                            <strong th:text="${#temporals.format(ps.sessionDate, 'dd/MM/yyyy')}"></strong>
+                            <div class="text-xs text-muted" th:text="${@i18n.dayOfWeek(ps.sessionDate)} + ' · ' + ${ps.timeRangeLabel}"></div>
+                        </td>
+                        <td>
+                            <strong th:text="${ps.studentName}"></strong>
+                            <span class="mono text-xs text-muted" th:text="'(' + ${ps.studentCode} + ')'"></span>
+                            <div class="text-xs text-muted" th:text="#{instructor.private.artPrefix(${ps.martialArtName})}"></div>
+                            <div class="text-xs text-muted" th:if="${ps.goalNote != null}"
+                                 th:text="#{instructor.private.goalPrefix(${ps.goalNote})}"></div>
+                        </td>
+                        <td>
+                            <div th:if="${ps.enrollmentId != null}">
+                                <span class="badge badge--jade" th:text="#{student.private.list.badgePackage}">Dùng gói 1-1</span>
+                                <div class="text-xs text-muted" th:text="${ps.packageName}"></div>
+                            </div>
+                            <div th:if="${ps.enrollmentId == null}">
+                                <span class="badge badge--accent" th:text="#{instructor.private.badgeSingleHourly}">Đặt lẻ theo giờ</span>
+                                <div class="text-xs text-muted" th:if="${ps.invoiceCode != null}">
+                                    <span class="mono" th:text="${ps.invoiceCode}"></span>
+                                    ·
+                                    <span class="tabular-nums"
+                                          th:text="${#numbers.formatDecimal(ps.invoiceTotalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                                </div>
+                            </div>
+                            <div class="text-xs text-muted" th:if="${ps.roomName != null}"
+                                 th:text="#{student.private.list.roomPrefix(${ps.roomName})}"></div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${ps.status.name() == 'CONFIRMED' or ps.status.name() == 'COMPLETED'} ? ' badge--jade' :
+                                                  (${ps.status.name() == 'PENDING'} ? ' badge--accent' :
+                                                  (${ps.status.name() == 'AWAITING_PAYMENT'} ? ' badge--info' : ' badge--danger'))"
+                                  th:text="${@i18n.label(ps.status)}"></span>
+                            <div class="text-xs text-muted" th:if="${ps.instructorFeedback != null}"
+                                 th:text="#{instructor.private.feedbackPrefix(${ps.instructorFeedback})}"></div>
+                            <div class="text-xs text-muted" th:if="${ps.cancelReason != null}"
+                                 th:text="#{instructor.private.reasonPrefix(${ps.cancelReason})}"></div>
+                        </td>
+                        <td>
+                            <div class="action-stack" th:if="${ps.status.name() == 'PENDING'}">
+                                <form th:action="@{/instructor/private-sessions/{id}/confirm(id=${ps.id})}"
+                                      method="post"
+                                      class="inline-action-form"
+                                      data-prevent-double-submit>
+                                    <span class="badge badge--info"
+                                          th:if="${#lists.size(privateView.activeRooms) == 1}"
+                                          th:text="#{instructor.private.autoRoom(${privateView.activeRooms[0].name})}">Phòng kèm riêng 1-1</span>
+                                    <select name="roomId"
+                                            class="form-control form-control--sm"
+                                            th:aria-label="#{instructor.private.roomSelectAria}"
+                                            th:if="${#lists.size(privateView.activeRooms) > 1}">
+                                        <option value="" th:text="#{instructor.private.roomAutoOption}">Tự động chọn phòng kèm 1-1 trống</option>
+                                        <option th:each="room : ${privateView.activeRooms}"
+                                                th:value="${room.id}"
+                                                th:text="${room.name} + ' (' + ${room.code} + ')'"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn--primary btn--sm"
+                                            th:attr="data-loading-text=#{instructor.private.confirming}"
+                                            th:text="#{instructor.private.confirmBtn}">
+                                        Xác nhận
+                                    </button>
+                                </form>
+                                <form th:action="@{/instructor/private-sessions/{id}/reject(id=${ps.id})}"
+                                      method="post"
+                                      class="inline-action-form">
+                                    <input type="text" name="reason" class="form-control form-control--sm"
+                                           th:placeholder="#{instructor.private.rejectPlaceholder}" th:aria-label="#{instructor.private.rejectAria}">
+                                    <button type="submit" class="btn btn--danger-ghost btn--sm" th:text="#{instructor.private.rejectBtn}">Từ chối</button>
+                                </form>
+                            </div>
+
+                            <div class="action-stack" th:if="${ps.status.name() == 'CONFIRMED'}">
+                                <form th:if="${ps.attendanceActionAllowed}"
+                                      th:action="@{/instructor/private-sessions/{id}/complete(id=${ps.id})}"
+                                      method="post"
+                                      class="inline-action-form"
+                                      data-prevent-double-submit>
+                                    <input type="text" name="feedback" class="form-control form-control--sm"
+                                           th:placeholder="#{instructor.private.feedbackPlaceholder}" th:aria-label="#{instructor.private.feedbackAria}">
+                                    <button type="submit" class="btn btn--primary btn--sm"
+                                            th:attr="data-loading-text=#{profile.edit.saving}"
+                                            th:text="#{instructor.private.completeBtn}">
+                                        Hoàn thành
+                                    </button>
+                                </form>
+                                <span class="text-xs text-muted"
+                                      th:if="${!ps.attendanceActionAllowed and !ps.attendanceWindowExpired}"
+                                      th:text="#{instructor.private.opensAt(${#temporals.format(ps.sessionDate, 'dd/MM')}, ${ps.startTime})}">
+                                    Chưa đến giờ tập
+                                </span>
+                                <span class="text-xs text-muted"
+                                      th:if="${ps.attendanceWindowExpired}"
+                                      th:text="#{instructor.private.windowExpired}">
+                                    Đã quá hạn 48h · Liên hệ Quản trị viên để chốt buổi
+                                </span>
+                                <div class="table-actions">
+                                    <form th:if="${ps.attendanceActionAllowed}"
+                                          th:action="@{/instructor/private-sessions/{id}/no-show(id=${ps.id})}" method="post">
+                                        <button type="submit" class="btn btn--secondary btn--sm" th:text="#{instructor.private.noShowBtn}">HV vắng mặt</button>
+                                    </form>
+                                    <form th:if="${ps.instructorCancelAllowed}"
+                                          th:action="@{/instructor/private-sessions/{id}/cancel(id=${ps.id})}"
+                                          method="post"
+                                          class="inline-action-form">
+                                        <input type="text" name="reason" class="form-control form-control--sm"
+                                               th:placeholder="#{instructor.private.busyPlaceholder}" th:aria-label="#{instructor.private.busyAria}">
+                                        <button type="submit" class="btn btn--danger-ghost btn--sm" th:text="#{instructor.private.busyBtn}">Báo bận</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="action-stack" th:if="${ps.status.name() == 'AWAITING_PAYMENT'}">
+                                <span class="text-xs text-muted" th:if="${ps.invoiceDueDate != null}"
+                                      th:text="#{instructor.private.awaitingPaymentBefore(${#temporals.format(ps.invoiceDueDate, 'dd/MM HH:mm')})}"></span>
+                                <form th:if="${ps.instructorCancelAllowed}"
+                                      th:action="@{/instructor/private-sessions/{id}/cancel(id=${ps.id})}"
+                                      method="post"
+                                      class="inline-action-form">
+                                    <input type="text" name="reason" class="form-control form-control--sm"
+                                           th:placeholder="#{instructor.private.busyPlaceholder}" th:aria-label="#{instructor.private.busyAria}">
+                                    <button type="submit" class="btn btn--danger-ghost btn--sm" th:text="#{instructor.private.busyBtn}">Báo bận</button>
+                                </form>
+                            </div>
+
+                            <div class="action-stack"
+                                 th:if="${ps.status.name() == 'COMPLETED' or ps.status.name() == 'NO_SHOW'}">
+                                <form th:if="${ps.instructorStatusAdjustAllowed}"
+                                      th:action="@{/instructor/private-sessions/{id}/adjust-status(id=${ps.id})}"
+                                      method="post"
+                                      class="inline-action-form"
+                                      data-prevent-double-submit>
+                                    <select name="targetStatus" class="form-control form-control--sm" th:aria-label="#{instructor.private.adjustAria}" required>
+                                        <option th:each="st : ${adjustableStatuses}"
+                                                th:value="${st}"
+                                                th:selected="${st == ps.status}"
+                                                th:text="${@i18n.label(st)}"></option>
+                                    </select>
+                                    <input type="text" name="reason" class="form-control form-control--sm"
+                                           th:placeholder="#{instructor.private.adjustReasonPlaceholder}"
+                                           th:aria-label="#{instructor.private.adjustReasonAria}"
+                                           maxlength="250"
+                                           required>
+                                    <button type="submit" class="btn btn--secondary btn--sm"
+                                            th:attr="data-loading-text=#{profile.edit.saving}"
+                                            th:text="#{instructor.private.adjustBtn}">
+                                        Điều chỉnh
+                                    </button>
+                                </form>
+                                <span class="text-xs text-muted" th:unless="${ps.instructorStatusAdjustAllowed}"
+                                      th:text="#{instructor.private.adjustExpired}">
+                                    Đã quá hạn 48h · Liên hệ Quản trị viên để điều chỉnh
+                                </span>
+                            </div>
+
+                            <span class="text-xs text-muted"
+                                  th:if="${ps.status.name() != 'PENDING' and ps.status.name() != 'CONFIRMED' and ps.status.name() != 'AWAITING_PAYMENT' and ps.status.name() != 'COMPLETED' and ps.status.name() != 'NO_SHOW'}"
+                                  th:text="#{instructor.private.closed}">
+                                Đã đóng
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(privateView.sessions)}" th:text="#{instructor.private.empty}">
+                Chưa có yêu cầu hoặc buổi kèm riêng 1-1 nào. Hãy đảm bảo bạn đã khai báo khung giờ rảnh để học viên có thể đặt lịch.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/dashboard-layout :: layout('Điều phối Buổi học & Dạy thay', 'staff-sessions', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Điều phối Buổi học &amp; Gán Thầy dạy thay</h2>
+            <p class="page-header__subtitle">
+                Theo dõi lịch dạy lớp cố định sắp tới và phân công Huấn luyện viên dạy thay (hệ thống tự động kiểm tra chuyên môn và lịch trống của HLV).
+            </p>
+        </div>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title" data-auto-filter-sync="title">
+                Lịch buổi học từ ngày <span class="tabular-nums" th:text="${#temporals.format(selectedFromDate, 'dd/MM/yyyy')}"></span>
+                (<span class="tabular-nums" th:text="${#lists.size(sessions)}">0</span> buổi)
+            </h3>
+            <form th:action="@{/staff/sessions}" method="get" class="table-actions" data-auto-filter-form>
+                <input type="date" name="fromDate" class="form-control tabular-nums"
+                       th:value="${selectedFromDate}" aria-label="Từ ngày">
+                <select name="martialArtId" class="form-control" aria-label="Lọc theo bộ môn">
+                    <option value="">Tất cả bộ môn</option>
+                    <option th:each="art : ${martialArts}"
+                            th:value="${art.id}"
+                            th:selected="${selectedMartialArtId != null and selectedMartialArtId == art.id}"
+                            th:text="${art.name}"></option>
+                </select>
+                <button type="submit" class="btn btn--secondary btn--sm">Lọc lịch</button>
+            </form>
+        </div>
+        <div class="card__body" data-auto-filter-target="staff-sessions">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(sessions)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Ngày &amp; Giờ</th>
+                        <th>Lớp học</th>
+                        <th>Phòng tập</th>
+                        <th>HLV phụ trách buổi</th>
+                        <th>Trạng thái</th>
+                        <th>Gán Thầy dạy thay</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ses : ${sessions}">
+                        <td class="tabular-nums">
+                            <strong th:text="${#temporals.format(ses.sessionDate, 'dd/MM/yyyy')}">01/12/2026</strong>
+                            <div class="text-xs text-muted" th:text="${ses.dayOfWeekLabel} + ' · ' + ${ses.timeRangeLabel}"></div>
+                        </td>
+                        <td>
+                            <div class="mono text-xs text-muted" th:text="${ses.classCode}">CODE</div>
+                            <strong th:text="${ses.className}">Tên lớp</strong>
+                            <div class="text-xs text-muted" th:text="${ses.martialArtName}">Bộ môn</div>
+                        </td>
+                        <td th:text="${ses.roomName}">Sàn A</td>
+                        <td>
+                            <span th:text="${ses.instructorName}">Tên HLV</span>
+                            <span class="badge badge--accent" th:if="${ses.substituteInstructor}">Dạy thay</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${ses.status.name() == 'SCHEDULED'} ? ' badge--jade' :
+                                                  (${ses.status.name() == 'COMPLETED'} ? ' badge--info' : ' badge--danger')"
+                                  th:text="${ses.status.displayName}">Đã lên lịch</span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a sec:authorize="hasRole('ADMIN')"
+                                   th:if="${ses.status.name() != 'CANCELLED'}"
+                                   th:href="@{/admin/sessions/{sid}/attendance(sid=${ses.id},returnTo='staff-sessions')}"
+                                   class="btn btn--secondary btn--sm">Điểm danh</a>
+                                <form th:if="${ses.status.name() == 'SCHEDULED'}"
+                                      th:action="@{/staff/sessions/{sid}/substitute(sid=${ses.id})}"
+                                      method="post"
+                                      class="table-actions"
+                                      data-prevent-double-submit>
+                                    <select name="instructorProfileId" class="form-control" aria-label="Chọn HLV dạy thay" required>
+                                        <option th:each="hlv : ${instructorsByMartialArt[ses.martialArtId]}"
+                                                th:value="${hlv.instructorProfileId}"
+                                                th:selected="${hlv.instructorProfileId == ses.instructorProfileId}"
+                                                th:text="${hlv.fullName} + ' (' + ${hlv.instructorCode} + ')'"></option>
+                                    </select>
+                                    <input type="text" name="note" class="form-control" aria-label="Lý do dạy thay" placeholder="Lý do dạy thay..." maxlength="500">
+                                    <button type="submit" class="btn btn--primary btn--sm" data-loading-text="Đang lưu...">Lưu</button>
+                                </form>
+                                <span class="text-xs text-muted" th:if="${ses.status.name() == 'CANCELLED'}">—</span>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(sessions)}">
+                Không có buổi học nào từ mốc ngày đã chọn.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

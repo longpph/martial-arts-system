@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Thang đai', 'admin-belt-ranks', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Cấu hình Thang đai</h2>
+            <p class="page-header__subtitle">
+                Chỉ áp dụng cho các bộ môn có hệ thống thang đai; cấu hình thứ tự cấp bậc, màu đai và điều kiện xét lên đai.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-split">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="${editId != null} ? 'Cập nhật Cấp đai' : 'Thêm Cấp đai mới'">Thêm Cấp đai</h3>
+                <a class="btn btn--ghost btn--sm" th:if="${editId != null}" th:href="@{/admin/belt-ranks}">Hủy sửa</a>
+            </div>
+            <div class="card__body">
+                <form th:action="${editId != null} ? @{/admin/belt-ranks/{id}(id=${editId})} : @{/admin/belt-ranks}"
+                      th:object="${beltRankForm}"
+                      method="post"
+                      novalidate
+                      data-prevent-double-submit>
+
+                    <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <p class="error-summary__title">Vui lòng kiểm tra lại dữ liệu:</p>
+                        <ul class="error-summary__list">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="br-art">
+                            Bộ môn (có thang đai) <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <select id="br-art" class="form-control" th:field="*{martialArtId}" required>
+                            <option value="">-- Chọn bộ môn --</option>
+                            <option th:each="art : ${beltArts}" th:value="${art.id}" th:text="${art.name}"></option>
+                        </select>
+                        <span class="form-error" th:if="${#fields.hasErrors('martialArtId')}" th:errors="*{martialArtId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="br-name">
+                            Tên cấp đai <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="br-name" type="text" class="form-control" th:field="*{name}"
+                               placeholder="VD: Đai Vàng" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="br-level">
+                                Cấp bậc <span class="form-required" aria-hidden="true">*</span>
+                            </label>
+                            <input id="br-level" type="number" min="1" class="form-control tabular-nums"
+                                   th:field="*{levelOrder}" required>
+                            <span class="form-error" th:if="${#fields.hasErrors('levelOrder')}" th:errors="*{levelOrder}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="br-color">Mã màu Hex</label>
+                            <input id="br-color" type="text" class="form-control mono" th:field="*{colorHex}"
+                                   placeholder="#EAB308">
+                            <span class="form-error" th:if="${#fields.hasErrors('colorHex')}" th:errors="*{colorHex}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="br-sessions">Buổi tối thiểu</label>
+                            <input id="br-sessions" type="number" min="0" class="form-control tabular-nums"
+                                   th:field="*{minSessionsRequired}" required>
+                            <span class="form-error" th:if="${#fields.hasErrors('minSessionsRequired')}" th:errors="*{minSessionsRequired}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="br-months">Tháng tối thiểu</label>
+                            <input id="br-months" type="number" min="0" class="form-control tabular-nums"
+                                   th:field="*{minMonthsRequired}" required>
+                            <span class="form-error" th:if="${#fields.hasErrors('minMonthsRequired')}" th:errors="*{minMonthsRequired}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="br-desc">Yêu cầu kỹ thuật</label>
+                        <textarea id="br-desc" class="form-control" th:field="*{description}"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block" data-loading-text="Đang lưu...">
+                        <span th:text="${editId != null} ? 'Lưu cập nhật' : 'Thêm cấp đai'">Lưu</span>
+                    </button>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Danh sách Cấp đai</h3>
+                <form class="table-actions" th:action="@{/admin/belt-ranks}" method="get" data-auto-filter-form>
+                    <label class="sr-only" for="filter-art">Lọc theo bộ môn</label>
+                    <select id="filter-art" name="martialArtId" class="form-control">
+                        <option value="">Tất cả bộ môn có đai</option>
+                        <option th:each="art : ${beltArts}"
+                                th:value="${art.id}"
+                                th:text="${art.name}"
+                                th:selected="${selectedMartialArtId != null and selectedMartialArtId == art.id}"></option>
+                    </select>
+                    <button type="submit" class="btn btn--secondary btn--sm">Lọc</button>
+                </form>
+            </div>
+            <div class="card__body" data-auto-filter-target="admin-belt-ranks">
+
+                <div class="table-wrap" th:if="${!#lists.isEmpty(beltRanks)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Bộ môn</th>
+                            <th>Cấp</th>
+                            <th>Cấp đai</th>
+                            <th>ĐK xét lên đai</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="rank : ${beltRanks}">
+                            <td th:text="${rank.martialArt.name}">Taekwondo</td>
+                            <td class="tabular-nums" th:text="'Cấp ' + ${rank.levelOrder}">Cấp 1</td>
+                            <td>
+                                <span th:replace="~{fragments/belt-badge :: beltBadge(${rank.name}, ${rank.colorHex})}"></span>
+                            </td>
+                            <td class="tabular-nums text-sm text-muted"
+                                th:text="${rank.minSessionsRequired} + ' buổi · ' + ${rank.minMonthsRequired} + ' tháng'">
+                                24 buổi · 3 tháng
+                            </td>
+                            <td>
+                                <a class="btn btn--secondary btn--sm"
+                                   th:href="@{/admin/belt-ranks(martialArtId=${rank.martialArt.id},editId=${rank.id})}">Sửa</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(beltRanks)}">
+                    Chưa có cấp đai nào cho bộ lọc hiện tại.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

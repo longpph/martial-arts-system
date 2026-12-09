@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{instructor.dashboard.pageTitle}, 'instructor-dashboard', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div class="instructor-dashboard-identity">
+            <div class="profile-avatar profile-avatar--inline">
+                <img class="profile-avatar__img"
+                     th:if="${dashboard.avatarUrl != null}"
+                     th:src="@{${dashboard.avatarUrl}}"
+                     th:alt="#{instructor.dashboard.avatarAlt(${dashboard.instructorName})}">
+                <span th:if="${dashboard.avatarUrl == null}"
+                      th:text="${#strings.toUpperCase(#strings.substring(dashboard.instructorName, 0, 1))}"
+                      aria-hidden="true">H</span>
+            </div>
+            <div>
+                <h1 class="page-header__title" th:text="#{instructor.dashboard.greeting(${dashboard.instructorName})}">Tổng quan HLV</h1>
+                <p class="page-header__subtitle">
+                    <span th:text="#{instructor.dashboard.codePrefix}">Mã HLV</span>
+                    <span class="mono" th:text="${dashboard.instructorCode}">HLV</span>
+                    <span th:text="#{instructor.dashboard.subtitleSuffix}"> · Tổng quan lịch đứng lớp, yêu cầu kèm riêng 1-1 và học viên đủ điều kiện đề xuất lên đai.</span>
+                </p>
+            </div>
+        </div>
+        <div class="table-actions">
+            <a class="btn btn--ghost btn--sm" th:href="@{/profile}" th:text="#{instructor.dashboard.btnProfile}">Hồ sơ &amp; Ảnh đại diện</a>
+            <a class="btn btn--secondary btn--sm" th:href="@{/instructor/students}" th:text="#{instructor.dashboard.btnStudents}">Học viên của tôi</a>
+            <a class="btn btn--secondary btn--sm" th:href="@{/instructor/availabilities}" th:text="#{instructor.dashboard.btnAvailability}">Lịch rảnh 1-1</a>
+            <a class="btn btn--primary btn--sm" th:href="@{/instructor/promotions}" th:text="#{instructor.dashboard.btnPromotions}">Đề xuất lên đai</a>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <article class="kpi-card">
+            <span class="kpi-card__label" th:text="#{instructor.dashboard.kpi.groupSessions}">Buổi lớp nhóm sắp tới</span>
+            <strong class="kpi-card__value tabular-nums" th:text="${dashboard.upcomingGroupSessionsCount}">0</strong>
+            <span class="kpi-card__sub" th:text="#{instructor.dashboard.kpi.groupSessionsSub}">Gồm lớp chính &amp; dạy thay</span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label" th:text="#{instructor.dashboard.kpi.pendingPrivate}">Yêu cầu 1-1 chờ duyệt</span>
+            <strong class="kpi-card__value tabular-nums" th:text="${dashboard.pendingPrivateRequestsCount}">0</strong>
+            <span class="kpi-card__sub tabular-nums" th:text="#{instructor.dashboard.kpi.pendingPrivateSub(${dashboard.confirmedPrivateSessionsCount})}"></span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label" th:text="#{instructor.dashboard.kpi.eligibleCandidates}">Học viên đủ chuẩn lên đai</span>
+            <strong class="kpi-card__value tabular-nums" th:text="${dashboard.eligiblePromotionCandidatesCount}">0</strong>
+            <span class="kpi-card__sub" th:text="#{instructor.dashboard.kpi.eligibleCandidatesSub}">Đủ điều kiện xét lên đai</span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label" th:text="#{instructor.dashboard.kpi.rating}">Đánh giá từ học viên</span>
+            <strong class="kpi-card__value tabular-nums"
+                    th:text="${dashboard.ratingSummary.totalReviews > 0 ? (dashboard.ratingSummary.averageRating + ' / 5') : '—'}">—</strong>
+            <span class="kpi-card__sub tabular-nums" th:text="#{instructor.dashboard.kpi.ratingSub(${dashboard.ratingSummary.totalReviews})}"></span>
+        </article>
+    </div>
+
+    <div class="dashboard-two-col">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{instructor.dashboard.upcomingGroup.title}">Lịch dạy Lớp nhóm sắp tới</h3>
+                <a class="btn btn--ghost btn--sm" th:href="@{/instructor/sessions}" th:text="#{instructor.dashboard.upcomingGroup.viewAll}">Xem tất cả</a>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.upcomingGroupSessions)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.dashboard.nextGroup.colDateTime}">Ngày &amp; Giờ</th>
+                            <th th:text="#{student.dashboard.nextGroup.colClass}">Lớp học</th>
+                            <th th:text="#{instructor.dashboard.upcomingGroup.colAttendance}">Điểm danh</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ses : ${dashboard.upcomingGroupSessions}">
+                            <td class="tabular-nums">
+                                <strong th:text="${#temporals.format(ses.sessionDate, 'dd/MM/yyyy')}"></strong>
+                                <div class="text-xs text-muted" th:text="${ses.timeRangeLabel}"></div>
+                            </td>
+                            <td>
+                                <strong th:text="${ses.className}"></strong>
+                                <div class="text-xs text-muted" th:text="${ses.roomName}"></div>
+                            </td>
+                            <td>
+                                <a class="btn btn--secondary btn--sm"
+                                   th:href="@{/instructor/sessions/{id}/attendance(id=${ses.id})}"
+                                   th:text="#{instructor.dashboard.upcomingGroup.openAttendance}">Mở điểm danh</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.upcomingGroupSessions)}"
+                     th:text="#{instructor.dashboard.upcomingGroup.empty}">
+                    Chưa có buổi lớp nhóm nào sắp tới.
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{instructor.dashboard.pendingPrivate.title}">Yêu cầu Kèm riêng 1-1 chờ xác nhận</h3>
+                <a class="btn btn--ghost btn--sm" th:href="@{/instructor/private-sessions}" th:text="#{student.dashboard.nextPrivate.link}">Quản lý 1-1</a>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.pendingPrivateSessions)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.dashboard.nextGroup.colDateTime}">Ngày &amp; Giờ</th>
+                            <th th:text="#{instructor.dashboard.pendingPrivate.colStudentArt}">Học viên &amp; Môn</th>
+                            <th th:text="#{instructor.dashboard.pendingPrivate.colFormat}">Hình thức</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ps : ${dashboard.pendingPrivateSessions}">
+                            <td class="tabular-nums">
+                                <strong th:text="${#temporals.format(ps.sessionDate, 'dd/MM/yyyy')}"></strong>
+                                <div class="text-xs text-muted" th:text="${ps.timeRangeLabel}"></div>
+                            </td>
+                            <td>
+                                <strong th:text="${ps.studentName}"></strong>
+                                <div class="text-xs text-muted" th:text="${ps.martialArtName}"></div>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ps.enrollmentId != null} ? ' badge--jade' : ' badge--accent'"
+                                      th:text="${ps.enrollmentId != null} ? #{instructor.dashboard.pendingPrivate.badgePackage} : #{student.private.list.badgeSingle}"></span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.pendingPrivateSessions)}"
+                     th:text="#{instructor.dashboard.pendingPrivate.empty}">
+                    Không có yêu cầu kèm riêng 1-1 nào đang chờ duyệt.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

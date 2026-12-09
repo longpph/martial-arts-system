@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{student.belts.pageTitle}, 'student-belts', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{student.belts.heading}">Tiến độ Cấp đai &amp; Thông báo Lên đai</h1>
+            <p class="page-header__subtitle" th:text="#{student.belts.subtitle}">
+                Theo dõi số buổi tập tích lũy theo từng bộ môn có hệ thống đai (được bảo toàn kể cả khi bạn chuyển lớp). Kiểm tra lên đai diễn ra miễn phí cuối buổi tập theo đề xuất của HLV.
+            </p>
+        </div>
+    </div>
+
+    <div class="profile-stack">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{student.belts.currentTitle}">Cấp đai hiện tại &amp; Mục tiêu kế tiếp</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(beltsView.currentBeltsProgress)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.belts.colArt}">Bộ môn</th>
+                            <th th:text="#{student.belts.colCurrentBelt}">Đai hiện tại</th>
+                            <th th:text="#{student.belts.colAchievedCert}">Ngày đạt &amp; Chứng chỉ</th>
+                            <th th:text="#{student.belts.colNextGoal}">Mục tiêu kế tiếp</th>
+                            <th th:text="#{student.belts.colProgress}">Tiến độ tích lũy</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="bp : ${beltsView.currentBeltsProgress}">
+                            <td><strong th:text="${bp.martialArtName}"></strong></td>
+                            <td>
+                                <span th:replace="~{fragments/belt-badge :: beltBadge(${bp.currentBeltName}, ${bp.currentBeltColorHex})}"></span>
+                            </td>
+                            <td class="tabular-nums text-sm">
+                                <div th:text="${#temporals.format(bp.achievedDate, 'dd/MM/yyyy')}"></div>
+                                <div class="mono text-xs text-muted" th:if="${bp.certificateCode != null}" th:text="${bp.certificateCode}"></div>
+                            </td>
+                            <td>
+                                <span th:if="${bp.nextBeltName != null}"
+                                      th:replace="~{fragments/belt-badge :: beltBadge(${bp.nextBeltName}, ${bp.nextBeltColorHex})}"></span>
+                                <span class="badge badge--jade" th:if="${bp.nextBeltName == null}" th:text="#{student.belts.highestRank}">Cấp đai cao nhất</span>
+                            </td>
+                            <td class="tabular-nums text-sm">
+                                <div th:if="${bp.nextBeltName != null}">
+                                    <div th:text="#{student.belts.sessionsProgress(${bp.attendedSessionsSinceBelt}, ${bp.minSessionsRequired})}"></div>
+                                    <div class="text-xs text-muted" th:text="#{student.belts.monthsProgress(${bp.monthsSinceBelt}, ${bp.minMonthsRequired})}"></div>
+                                </div>
+                                <span class="text-muted" th:if="${bp.nextBeltName == null}" th:text="#{student.belts.completedTrack}">Hoàn tất thang đai</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(beltsView.currentBeltsProgress)}" th:text="#{student.belts.emptyCurrent}">
+                    Bạn chưa có cấp đai nào được ghi nhận (các môn như Boxing, MMA, Sanda không sử dụng hệ thống đai).
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{student.belts.promotionsTitle}">Thông báo Đề xuất &amp; Kết quả Kiểm tra Lên đai</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(beltsView.promotions)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.belts.colArtBelt}">Bộ môn &amp; Cấp đai</th>
+                            <th th:text="#{student.belts.colNominatedBy}">HLV đề xuất</th>
+                            <th th:text="#{student.belts.colExamSession}">Buổi kiểm tra cuối giờ</th>
+                            <th th:text="#{student.belts.colScoreComment}">Điểm &amp; Nhận xét</th>
+                            <th th:text="#{common.status}">Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${beltsView.promotions}">
+                            <td>
+                                <strong th:text="${p.martialArtName}"></strong>
+                                <div>
+                                    <span th:replace="~{fragments/belt-badge :: beltBadge(${p.currentBeltName}, ${p.currentBeltColorHex})}"></span>
+                                    <span> → </span>
+                                    <span th:replace="~{fragments/belt-badge :: beltBadge(${p.targetBeltName}, ${p.targetBeltColorHex})}"></span>
+                                </div>
+                            </td>
+                            <td th:text="${p.nominatedByInstructorName}"></td>
+                            <td class="text-sm" th:text="${p.sessionSummary != null ? p.sessionSummary : #messages.msg('student.belts.schedulingSession')}"></td>
+                            <td class="tabular-nums text-xs">
+                                <div th:if="${p.averageScore != null}">
+                                    <span th:text="#{student.belts.avgPrefix}">TB:</span> <strong th:text="${p.averageScore}"></strong>/10
+                                    (KT <span th:text="${p.techniqueScore}"></span> · ĐK <span th:text="${p.sparringScore}"></span> · LT <span th:text="${p.theoryScore}"></span>)
+                                </div>
+                                <div class="text-muted" th:if="${p.examinerComment != null}" th:text="${p.examinerComment}"></div>
+                                <span class="text-muted" th:if="${p.averageScore == null}" th:text="#{student.belts.noScore}">Chưa có điểm</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${p.status.name() == 'APPROVED'} ? ' badge--jade' :
+                                                      (${p.status.name() == 'PENDING_APPROVAL'} ? ' badge--info' :
+                                                      (${p.status.name() == 'NOMINATED' or p.status.name() == 'SCHEDULED'} ? ' badge--accent' : ' badge--danger'))"
+                                      th:text="${@i18n.label(p.status)}"></span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(beltsView.promotions)}" th:text="#{student.belts.emptyPromotions}">
+                    Chưa có thông báo đề xuất lên đai nào từ Huấn luyện viên.
+                </div>
+            </div>
+        </article>
+
+        <article class="card" th:if="${!#lists.isEmpty(beltsView.beltHistory)}">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{student.belts.historyTitle}">Lịch sử toàn bộ Cấp đai đã đạt</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.belts.colArt}">Bộ môn</th>
+                            <th th:text="#{student.belts.colBelt}">Cấp đai</th>
+                            <th th:text="#{student.belts.colAchievedDate}">Ngày đạt</th>
+                            <th th:text="#{student.belts.colCertCode}">Mã chứng chỉ</th>
+                            <th th:text="#{student.belts.colBeltState}">Tình trạng</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="h : ${beltsView.beltHistory}">
+                            <td th:text="${h.martialArtName}"></td>
+                            <td>
+                                <span th:replace="~{fragments/belt-badge :: beltBadge(${h.beltName}, ${h.colorHex})}"></span>
+                            </td>
+                            <td class="tabular-nums" th:text="${#temporals.format(h.achievedDate, 'dd/MM/yyyy')}"></td>
+                            <td class="mono text-xs" th:text="${h.certificateCode != null ? h.certificateCode : '—'}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${h.current} ? ' badge--jade' : ' badge--neutral'"
+                                      th:text="${h.current} ? #{student.belts.stateCurrent} : #{student.belts.statePrevious}"></span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

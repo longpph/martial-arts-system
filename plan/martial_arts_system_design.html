@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiết kế Hệ thống Quản lý Trung tâm Võ thuật (v2 — Chốt Nghiệp vụ & Chuẩn 3NF)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --code-bg: #f1f5f9;
+      --table-header: #f1f5f9;
+      --table-stripe: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 64px;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .toolbar {
+      max-width: 1160px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .btn-print {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: #1d4ed8;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 44px;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-top: 0;
+      color: #0f172a;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-top: 36px;
+      color: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      font-size: 18px;
+      margin-top: 26px;
+      color: #1e293b;
+    }
+
+    h4 {
+      font-size: 15.5px;
+      margin-top: 20px;
+      color: #0f172a;
+    }
+
+    p,
+    li {
+      font-size: 15px;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+
+    code {
+      font-family: Consolas, "Cascadia Code", Menlo, monospace;
+      font-size: 13.5px;
+      background: var(--code-bg);
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    blockquote {
+      margin: 16px 0;
+      padding: 12px 18px;
+      border-left: 4px solid #94a3b8;
+      background: #f8fafc;
+      border-radius: 0 8px 8px 0;
+      color: var(--muted);
+    }
+
+    blockquote p {
+      margin: 4px 0;
+    }
+
+    blockquote.alert {
+      color: var(--text);
+    }
+
+    blockquote.alert-important {
+      border-left-color: #7c3aed;
+      background: #f5f3ff;
+    }
+
+    blockquote.alert-tip {
+      border-left-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    blockquote.alert-note {
+      border-left-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    blockquote.alert-warning {
+      border-left-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .alert-important .alert-title {
+      color: #6d28d9;
+    }
+
+    .alert-tip .alert-title {
+      color: #15803d;
+    }
+
+    .alert-note .alert-title {
+      color: #1d4ed8;
+    }
+
+    .alert-warning .alert-title {
+      color: #b45309;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 22px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    thead th {
+      background: var(--table-header);
+      color: #0f172a;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 2px solid #cbd5e1;
+      border-right: 1px solid var(--border);
+    }
+
+    thead th:last-child,
+    tbody td:last-child {
+      border-right: none;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mermaid-wrapper {
+      overflow-x: auto;
+      padding: 20px;
+      margin: 18px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      text-align: center;
+    }
+
+    .mermaid svg {
+      max-width: none;
+      height: auto;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px 18px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .container {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .mermaid-wrapper,
+      .table-wrap {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="toolbar">
+    <span class="badge">Martial Arts Center — v2.0 Finalized Spec (1NF / 2NF / 3NF)</span>
+    <button class="btn-print" onclick="window.print()">In / Lưu thành PDF</button>
+  </div>
+  <main class="container" id="content">Đang tải tài liệu và dựng sơ đồ...</main>
+
+  <script type="text/markdown" id="md-source">
+# Tài liệu Phân tích Nghiệp vụ & Thiết kế Cơ sở dữ liệu (v2.0 — Đã chốt)
+## Hệ thống Quản lý Trung tâm Võ thuật (Martial Arts Center Management System)
+
+> **Trạng thái tài liệu:** Đã chốt Nghiệp vụ & Cơ sở dữ liệu chuẩn hóa **1NF – 2NF – 3NF**  
+> **Đối tượng áp dụng:** Dự án cá nhân phát triển CV — Spring Boot 3.5 MVC + Thymeleaf + Spring Data JPA + MySQL 8 (`utf8mb4_unicode_ci`, `Asia/Ho_Chi_Minh`)  
+> **Quy ước chuẩn hóa:** `snake_case` số nhiều cho bảng, khóa chính `id BIGINT AUTO_INCREMENT`, khóa ngoại `<bang_so_it>_id`, ràng buộc `pk_* / fk_* / uk_* / idx_*` (đồng bộ với `docs/ai/DATABASE.md` và `docs/ai/BUSINESS_RULES.md`).
+
+---
+
+## 1. Tổng quan Nghiệp vụ & Phạm vi Sản phẩm (PM Vision)
+
+### 1.1. Bài toán thực tế giải quyết
+Một trung tâm võ thuật đa bộ môn — bao gồm cả các môn **có hệ thống đai** (Taekwondo, Vovinam, Karate, BJJ...) và các môn **không có hệ thống đai** (Boxing, MMA, Sanda, Muay Thai...) — đối mặt với 4 bài toán vận hành cốt lõi:
+1. **Đa bộ môn, phân loại trình độ linh hoạt:** Môn có đai quản lý theo thang đai (`belt_ranks`) và lộ trình thăng cấp; môn không có đai phân lớp theo cấp độ kỹ năng (`skill_level`: `ALL_LEVELS`, `BEGINNER`, `INTERMEDIATE`, `ADVANCED`).
+2. **Song hành 2 hình thức đào tạo:** Vận hành **Lớp nhóm theo lịch cố định** (1 gói học gắn 1 lớp cố định, hỗ trợ lưu lịch sử chuyển lớp và bảo lưu) và dịch vụ **Kèm riêng 1-1** với Thầy (hỗ trợ cả gói nhiều buổi lẫn đặt lẻ).
+3. **Chống xung đột tài nguyên:** Kiểm soát chặt không trùng lịch **Thầy** và **Phòng/Sàn tập** giữa buổi học lớp nhóm (`class_sessions`, kể cả dạy thay) và buổi kèm 1-1 (`private_sessions`).
+4. **Minh bạch tiến độ, kiểm tra lên đai & thanh toán đa cổng:** Học viên theo dõi lịch học, điểm danh, tiến độ đai; Thầy chủ động đề xuất & kiểm tra lên đai ngay cuối buổi tập (miễn phí, Admin duyệt chốt); thanh toán thu đủ 1 lần, thiết kế sẵn sàng mở rộng nhiều cổng thanh toán (Tiền mặt, VietQR, VNPay, MoMo...).
+
+### 1.2. Các quyết định Thiết kế & Nghiệp vụ đã chốt
+> [!IMPORTANT]
+> - **Đa vai trò (Multi-Role RBAC) & Bảng đai hợp nhất (`user_belts`):** Thiết kế `users` N-N `roles` kèm tách hồ sơ (`student_profiles`, `instructor_profiles`, `staff_profiles`). Lịch sử đai của cả Học viên và Thầy/HLV được hợp nhất trong bảng **`user_belts`** (gắn `user_id`), giúp một người học từ Đai trắng lên Đai đen rồi trở thành HLV vẫn giữ nguyên 1 mạch lịch sử đai xuyên suốt, đồng thời hỗ trợ Thầy sở hữu nhiều đai ở nhiều môn võ chuẩn 1NF–3NF.
+> - **Kiểm tra lên đai cuối buổi tập (Miễn phí, 2 cấp duyệt):** Không tổ chức kỳ thi độc lập tách phòng/ngày riêng. Học viên **không tự đăng ký**; Thầy chủ động đề xuất & thông báo, chốt buổi kiểm tra ngay cuối một buổi tập (`class_session` hoặc `private_session`), chấm điểm chuyên môn, sau đó **Admin phê duyệt** để hệ thống cấp đai mới.
+> - **Gói lớp nhóm & Chuyển lớp:** Phổ biến lịch cố định trước khi mua, **1 gói lớp nhóm = 1 lớp cố định**; mọi thao tác chuyển lớp đều được lưu vết trong **`class_transfers`**.
+> - **Đặt lẻ 1-1 & Thanh toán đa cổng:** Với buổi đặt lẻ 1-1, **Thầy `CONFIRMED` trước → chốt lịch (`AWAITING_PAYMENT`) → sinh hóa đơn (`invoices`)** để học viên thanh toán 1 lần (không trả góp). Giữ tách bảng **`payments`** để áp dụng **Strategy Pattern** tích hợp nhiều cổng thanh toán.
+> - **Hồ sơ Học viên & Phụ huynh:** Bỏ trường liên hệ khẩn cấp (`emergency_contact_*`); giữ `guardian_name` và `guardian_phone` cho học viên dưới 18 tuổi ở Phase 1.
+> - **Tránh xung đột tên Entity Java:** Đặt tên bảng `martial_classes` (Entity `MartialClass`) thay vì `classes`.
+
+---
+
+## 2. Phân tích Vai trò & Ma trận Phân quyền (RBAC)
+
+Hệ thống gồm **5 nhóm đối tượng** (Khách vãng lai + 4 role nội bộ theo nguyên tắc *Least Privilege* và *tách biệt chuyên môn – tài chính*):
+
+| Vai trò | Mã Role | Bản chất nghiệp vụ | Giới hạn quyền (Không được làm) |
+| :--- | :--- | :--- | :--- |
+| **Khách vãng lai** | *(Anonymous)* | Tìm hiểu môn võ, hồ sơ Thầy (đai, chứng chỉ, đánh giá), lịch lớp mở, bảng giá, gửi yêu cầu học thử (`trial_requests`). | Không đặt lịch 1-1, không ghi danh lớp, không xem dữ liệu cá nhân học viên. |
+| **Học viên** | `ROLE_STUDENT` | Học tập, đặt lịch kèm 1-1, theo dõi lịch cá nhân & tiến độ đai, nhận thông báo đề xuất lên đai từ Thầy, gửi đánh giá. | **Không** tự đăng ký thi lên đai, không sửa điểm danh, không đổi trạng thái hóa đơn/đai. |
+| **Thầy / HLV** | `ROLE_INSTRUCTOR` | Chuyên môn đào tạo: mở lịch rảnh 1-1, duyệt/từ chối hoặc báo bận lịch 1-1, điểm danh & nhận xét, **chủ động đề xuất học viên lên đai, chọn buổi kiểm tra cuối giờ & chấm điểm**. | **Không** thu tiền/sửa hóa đơn, **không** tự tạo/xóa lớp, **không** tự cấp đai cuối cùng (phải chờ Admin phê duyệt). |
+| **Nhân viên / Lễ tân** | `ROLE_STAFF` | Vận hành hàng ngày: tư vấn & xếp lịch học thử (`trial_requests`), ghi danh tại quầy, thu học phí & xác nhận thanh toán, xử lý chuyển lớp (`class_transfers`)/bảo lưu/dạy thay. | **Không** sửa danh mục môn võ/thang đai/giá gói, **không** quản lý tài khoản Admin/Staff, **không** duyệt lên đai, **không** xóa cứng dữ liệu. |
+| **Quản trị viên / Chủ trung tâm** | `ROLE_ADMIN` | Quản trị toàn cục: cấu hình môn võ, thang đai, phòng tập, gói học; quản lý nhân sự & chứng chỉ/đai HLV; mở/đóng lớp; **phê duyệt kết quả lên đai & cấp đai mới**; duyệt hoàn tiền; xem báo cáo doanh thu. | Không xóa cứng hóa đơn/giao dịch đã ghi nhận hoặc lịch sử đai/chuyển lớp (chỉ đổi trạng thái theo audit). |
+
+### Ma trận Phân quyền chi tiết theo Module
+
+| Nghiệp vụ / Chức năng | Guest | Student | Instructor | Staff | Admin |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Xem môn võ, thang đai, hồ sơ Thầy (đai, chứng chỉ, đánh giá), lịch lớp | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Gửi yêu cầu học thử (`trial_requests`) | ✅ | ✅ | — | ✅ *(tạo hộ)* | ✅ |
+| Tiếp nhận, tư vấn, xếp buổi tập thử & chuyển đổi học viên | — | — | — | ✅ | ✅ |
+| Quản lý môn võ (`has_belt_system`), thang đai, phòng tập, gói học phí | — | — | — | 👁️ *(Chỉ xem)* | ✅ *(CRUD)* |
+| Quản lý tài khoản Staff, Instructor, chuyên môn & chứng chỉ Thầy | — | — | ✏️ *(Hồ sơ tự thân)* | 👁️ *(Chỉ xem)* | ✅ *(CRUD)* |
+| Tạo / Mở / Đóng lớp học & phân công HLV chính | — | — | — | 👁️ | ✅ |
+| Phân công HLV dạy thay cho 1 buổi học cụ thể | — | — | — | ✅ | ✅ |
+| Ghi danh lớp học (1 gói = 1 lớp) / Mua gói kèm 1-1 | — | ✅ *(Tự ĐK)* | — | ✅ *(ĐK tại quầy)* | ✅ |
+| Duyệt Bảo lưu / Chuyển lớp (`class_transfers`) / Hủy ghi danh | — | 📩 *(Gửi YC)* | — | ✅ | ✅ |
+| Khai báo lịch rảnh 1-1, Duyệt/Từ chối & Báo bận lịch 1-1 | — | — | ✅ *(Của mình)* | 👁️ | ✅ |
+| Đặt lịch học kèm 1-1 với Thầy (theo gói hoặc đặt lẻ) | — | ✅ | — | ✅ *(Đặt hộ)* | ✅ |
+| Điểm danh & ghi nhận xét buổi học | — | 👁️ *(Của mình)* | ✅ *(Buổi mình dạy)* | ✅ *(Hỗ trợ quầy)* | ✅ |
+| Tạo hóa đơn & Xác nhận thanh toán (Tiền mặt/CK/Cổng thanh toán) | — | 💳 *(Tự TT online)* | — | ✅ *(Quầy/CK)* | ✅ |
+| Duyệt Hoàn tiền (`REFUNDED`) / Hủy hóa đơn | — | — | — | — | ✅ |
+| Đề xuất học viên lên đai, chọn buổi kiểm tra cuối giờ & chấm điểm | — | 👁️ *(Xem TB)* | ✅ *(Môn chuyên môn)* | — | ✅ |
+| Phê duyệt kết quả lên đai & Cấp đai mới vào `user_belts` | — | — | — | — | ✅ |
+| Đánh giá (`reviews`) Lớp học / Buổi kèm 1-1 | — | ✅ *(Đã học thật)* | 👁️ *(Của mình)* | 👁️ | ✅ *(Ẩn/Hiện)* |
+| Xem Dashboard doanh thu & báo cáo vận hành | — | — | 📊 *(Giờ dạy)* | 📊 *(Thu ngân ca)* | 📊 *(Toàn trung tâm)* |
+
+---
+
+## 3. Thiết kế Luồng Nghiệp vụ Cốt lõi (Business Workflows)
+
+### 3.1. Luồng 1: Học thử, Ghi danh Lớp cố định, Thanh toán & Chuyển lớp
+
+```mermaid
+flowchart TD
+    A["Khách vãng lai xem môn võ & lịch lớp cố định"] --> B{"Chọn hình thức?"}
+    B -- "Đăng ký học thử" --> C["Tạo trial_requests (NEW)"]
+    C --> D["Staff tư vấn & xếp buổi học thử (SCHEDULED)"]
+    D --> E{"Khách đồng ý học?"}
+    E -- "Không" --> E1["Cập nhật CANCELLED"]
+    E -- "Có" --> F["Chuyển đổi (CONVERTED) -> Tạo users & student_profiles"]
+    B -- "Đăng ký trực tiếp" --> F
+    F --> G["Chọn 1 Lớp cố định + Gói học phí tương ứng"]
+    G --> H{"Kiểm tra điều kiện lớp"}
+    H -- "Lớp đầy / Chưa đạt đai hoặc skill_level" --> H1["Từ chối & gợi ý lớp phù hợp"]
+    H -- "Hợp lệ" --> I["Tạo enrollments (PENDING_PAYMENT) & invoices (UNPAID)"]
+    I --> J["Thanh toán đủ 1 lần (Tiền mặt / VietQR / VNPay / MoMo)"]
+    J --> K["Ghi nhận payments (SUCCESS) & cập nhật invoices (PAID)"]
+    K --> L["Kích hoạt enrollments (ACTIVE)"]
+    L --> M{"Môn có has_belt_system = TRUE?"}
+    M -- "Có & HV chưa có đai môn này" --> M1["Khởi tạo Đai trắng (level 1) trong user_belts"]
+    M -- "Không (Boxing/MMA/Sanda)" --> M2["Bắt đầu học ngay theo lịch cố định"]
+    L -. "Khi HV xin đổi lớp" .-> N["Staff duyệt Chuyển lớp -> Cập nhật enrollment & ghi log class_transfers"]
+```
+
+### 3.2. Luồng 2: Kết nối Học viên – Thầy & Đặt lịch Kèm riêng 1-1 (Gói & Đặt lẻ)
+
+```mermaid
+flowchart TD
+    A["Thầy khai báo khung giờ rảnh (instructor_availabilities)"] --> B["Học viên chọn Thầy theo môn, đai, chứng chỉ, đánh giá"]
+    B --> C["Chọn khung giờ trống & Tạo private_sessions (PENDING)"]
+    C --> D{"Thầy phản hồi yêu cầu"}
+    D -- "Từ chối" --> D1["Status = REJECTED (Ghi lý do)"]
+    D -- "Xác nhận (Chốt lịch)" --> E{"Đặt bằng gói 1-1 hay Đặt lẻ?"}
+    E -- "Có gói 1-1 còn buổi" --> F["Status = CONFIRMED (Giữ chỗ Thầy & Phòng)"]
+    E -- "Đặt lẻ (enrollment_id = NULL)" --> E1["Status = AWAITING_PAYMENT -> Sinh invoices (UNPAID)"]
+    E1 --> E2{"Học viên thanh toán đủ 1 lần trước hạn?"}
+    E2 -- "Quá hạn không trả" --> E3["Tự hủy (CANCELLED) -> Nhả slot cho Thầy"]
+    E2 -- "Thanh toán thành công (PAID)" --> F
+    F --> G{"Trước giờ học có phát sinh hủy?"}
+    G -- "Học viên hủy >= 12h" --> G1["CANCELLED_BY_STUDENT (Không trừ buổi)"]
+    G -- "Học viên hủy < 12h hoặc bỏ buổi" --> G2["NO_SHOW / CANCELLED (Trừ 1 buổi nếu dùng gói)"]
+    G -- "Thầy bận đột xuất" --> G3["CANCELLED_BY_INSTRUCTOR (Không trừ buổi, báo Staff/HV)"]
+    G -- "Diễn ra bình thường" --> H["Hoàn thành buổi tập -> Thầy đánh dấu COMPLETED & nhận xét"]
+    H --> I["Trừ 1 remaining_sessions (nếu dùng gói 1-1)"]
+    I --> J["Mở quyền cho Học viên gửi đánh giá (reviews)"]
+```
+
+### 3.3. Luồng 3: Vận hành Buổi học, Điểm danh & Lên đai Cuối buổi tập (2 cấp duyệt)
+
+```mermaid
+flowchart TD
+    A["Buổi học diễn ra (class_sessions)"] --> B{"Thầy chính có dạy được?"}
+    B -- "Bận đột xuất" --> B1["Staff/Admin gán Thầy dạy thay vào class_sessions"]
+    B1 --> C
+    B -- "Có" --> C["Thầy/Staff điểm danh (attendances) & ghi nhận xét"]
+    C --> D["Hệ thống tích lũy số buổi PRESENT/LATE ở cấp đai hiện tại"]
+    D --> E{"Môn có has_belt_system = TRUE & HV đủ điều kiện?"}
+    E -- "Chưa đủ hoặc môn không có đai" --> E1["Tiếp tục lộ trình học bình thường"]
+    E -- "Đủ buổi, đủ tháng, không nợ HP" --> F["Thầy chủ động tạo belt_promotions (NOMINATED) & thông báo HV"]
+    F --> G["Thầy chọn buổi kiểm tra cuối giờ (class_session hoặc private_session) -> SCHEDULED"]
+    G --> H["Cuối buổi tập (Miễn phí): Thầy kiểm tra & chấm điểm (Kỹ thuật, Đối kháng, Lý thuyết)"]
+    H --> I{"Đánh giá của Thầy?"}
+    I -- "Không đạt" --> I1["Status = FAILED (Giữ nguyên đai, lưu nhận xét ôn tập)"]
+    I -- "Đạt" --> J["Status = PENDING_APPROVAL (Chờ Admin phê duyệt)"]
+    J --> K{"Admin rà soát & Phê duyệt?"}
+    K -- "Từ chối" --> K1["Status = REJECTED (Ghi admin_note, giữ đai cũ)"]
+    K -- "Phê duyệt (APPROVED)" --> L["Transaction: Cập nhật đai cũ user_belts (is_current=false) -> Thêm đai mới + certificate_code"]
+```
+
+---
+
+## 4. Quy tắc Nghiệp vụ Cốt lõi (Business Rules)
+
+| Mã BR | Nhóm | Nội dung quy tắc nghiệp vụ |
+| :--- | :--- | :--- |
+| **BR-001** | Phân quyền & Hồ sơ | Một `user` có thể mang nhiều `role` (VD: `ROLE_ADMIN` + `ROLE_INSTRUCTOR`), hồ sơ chi tiết tạo tương ứng với role. Bảng đai `user_belts` gắn trực tiếp vào `users.id` để dùng chung cho cả Học viên và Thầy/HLV. |
+| **BR-002** | Chống trùng lịch | **Tuyệt đối không cho phép** 1 Thầy hoặc 1 Phòng tập có 2 lịch giao nhau về thời gian (kiểm tra chéo giữa `class_sessions` ở trạng thái `SCHEDULED` và `private_sessions` ở trạng thái `AWAITING_PAYMENT` / `CONFIRMED`). Kiểm tra lên đai diễn ra cuối buổi tập nên không phát sinh lịch phòng ngoài. |
+| **BR-003** | Chuyên môn Thầy | Thầy chỉ được dạy `martial_classes`, dạy thay `class_sessions`, nhận `private_sessions`, hoặc đề xuất/chấm `belt_promotions` cho các bộ môn có trong `instructor_specialties` của mình. |
+| **BR-004** | Sĩ số & Trình độ lớp | Học viên chỉ được ghi danh vào `martial_classes` khi số `enrollments` `ACTIVE` hiện tại `< max_students`. Với môn có `has_belt_system = TRUE`, đai hiện tại của học viên ở môn đó (truy vấn từ `user_belts`) phải nằm trong `[min_belt_rank, max_belt_rank]` (chưa có đai mặc định `level_order = 1`). Với môn `has_belt_system = FALSE` (Boxing, MMA, Sanda...), đối chiếu theo `skill_level`. |
+| **BR-005** | Gói học & Thanh toán 1 lần | Mỗi gói lớp nhóm (`GROUP_MONTHLY` / `GROUP_COURSE`) gắn cố định với **1 lớp học duy nhất**. Hóa đơn (`invoices`) chỉ thu đủ **1 lần** (`PAID`, không hỗ trợ trả góp), mỗi `invoice` có tối đa 1 bản ghi `payments` đạt `SUCCESS`. `enrollments` chỉ `ACTIVE` khi hóa đơn đạt `PAID`. |
+| **BR-006** | Bảo lưu & Chuyển lớp | Gói lớp nhóm chỉ được bảo lưu tối đa 1 lần trong kỳ hạn (7–30 ngày); kết thúc bảo lưu tự động cộng thêm số ngày tương ứng vào `end_date`. Khi **Chuyển lớp**, thực hiện trong 1 `@Transactional`: kiểm tra lớp đích còn chỗ và hợp trình độ → cập nhật `enrollments.martial_class_id` → ghi nhận lịch sử vào `class_transfers`. |
+| **BR-007** | Kèm riêng 1-1 & Hủy lịch | Với đặt lẻ 1-1 (`enrollment_id = NULL`), Thầy phải xác nhận trước (`PENDING` → `AWAITING_PAYMENT`), lúc đó mới sinh hóa đơn; học viên thanh toán thành công mới chuyển `CONFIRMED` (quá hạn thanh toán tự hủy để nhả slot). Học viên hủy trước `>= 12h` không trừ buổi; hủy `< 12h` hoặc `NO_SHOW` trừ 1 buổi. Thầy bận đột xuất chuyển `CANCELLED_BY_INSTRUCTOR` (không trừ buổi, thông báo Staff/HV). |
+| **BR-008** | Quy tắc điểm danh | Chỉ được phép điểm danh `attendances` từ lúc bắt đầu buổi học đến tối đa 48 giờ sau khi kết thúc; quá 48 giờ chỉ `ROLE_ADMIN` được điều chỉnh. |
+| **BR-009** | Đề xuất & Kiểm tra lên đai | Chỉ áp dụng cho môn có `has_belt_system = TRUE`. **Học viên không tự đăng ký lên đai.** Thầy chủ động đề xuất `belt_promotions` cho cấp đai kế tiếp (`level_order = current.level_order + 1`) khi học viên đủ `min_sessions_required` (tính các buổi `PRESENT`/`LATE` từ `achieved_date` gần nhất), đủ `min_months_required` và không có `invoices` quá hạn (`UNPAID`). Kiểm tra diễn ra cuối buổi tập và **miễn phí**. |
+| **BR-010** | Phê duyệt & Tính nguyên tử thăng đai | Quy trình lên đai gồm 2 cấp: Thầy chấm đạt (`PENDING_APPROVAL`) → **Admin phê duyệt (`APPROVED`)**. Khi Admin duyệt, bọc trong 1 `@Transactional`: cập nhật đai cũ cùng bộ môn của `user` trên `user_belts` thành `is_current = false` và chèn bản ghi đai mới (`is_current = true`) kèm `certificate_code`. Tại mọi thời điểm, 1 `user` chỉ có tối đa 1 bản ghi `is_current = true` cho mỗi bộ môn. |
+| **BR-011** | Đánh giá trung thực | Học viên chỉ được gửi `reviews` cho 1 `private_session` đã `COMPLETED` (tối đa 1 review/buổi) hoặc cho `martial_class` đã từng học ít nhất 3 buổi. Điểm đánh giá trung bình của Thầy được tính động qua truy vấn/DTO (không lưu cột cache trên `instructor_profiles` để đảm bảo 3NF). |
+| **BR-012** | Xóa mềm & An toàn dữ liệu | Không xóa cứng (`DELETE`) các bảng lịch sử tài chính (`invoices`, `payments`), lịch sử học & chuyển lớp (`enrollments`, `class_transfers`, `attendances`), lịch sử đai & lên đai (`user_belts`, `belt_promotions`). Dùng `status` hoặc `is_active` để vô hiệu hóa. |
+| **BR-013** | Xử lý đồng thời (Concurrency) | Chống vượt sĩ số lớp (`martial_classes`) và đặt trùng khung giờ 1-1 (`private_sessions`) bằng `@Version` (Optimistic Locking) hoặc Pessimistic Write Lock tại tầng Repository/Service. |
+| **BR-014** | Toàn vẹn tham chiếu FK tường minh | Không dùng khóa ngoại polymorphic lỏng. Trên `invoices`: đúng 1 trong 2 cột (`enrollment_id`, `private_session_id`) khác `NULL`. Trên `reviews`: đúng 1 trong 2 cột (`martial_class_id`, `private_session_id`) khác `NULL`. Trên `belt_promotions` khi `SCHEDULED`: đúng 1 trong 2 cột (`class_session_id`, `private_session_id`) khác `NULL`. |
+
+---
+
+## 5. Tổng hợp Chuẩn hóa Cơ sở dữ liệu (1NF – 2NF – 3NF)
+
+Bảng dưới đây tóm tắt các quyết định chuẩn hóa giúp schema đạt chuẩn **3NF** sạch sẽ, dễ giải thích khi phỏng vấn:
+
+| Chuẩn | Vấn đề đã loại bỏ | Giải pháp chuẩn hóa trong thiết kế v2.0 |
+| :--- | :--- | :--- |
+| **1NF** *(Giá trị nguyên tử)* | Cột `certifications TEXT` lưu gộp nhiều chứng chỉ trên `instructor_profiles`; Thầy sở hữu nhiều đai ở nhiều môn võ. | Tách bảng **`instructor_certifications`** (mỗi dòng = 1 chứng chỉ cụ thể). Lưu danh sách nhiều đai của cả Thầy và Học viên trong **`user_belts`** (mỗi dòng = 1 cấp đai đã đạt). |
+| **2NF** *(Không phụ thuộc bộ phận)* | Các bảng liên kết khóa chính tổng hợp (`user_roles`). | Mọi thuộc tính không khóa trên bảng liên kết (`user_roles.assigned_at`) đều phụ thuộc đầy đủ vào toàn bộ khóa chính `(user_id, role_id)`. |
+| **3NF** *(Không phụ thuộc bắc cầu & không cột dẫn xuất dư thừa)* | - Lưu `martial_art_id` chung với `belt_rank_id` trên bảng đai & lên đai (`belt_rank_id -> martial_art_id`).<br>- Lưu `instructor_profile_id` dư thừa trên `reviews`.<br>- Lưu cột tính toán được: `martial_classes.current_students`, `instructor_profiles.average_rating`, `total_reviews`, `belt_promotions.total_score`.<br>- Polymorphic FK (`reference_type`, `reference_id`) trên `invoices` không có ràng buộc khóa ngoại thật. | - Bỏ `martial_art_id` trên `user_belts` và `belt_promotions` (suy ra từ `belt_ranks`).<br>- Bỏ `instructor_profile_id` trên `reviews` (suy ra từ `martial_classes` / `private_sessions`).<br>- Bỏ các cột cache/tính toán dư thừa, truy vấn động bằng JPQL/DTO.<br>- Thay polymorphic FK trên `invoices` bằng 2 FK thật `enrollment_id` & `private_session_id`. *(Riêng `invoices.total_amount` và `enrollments.total_sessions` được giữ có chủ đích như **historical snapshot** tại thời điểm giao dịch để bảo toàn lịch sử khi giá/gói thay đổi sau này).* |
+
+---
+
+## 6. Sơ đồ Thực thể Quan hệ (ERD Tổng thể — 26 bảng chuẩn 3NF)
+
+> [!TIP]
+> Sơ đồ thể hiện toàn bộ **26 bảng** thuộc **6 cụm nghiệp vụ** với 100% khóa ngoại tường minh ở tầng MySQL. Chi tiết từng cột và ràng buộc nằm ở **Mục 7**.
+
+```mermaid
+erDiagram
+    users ||--o{ user_roles : "has"
+    roles ||--o{ user_roles : "assigned_to"
+    users ||--o| student_profiles : "has_student_profile"
+    users ||--o| instructor_profiles : "has_instructor_profile"
+    users ||--o| staff_profiles : "has_staff_profile"
+    users ||--o{ user_belts : "holds_belts"
+
+    martial_arts ||--o{ belt_ranks : "defines"
+    martial_arts ||--o{ instructor_specialties : "taught_by"
+    instructor_profiles ||--o{ instructor_specialties : "specializes_in"
+    instructor_profiles ||--o{ instructor_certifications : "holds_certs"
+    martial_arts ||--o{ instructor_certifications : "cert_for_art"
+
+    martial_arts ||--o{ martial_classes : "categorizes"
+    instructor_profiles ||--o{ martial_classes : "leads"
+    training_rooms ||--o{ martial_classes : "hosts_default"
+    belt_ranks ||--o{ martial_classes : "requires_min_max_belt"
+    martial_classes ||--o{ class_schedules : "repeats_weekly"
+    training_rooms ||--o{ class_schedules : "uses_room"
+    martial_classes ||--o{ class_sessions : "generates"
+    instructor_profiles ||--o{ class_sessions : "teaches_session"
+    training_rooms ||--o{ class_sessions : "held_in"
+    class_sessions ||--o{ attendances : "records"
+    student_profiles ||--o{ attendances : "attends"
+    enrollments ||--o{ class_transfers : "transfer_history"
+    martial_classes ||--o{ class_transfers : "from_and_to_class"
+
+    instructor_profiles ||--o{ instructor_availabilities : "opens_slots"
+    student_profiles ||--o{ private_sessions : "books"
+    instructor_profiles ||--o{ private_sessions : "coaches"
+    martial_arts ||--o{ private_sessions : "for_art"
+    training_rooms ||--o{ private_sessions : "uses_zone"
+    enrollments ||--o{ private_sessions : "deducts_from"
+
+    martial_arts ||--o{ tuition_packages : "applies_to"
+    tuition_packages ||--o{ enrollments : "purchased_as"
+    student_profiles ||--o{ enrollments : "enrolls"
+    martial_classes ||--o{ enrollments : "joins_class"
+    instructor_profiles ||--o{ enrollments : "preferred_coach"
+    student_profiles ||--o{ invoices : "billed_to"
+    enrollments ||--o{ invoices : "billed_for_enrollment"
+    private_sessions ||--o| invoices : "billed_for_single_1on1"
+    invoices ||--o{ payments : "paid_via"
+
+    belt_ranks ||--o{ user_belts : "attains_rank"
+    belt_promotions ||--o| user_belts : "promotes_to"
+    student_profiles ||--o{ belt_promotions : "nominated_student"
+    belt_ranks ||--o{ belt_promotions : "current_and_target"
+    class_sessions ||--o{ belt_promotions : "assessed_in_group"
+    private_sessions ||--o{ belt_promotions : "assessed_in_private"
+    instructor_profiles ||--o{ belt_promotions : "nominated_and_graded_by"
+    student_profiles ||--o{ reviews : "writes"
+    martial_classes ||--o{ reviews : "reviewed_class"
+    private_sessions ||--o| reviews : "reviewed_session"
+    martial_arts ||--o{ trial_requests : "interested_in"
+    class_sessions ||--o{ trial_requests : "scheduled_trial_session"
+    staff_profiles ||--o{ trial_requests : "handles_trial"
+
+    users {
+        bigint id PK
+        varchar email UK
+        varchar status
+    }
+    roles {
+        bigint id PK
+        varchar code UK
+    }
+    user_roles {
+        bigint user_id PK,FK
+        bigint role_id PK,FK
+    }
+    student_profiles {
+        bigint id PK
+        bigint user_id UK,FK
+        varchar student_code UK
+    }
+    instructor_profiles {
+        bigint id PK
+        bigint user_id UK,FK
+        varchar instructor_code UK
+    }
+    staff_profiles {
+        bigint id PK
+        bigint user_id UK,FK
+        varchar staff_code UK
+    }
+    martial_arts {
+        bigint id PK
+        varchar code UK
+        boolean has_belt_system
+    }
+    belt_ranks {
+        bigint id PK
+        bigint martial_art_id FK
+        int level_order
+    }
+    instructor_specialties {
+        bigint id PK
+        bigint instructor_profile_id FK
+        bigint martial_art_id FK
+    }
+    instructor_certifications {
+        bigint id PK
+        bigint instructor_profile_id FK
+        bigint martial_art_id FK
+    }
+    training_rooms {
+        bigint id PK
+        varchar code UK
+        int max_capacity
+    }
+    martial_classes {
+        bigint id PK
+        varchar class_code UK
+        bigint martial_art_id FK
+        bigint instructor_profile_id FK
+        bigint room_id FK
+        varchar skill_level
+    }
+    class_schedules {
+        bigint id PK
+        bigint martial_class_id FK
+        tinyint day_of_week
+    }
+    class_sessions {
+        bigint id PK
+        bigint martial_class_id FK
+        bigint instructor_profile_id FK
+        bigint room_id FK
+        date session_date
+    }
+    attendances {
+        bigint id PK
+        bigint class_session_id FK
+        bigint student_profile_id FK
+        varchar status
+    }
+    class_transfers {
+        bigint id PK
+        bigint enrollment_id FK
+        bigint from_class_id FK
+        bigint to_class_id FK
+    }
+    instructor_availabilities {
+        bigint id PK
+        bigint instructor_profile_id FK
+        date specific_date
+    }
+    private_sessions {
+        bigint id PK
+        bigint student_profile_id FK
+        bigint instructor_profile_id FK
+        bigint martial_art_id FK
+        bigint enrollment_id FK
+        varchar status
+    }
+    tuition_packages {
+        bigint id PK
+        varchar code UK
+        bigint martial_art_id FK
+        varchar package_type
+    }
+    enrollments {
+        bigint id PK
+        bigint student_profile_id FK
+        bigint tuition_package_id FK
+        bigint martial_class_id FK
+        varchar status
+    }
+    invoices {
+        bigint id PK
+        varchar invoice_code UK
+        bigint student_profile_id FK
+        bigint enrollment_id FK
+        bigint private_session_id FK
+        varchar status
+    }
+    payments {
+        bigint id PK
+        bigint invoice_id FK
+        varchar payment_method
+        decimal amount
+        varchar status
+    }
+    user_belts {
+        bigint id PK
+        bigint user_id FK
+        bigint belt_rank_id FK
+        bigint belt_promotion_id FK
+        boolean is_current
+    }
+    belt_promotions {
+        bigint id PK
+        bigint student_profile_id FK
+        bigint current_belt_rank_id FK
+        bigint target_belt_rank_id FK
+        bigint class_session_id FK
+        bigint private_session_id FK
+        varchar status
+    }
+    reviews {
+        bigint id PK
+        bigint student_profile_id FK
+        bigint martial_class_id FK
+        bigint private_session_id UK,FK
+        tinyint rating
+    }
+    trial_requests {
+        bigint id PK
+        bigint martial_art_id FK
+        bigint scheduled_session_id FK
+        bigint assigned_staff_id FK
+        varchar status
+    }
+```
+
+---
+
+## 7. Đặc tả Chi tiết Cơ sở dữ liệu (MySQL 8 Schema)
+
+Tất cả các bảng sử dụng `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`. Các cột `created_at`, `updated_at` dùng `DATETIME(6)` (khớp `LocalDateTime` / Spring Data JPA Auditing).
+
+### Cụm 1: Quản lý Người dùng & Phân quyền (IAM — 6 bảng)
+
+#### 1. `users`
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | Khóa chính |
+| `email` | `VARCHAR(150)` | `NOT NULL, UK` | Tên đăng nhập duy nhất (`uk_users_email`) |
+| `password_hash` | `VARCHAR(255)` | `NULL` | BCrypt hash (`NULL` nếu chỉ đăng nhập OAuth2) |
+| `full_name` | `VARCHAR(120)` | `NOT NULL` | Họ và tên |
+| `phone` | `VARCHAR(20)` | `NULL, IDX` | Số điện thoại liên hệ |
+| `avatar_url` | `VARCHAR(500)` | `NULL` | Ảnh đại diện |
+| `date_of_birth` | `DATE` | `NULL` | Ngày sinh |
+| `gender` | `VARCHAR(20)` | `NULL` | `MALE`, `FEMALE`, `OTHER` |
+| `address` | `VARCHAR(255)` | `NULL` | Địa chỉ |
+| `auth_provider` | `VARCHAR(20)` | `NOT NULL, DEFAULT 'LOCAL'` | `LOCAL`, `GOOGLE` |
+| `provider_id` | `VARCHAR(150)` | `NULL` | ID trả về từ OAuth2 provider |
+| `status` | `VARCHAR(20)` | `NOT NULL, DEFAULT 'ACTIVE'` | `ACTIVE`, `INACTIVE`, `LOCKED` |
+| `created_at` / `updated_at` | `DATETIME(6)` | `NOT NULL` | Audit timestamps |
+
+#### 2. `roles` & 3. `user_roles`
+- **`roles`**: `id` (`BIGINT PK`), `code` (`VARCHAR(50) NOT NULL UK` — `ROLE_ADMIN`, `ROLE_STAFF`, `ROLE_INSTRUCTOR`, `ROLE_STUDENT`), `name` (`VARCHAR(100) NOT NULL`), `description` (`VARCHAR(255)`).
+- **`user_roles`**: `user_id` (`BIGINT FK -> users.id`), `role_id` (`BIGINT FK -> roles.id`), `assigned_at` (`DATETIME(6) NOT NULL`). Khóa chính tổng hợp `PK (user_id, role_id)`.
+
+#### 4. `student_profiles`
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `user_id` | `BIGINT` | `NOT NULL, UK, FK -> users.id` | Quan hệ 1-1 |
+| `student_code` | `VARCHAR(30)` | `NOT NULL, UK` | Mã học viên (VD: `HV20260001`) |
+| `height_cm` | `DECIMAL(5,2)` | `NULL` | Chiều cao (cm) |
+| `weight_kg` | `DECIMAL(5,2)` | `NULL` | Cân nặng (kg — hữu ích phân hạng đối kháng Boxing/MMA) |
+| `medical_notes` | `TEXT` | `NULL` | Tiền sử chấn thương, dị ứng, bệnh lý cần lưu ý |
+| `guardian_name` | `VARCHAR(120)` | `NULL` | Họ tên phụ huynh (với học viên `< 18` tuổi) |
+| `guardian_phone` | `VARCHAR(20)` | `NULL` | SĐT phụ huynh |
+| `joined_date` | `DATE` | `NOT NULL` | Ngày gia nhập trung tâm |
+
+#### 5. `instructor_profiles`
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `user_id` | `BIGINT` | `NOT NULL, UK, FK -> users.id` | Quan hệ 1-1 |
+| `instructor_code` | `VARCHAR(30)` | `NOT NULL, UK` | Mã HLV/Võ sư (VD: `HLV001`) |
+| `bio` | `TEXT` | `NULL` | Tiểu sử, thành tích thi đấu |
+| `years_of_experience` | `INT` | `NOT NULL, DEFAULT 0` | Số năm kinh nghiệm giảng dạy |
+| `private_hourly_rate` | `DECIMAL(12,2)` | `NULL` | Đơn giá dạy kèm 1-1 / buổi (dùng khi đặt lẻ) |
+| `is_accepting_private` | `BOOLEAN` | `NOT NULL, DEFAULT TRUE` | Có nhận học viên kèm 1-1 hay không |
+
+*(Ghi chú chuẩn hóa: Đã tách chứng chỉ sang `instructor_certifications`, đai sang `user_belts`, và bỏ các cột dẫn xuất `average_rating`, `total_reviews` — tính động qua query/DTO).*
+
+#### 6. `staff_profiles`
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `user_id` | `BIGINT` | `NOT NULL, UK, FK -> users.id` | Quan hệ 1-1 |
+| `staff_code` | `VARCHAR(30)` | `NOT NULL, UK` | Mã nhân viên (VD: `NV001`) |
+| `position` | `VARCHAR(50)` | `NOT NULL` | `RECEPTIONIST`, `CONSULTANT`, `OPERATION_STAFF` |
+| `hire_date` | `DATE` | `NOT NULL` | Ngày vào làm |
+| `work_shift` | `VARCHAR(50)` | `NULL` | Ca làm việc (Sáng / Chiều / Tối / Hành chính) |
+
+---
+
+### Cụm 2: Danh mục Võ thuật, Đai, Chứng chỉ & Phòng tập (5 bảng)
+
+#### 7. `martial_arts`
+- `id` (`PK`), `code` (`VARCHAR(30) UK` — VD: `TKD`, `VVN`, `BOXING`, `MMA`, `SANDA`), `name` (`VARCHAR(100) NOT NULL UK`), `has_belt_system` (`BOOLEAN NOT NULL DEFAULT TRUE` — `FALSE` với Boxing, MMA, Sanda...), `description` (`TEXT`), `image_url` (`VARCHAR(500)`), `is_active` (`BOOLEAN DEFAULT TRUE`), `created_at`, `updated_at`.
+
+#### 8. `belt_ranks` *(Chỉ cấu hình cho các môn có `has_belt_system = TRUE`)*
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `martial_art_id` | `BIGINT` | `NOT NULL, FK -> martial_arts.id` | Bộ môn võ |
+| `name` | `VARCHAR(100)` | `NOT NULL` | Tên đai/cấp (VD: Đai Trắng, Đai Vàng, Đai Đen 1 Đẳng) |
+| `color_hex` | `VARCHAR(20)` | `NULL` | Mã màu hiển thị badge trên UI (VD: `#FFD700`) |
+| `level_order` | `INT` | `NOT NULL` | Thứ tự cấp bậc tăng dần (`1, 2, 3...`) |
+| `min_sessions_required` | `INT` | `NOT NULL, DEFAULT 0` | Số buổi tối thiểu ở cấp trước để được đề xuất lên cấp này |
+| `min_months_required` | `INT` | `NOT NULL, DEFAULT 0` | Số tháng tối thiểu ở cấp trước để được đề xuất lên cấp này |
+| `description` | `VARCHAR(500)` | `NULL` | Yêu cầu kỹ thuật/bài quyền của cấp đai |
+| *Unique Constraint* | `uk_belt_ranks_art_level` | `UNIQUE (martial_art_id, level_order)` | Mỗi môn không trùng bậc |
+
+#### 9. `instructor_specialties`
+- `id` (`PK`), `instructor_profile_id` (`FK -> instructor_profiles.id`), `martial_art_id` (`FK -> martial_arts.id`), `can_teach_group` (`BOOLEAN NOT NULL DEFAULT TRUE`), `can_teach_private` (`BOOLEAN NOT NULL DEFAULT TRUE`), `qualification_note` (`VARCHAR(255)`).
+- **Unique:** `uk_instructor_specialty (instructor_profile_id, martial_art_id)`. *(Đai chuyên môn của Thầy lưu chuẩn 3NF ở `user_belts` — hoạt động mượt cho cả môn có đai lẫn môn không đai).*
+
+#### 10. `instructor_certifications` *(Chuẩn 1NF — Tách từ cột đa trị)*
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `instructor_profile_id` | `BIGINT` | `NOT NULL, FK -> instructor_profiles.id` | HLV sở hữu chứng chỉ |
+| `martial_art_id` | `BIGINT` | `NULL, FK -> martial_arts.id` | Bộ môn liên quan (`NULL` nếu chứng chỉ chung như Sơ cứu, Sư phạm TDTT) |
+| `title` | `VARCHAR(200)` | `NOT NULL` | Tên chứng chỉ/bằng cấp (VD: Chứng chỉ HLV Quốc gia Boxing) |
+| `issuing_organization` | `VARCHAR(150)` | `NOT NULL` | Đơn vị cấp (Liên đoàn, Tổng cục TDTT...) |
+| `certificate_code` | `VARCHAR(80)` | `NULL` | Số hiệu bằng/chứng chỉ |
+| `issued_date` | `DATE` | `NULL` | Ngày cấp |
+| `expiry_date` | `DATE` | `NULL` | Ngày hết hạn (`NULL` nếu vô thời hạn) |
+| `file_url` | `VARCHAR(500)` | `NULL` | Link ảnh/PDF minh chứng |
+| `created_at` | `DATETIME(6)` | `NOT NULL` | |
+
+#### 11. `training_rooms`
+- `id` (`PK`), `code` (`VARCHAR(30) UK` — VD: `FLOOR-A`, `RING-01`), `name` (`VARCHAR(100) NOT NULL`), `room_type` (`VARCHAR(30) NOT NULL` — `TATAMI`, `BOXING_RING`, `MULTIPURPOSE`, `PRIVATE_ZONE`), `max_capacity` (`INT NOT NULL`), `equipment_notes` (`VARCHAR(500)`), `status` (`VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'` — `ACTIVE`, `MAINTENANCE`, `INACTIVE`).
+
+---
+
+### Cụm 3: Lớp học, Thời khóa biểu, Điểm danh & Chuyển lớp (5 bảng)
+
+#### 12. `martial_classes`
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `class_code` | `VARCHAR(30)` | `NOT NULL, UK` | VD: `TKD-BASIC-T246`, `BOX-BEG-T357` |
+| `name` | `VARCHAR(150)` | `NOT NULL` | Tên lớp học |
+| `martial_art_id` | `BIGINT` | `NOT NULL, FK -> martial_arts.id` | Môn võ |
+| `instructor_profile_id` | `BIGINT` | `NOT NULL, FK -> instructor_profiles.id` | HLV phụ trách chính |
+| `room_id` | `BIGINT` | `NOT NULL, FK -> training_rooms.id` | Phòng tập mặc định |
+| `skill_level` | `VARCHAR(20)` | `NOT NULL, DEFAULT 'ALL_LEVELS'` | `ALL_LEVELS`, `BEGINNER`, `INTERMEDIATE`, `ADVANCED` (phục vụ cả môn không đai) |
+| `min_belt_rank_id` | `BIGINT` | `NULL, FK -> belt_ranks.id` | Đai tối thiểu (`NULL` nếu môn không có đai) |
+| `max_belt_rank_id` | `BIGINT` | `NULL, FK -> belt_ranks.id` | Đai tối đa (`NULL` = không giới hạn / môn không có đai) |
+| `max_students` | `INT` | `NOT NULL` | Sĩ số tối đa (`<= room.max_capacity`) |
+| `start_date` | `DATE` | `NOT NULL` | Ngày khai giảng |
+| `end_date` | `DATE` | `NULL` | Ngày bế giảng (`NULL` nếu lớp mở liên tục theo tháng) |
+| `status` | `VARCHAR(20)` | `NOT NULL, DEFAULT 'DRAFT'` | `DRAFT`, `OPEN`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED` |
+| `description` | `TEXT` | `NULL` | Mô tả mục tiêu & lịch cố định của lớp |
+| `version` | `BIGINT` | `NOT NULL, DEFAULT 0` | Optimistic Locking (`@Version`) chống vượt sĩ số |
+| `created_at` / `updated_at` | `DATETIME(6)` | `NOT NULL` | Audit timestamps |
+
+*(Ghi chú chuẩn hóa: Bỏ cột dẫn xuất `current_students`; tính động bằng `COUNT(enrollments WHERE status = 'ACTIVE')` kết hợp khóa ghi khi ghi danh/chuyển lớp).*
+
+#### 13. `class_schedules` *(Mẫu lịch cố định hàng tuần)*
+- `id` (`PK`), `martial_class_id` (`FK -> martial_classes.id`), `day_of_week` (`TINYINT NOT NULL` — `1=Thứ 2` ... `7=Chủ Nhật`), `start_time` (`TIME NOT NULL`), `end_time` (`TIME NOT NULL`), `room_id` (`FK NULL -> training_rooms.id` — nếu buổi thứ đó đổi phòng so với phòng mặc định).
+
+#### 14. `class_sessions` *(Buổi học thực tế theo ngày)*
+- `id` (`PK`), `martial_class_id` (`FK`), `instructor_profile_id` (`FK` — mặc định là HLV chính, đổi sang HLV dạy thay cho riêng buổi này), `room_id` (`FK`), `session_date` (`DATE NOT NULL`), `start_time` (`TIME NOT NULL`), `end_time` (`TIME NOT NULL`), `topic` (`VARCHAR(200)`), `status` (`VARCHAR(20) NOT NULL DEFAULT 'SCHEDULED'` — `SCHEDULED`, `COMPLETED`, `CANCELLED`), `notes` (`VARCHAR(500)`).
+- **Index chống trùng lịch:** `idx_class_sessions_instructor_date (instructor_profile_id, session_date, start_time, end_time)` và `idx_class_sessions_room_date (room_id, session_date, start_time, end_time)`.
+
+#### 15. `attendances`
+- `id` (`PK`), `class_session_id` (`FK -> class_sessions.id`), `student_profile_id` (`FK -> student_profiles.id`), `status` (`VARCHAR(25) NOT NULL` — `PRESENT`, `LATE`, `ABSENT_EXCUSED`, `ABSENT_UNEXCUSED`), `check_in_time` (`DATETIME(6)`), `instructor_note` (`VARCHAR(500)`), `marked_by_user_id` (`FK -> users.id`).
+- **Unique:** `uk_attendance_session_student (class_session_id, student_profile_id)`.
+
+#### 16. `class_transfers` *(Lưu vết lịch sử chuyển lớp)*
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `enrollment_id` | `BIGINT` | `NOT NULL, FK -> enrollments.id` | Gói ghi danh được chuyển lớp |
+| `from_class_id` | `BIGINT` | `NOT NULL, FK -> martial_classes.id` | Lớp cũ |
+| `to_class_id` | `BIGINT` | `NOT NULL, FK -> martial_classes.id` | Lớp mới |
+| `reason` | `VARCHAR(300)` | `NULL` | Lý do chuyển lớp (đổi lịch làm việc, nâng trình độ...) |
+| `transferred_by_user_id` | `BIGINT` | `NOT NULL, FK -> users.id` | Staff/Admin thực hiện chuyển lớp |
+| `transferred_at` | `DATETIME(6)` | `NOT NULL` | Thời điểm chuyển lớp |
+
+---
+
+### Cụm 4: Kết nối Học viên – Thầy 1-1 (Private Coaching — 2 bảng)
+
+#### 17. `instructor_availabilities`
+- `id` (`PK`), `instructor_profile_id` (`FK`), `is_recurring` (`BOOLEAN NOT NULL DEFAULT TRUE`), `day_of_week` (`TINYINT NULL` — khi lặp hàng tuần), `specific_date` (`DATE NULL` — khi mở/đóng slot cho 1 ngày cụ thể), `start_time` (`TIME NOT NULL`), `end_time` (`TIME NOT NULL`), `is_active` (`BOOLEAN NOT NULL DEFAULT TRUE`).
+
+#### 18. `private_sessions`
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `student_profile_id` | `BIGINT` | `NOT NULL, FK -> student_profiles.id` | Học viên đặt lịch |
+| `instructor_profile_id` | `BIGINT` | `NOT NULL, FK -> instructor_profiles.id` | Thầy dạy kèm |
+| `martial_art_id` | `BIGINT` | `NOT NULL, FK -> martial_arts.id` | Bộ môn học 1-1 |
+| `enrollment_id` | `BIGINT` | `NULL, FK -> enrollments.id` | Gói 1-1 bị trừ buổi (`NULL` nếu đặt lẻ) |
+| `room_id` | `BIGINT` | `NULL, FK -> training_rooms.id` | Khu vực/phòng tập (gán khi Thầy xác nhận) |
+| `session_date` | `DATE` | `NOT NULL` | Ngày học |
+| `start_time` | `TIME` | `NOT NULL` | Giờ bắt đầu |
+| `end_time` | `TIME` | `NOT NULL` | Giờ kết thúc |
+| `goal_note` | `VARCHAR(500)` | `NULL` | Mục tiêu buổi tập học viên mong muốn |
+| `status` | `VARCHAR(30)` | `NOT NULL, DEFAULT 'PENDING'` | `PENDING`, `AWAITING_PAYMENT`, `CONFIRMED`, `REJECTED`, `COMPLETED`, `CANCELLED_BY_STUDENT`, `CANCELLED_BY_INSTRUCTOR`, `NO_SHOW` |
+| `cancel_reason` | `VARCHAR(300)` | `NULL` | Lý do từ chối / hủy lịch |
+| `instructor_feedback` | `TEXT` | `NULL` | Nhận xét & bài tập về nhà sau buổi học |
+| `version` | `BIGINT` | `NOT NULL, DEFAULT 0` | Optimistic Locking chống đặt trùng slot |
+| `created_at` / `updated_at` | `DATETIME(6)` | `NOT NULL` | |
+
+---
+
+### Cụm 5: Gói học, Ghi danh & Tài chính Đa cổng thanh toán (4 bảng)
+
+#### 19. `tuition_packages`
+- `id` (`PK`), `code` (`VARCHAR(30) UK`), `name` (`VARCHAR(150) NOT NULL`), `martial_art_id` (`FK NULL` — `NULL` nếu gói áp dụng mọi bộ môn), `package_type` (`VARCHAR(30) NOT NULL` — `GROUP_MONTHLY`, `GROUP_COURSE`, `PRIVATE_1ON1`), `duration_days` (`INT NULL`), `total_sessions` (`INT NULL` — với gói `PRIVATE_1ON1`), `price` (`DECIMAL(12,2) NOT NULL`), `description` (`TEXT`), `is_active` (`BOOLEAN DEFAULT TRUE`).
+
+#### 20. `enrollments`
+- `id` (`PK`), `student_profile_id` (`FK`), `tuition_package_id` (`FK`), `martial_class_id` (`FK NULL` — bắt buộc với gói lớp nhóm, 1 gói = 1 lớp cố định), `preferred_instructor_id` (`FK NULL` — tùy chọn với gói 1-1), `start_date` (`DATE NOT NULL`), `end_date` (`DATE NOT NULL`), `total_sessions` (`INT NULL` — snapshot số buổi tại lúc mua), `remaining_sessions` (`INT NULL`), `status` (`VARCHAR(25) NOT NULL` — `PENDING_PAYMENT`, `ACTIVE`, `PAUSED`, `EXPIRED`, `COMPLETED`, `CANCELLED`), `pause_start_date` (`DATE NULL`), `pause_end_date` (`DATE NULL`), `pause_count` (`INT NOT NULL DEFAULT 0`), `created_by_user_id` (`FK -> users.id`), `created_at`, `updated_at`.
+
+#### 21. `invoices` *(FK tường minh, thu đủ 1 lần)*
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `invoice_code` | `VARCHAR(40)` | `NOT NULL, UK` | VD: `INV-202612-0001` |
+| `student_profile_id` | `BIGINT` | `NOT NULL, FK -> student_profiles.id` | Đối tượng chịu trách nhiệm thanh toán (billing ledger) |
+| `enrollment_id` | `BIGINT` | `NULL, FK -> enrollments.id` | Hóa đơn cho gói lớp nhóm / gói 1-1 |
+| `private_session_id` | `BIGINT` | `NULL, UK, FK -> private_sessions.id` | Hóa đơn cho buổi đặt lẻ 1-1 (sinh sau khi Thầy confirm) |
+| `subtotal_amount` | `DECIMAL(12,2)` | `NOT NULL` | Thành tiền gốc (snapshot) |
+| `discount_amount` | `DECIMAL(12,2)` | `NOT NULL, DEFAULT 0.00` | Số tiền giảm giá |
+| `total_amount` | `DECIMAL(12,2)` | `NOT NULL` | Tổng cần thu (financial snapshot) |
+| `status` | `VARCHAR(25)` | `NOT NULL, DEFAULT 'UNPAID'` | `UNPAID`, `PAID`, `REFUNDED`, `CANCELLED` *(Bỏ `PARTIALLY_PAID`)* |
+| `due_date` | `DATETIME(6)` | `NOT NULL` | Hạn thanh toán (hỗ trợ cả hạn theo giờ cho buổi đặt lẻ 1-1) |
+| `issued_by_user_id` | `BIGINT` | `NULL, FK -> users.id` | Staff xuất hóa đơn (`NULL` nếu hệ thống tự sinh) |
+| `notes` | `VARCHAR(500)` | `NULL` | Ghi chú hóa đơn / lý do hoàn tiền |
+| `created_at` / `updated_at` | `DATETIME(6)` | `NOT NULL` | |
+| *Index* | `idx_invoices_student_status` | `(student_profile_id, status)` | Tra cứu công nợ học viên nhanh |
+
+*(Ràng buộc BR-014: Đúng 1 trong 2 cột `enrollment_id` hoặc `private_session_id` khác `NULL`).*
+
+#### 22. `payments` *(Sẵn sàng tích hợp đa cổng thanh toán — Strategy Pattern)*
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `invoice_id` | `BIGINT` | `NOT NULL, FK -> invoices.id` | 1 hóa đơn có thể có nhiều attempt (`FAILED` rồi `SUCCESS`) |
+| `amount` | `DECIMAL(12,2)` | `NOT NULL` | Bằng `invoices.total_amount` (thu đủ 1 lần) |
+| `payment_method` | `VARCHAR(30)` | `NOT NULL` | `CASH`, `BANK_TRANSFER`, `VIETQR`, `VNPAY`, `MOMO`, `ZALOPAY` |
+| `transaction_ref` | `VARCHAR(100)` | `NULL, IDX` | Mã giao dịch ngân hàng / mã phản hồi từ cổng thanh toán |
+| `paid_at` | `DATETIME(6)` | `NULL` | Thời điểm thanh toán thành công |
+| `received_by_user_id` | `BIGINT` | `NULL, FK -> users.id` | Staff xác nhận tại quầy (`NULL` nếu cổng online tự callback) |
+| `status` | `VARCHAR(20)` | `NOT NULL` | `PENDING`, `SUCCESS`, `FAILED`, `REFUNDED` |
+| `note` | `VARCHAR(300)` | `NULL` | Ghi chú / mã lỗi gateway |
+| `created_at` | `DATETIME(6)` | `NOT NULL` | Thời điểm khởi tạo giao dịch |
+
+---
+
+### Cụm 6: Tiến độ Đai, Lên đai, Đánh giá & Học thử (4 bảng)
+
+#### 23. `user_belts` *(Hợp nhất đai Học viên & Thầy/HLV — Chuẩn 3NF)*
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `user_id` | `BIGINT` | `NOT NULL, FK -> users.id` | Dùng chung cho cả Học viên và Thầy/HLV |
+| `belt_rank_id` | `BIGINT` | `NOT NULL, FK -> belt_ranks.id` | Cấp đai (từ đây suy ra `martial_art_id`, không lưu trùng) |
+| `achieved_date` | `DATE` | `NOT NULL` | Ngày đạt đai |
+| `certificate_code` | `VARCHAR(50)` | `NULL, UK` | Mã chứng chỉ cấp đai |
+| `belt_promotion_id` | `BIGINT` | `NULL, UK, FK -> belt_promotions.id` | Nguồn thăng đai (`NULL` với Đai trắng khởi tạo hoặc đai có sẵn của HLV) |
+| `is_current` | `BOOLEAN` | `NOT NULL, DEFAULT TRUE` | Cờ đánh dấu đai hiện tại cao nhất của `user` ở môn đó |
+| `notes` | `VARCHAR(300)` | `NULL` | Ghi chú (VD: Đai chuyển võ đường / Bằng cấp khi tuyển HLV) |
+| `created_at` | `DATETIME(6)` | `NOT NULL` | |
+| *Index* | `idx_user_belts_current` | `(user_id, is_current)` | Tra cứu nhanh các đai hiện tại của người dùng |
+
+#### 24. `belt_promotions` *(Đề xuất & Kiểm tra lên đai cuối buổi tập — Chuẩn 3NF)*
+| Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK, AUTO_INCREMENT` | |
+| `student_profile_id` | `BIGINT` | `NOT NULL, FK -> student_profiles.id` | Học viên được Thầy đề xuất |
+| `current_belt_rank_id` | `BIGINT` | `NOT NULL, FK -> belt_ranks.id` | Đai hiện tại trước khi kiểm tra |
+| `target_belt_rank_id` | `BIGINT` | `NOT NULL, FK -> belt_ranks.id` | Đai mục tiêu (suy ra `martial_art_id`, cùng môn với đai hiện tại) |
+| `class_session_id` | `BIGINT` | `NULL, FK -> class_sessions.id` | Buổi tập lớp nhóm dự kiến kiểm tra cuối giờ |
+| `private_session_id` | `BIGINT` | `NULL, FK -> private_sessions.id` | Buổi tập 1-1 dự kiến kiểm tra cuối giờ (nếu học kèm) |
+| `nominated_by_instructor_id` | `BIGINT` | `NOT NULL, FK -> instructor_profiles.id` | Thầy đề xuất, chốt buổi & chấm điểm |
+| `status` | `VARCHAR(25)` | `NOT NULL, DEFAULT 'NOMINATED'` | `NOMINATED`, `SCHEDULED`, `PENDING_APPROVAL`, `APPROVED`, `FAILED`, `REJECTED`, `CANCELLED` |
+| `technique_score` | `DECIMAL(4,2)` | `NULL` | Điểm kỹ thuật / bài quyền |
+| `sparring_score` | `DECIMAL(4,2)` | `NULL` | Điểm đối kháng / ứng dụng |
+| `theory_score` | `DECIMAL(4,2)` | `NULL` | Điểm lý thuyết / võ đạo |
+| `examiner_comment` | `TEXT` | `NULL` | Nhận xét chuyên môn của Thầy |
+| `approved_by_admin_id` | `BIGINT` | `NULL, FK -> users.id` | Admin phê duyệt kết quả & cấp đai |
+| `approved_at` | `DATETIME(6)` | `NULL` | Thời điểm Admin phê duyệt |
+| `admin_note` | `VARCHAR(300)` | `NULL` | Ghi chú phê duyệt / lý do từ chối của Admin |
+| `created_at` / `updated_at` | `DATETIME(6)` | `NOT NULL` | |
+
+*(Ghi chú chuẩn hóa: Bỏ cột `martial_art_id` và `total_score` để đảm bảo 3NF; điểm tổng tính động từ 3 điểm thành phần).*
+
+#### 25. `reviews` *(Chuẩn 3NF — Bỏ `instructor_profile_id` dư thừa)*
+- `id` (`PK`), `student_profile_id` (`FK -> student_profiles.id`), `martial_class_id` (`FK NULL -> martial_classes.id`), `private_session_id` (`FK NULL, UK -> private_sessions.id`), `rating` (`TINYINT NOT NULL CHECK (rating BETWEEN 1 AND 5)`), `comment` (`TEXT`), `is_visible` (`BOOLEAN NOT NULL DEFAULT TRUE`), `created_at` (`DATETIME(6) NOT NULL`).
+- *(Ràng buộc BR-014: Đúng 1 trong 2 cột `martial_class_id` hoặc `private_session_id` khác `NULL`; truy vấn review theo Thầy JOIN qua `martial_classes` / `private_sessions`).*
+
+#### 26. `trial_requests`
+- `id` (`PK`), `full_name` (`VARCHAR(120) NOT NULL`), `phone` (`VARCHAR(20) NOT NULL`), `email` (`VARCHAR(150) NULL`), `martial_art_id` (`FK -> martial_arts.id`), `scheduled_session_id` (`FK NULL -> class_sessions.id` — buổi tập cụ thể Staff xếp cho khách học thử), `preferred_schedule_note` (`VARCHAR(300)`), `status` (`VARCHAR(20) NOT NULL DEFAULT 'NEW'` — `NEW`, `CONTACTED`, `SCHEDULED`, `CONVERTED`, `CANCELLED`), `assigned_staff_id` (`FK NULL -> staff_profiles.id`), `note` (`VARCHAR(500)`), `created_at`, `updated_at`.
+
+---
+
+## 8. Kế hoạch Triển khai theo Giai đoạn (PM Roadmap)
+
+Chia làm **3 Sprint** tối ưu cho dự án cá nhân phát triển CV trên Spring Boot MVC + Thymeleaf:
+
+| Giai đoạn | Mục tiêu | Các bảng DB ưu tiên |
+| :--- | :--- | :--- |
+| **Sprint 1 — Nền tảng, Danh mục & Hồ sơ chuẩn 3NF** | Đăng nhập/Đăng ký (Spring Security Multi-Role RBAC), quản lý nhân sự (Admin/Staff/Thầy/Học viên), quản lý Bộ môn võ (`has_belt_system`), Thang đai, Chuyên môn & Chứng chỉ Thầy, Đai hợp nhất (`user_belts`), Phòng tập, Gói học. | `users`, `roles`, `user_roles`, `student_profiles`, `instructor_profiles`, `staff_profiles`, `martial_arts`, `belt_ranks`, `instructor_specialties`, `instructor_certifications`, `user_belts`, `training_rooms`, `tuition_packages` |
+| **Sprint 2 — Lõi vận hành Lớp học, Học thử & Thanh toán đa cổng** | Mở lớp cố định (`skill_level` / đai), sinh lịch buổi học chống trùng, Yêu cầu học thử (`trial_requests`), Ghi danh 1 gói = 1 lớp, Chuyển lớp (`class_transfers`), Bảo lưu, Điểm danh & dạy thay, Hóa đơn & Thanh toán đa cổng (`PaymentGatewayStrategy`). | `martial_classes`, `class_schedules`, `class_sessions`, `attendances`, `class_transfers`, `enrollments`, `invoices`, `payments`, `trial_requests` |
+| **Sprint 3 — Tính năng Ăn điểm CV** | Đặt lịch kèm riêng 1-1 (cả gói buổi & đặt lẻ Thầy confirm rồi sinh hóa đơn), Luồng Đề xuất & Kiểm tra lên đai cuối buổi (2 cấp duyệt Thầy → Admin + `@Transactional` cấp đai), Đánh giá (`reviews`) tính rating động, Dashboard thống kê Admin. | `instructor_availabilities`, `private_sessions`, `belt_promotions`, `reviews` |
+
+</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const rawMd = document.getElementById("md-source").textContent.trim();
+      const contentEl = document.getElementById("content");
+      contentEl.innerHTML = marked.parse(rawMd, { gfm: true, breaks: false });
+
+      contentEl.querySelectorAll("table").forEach(tbl => {
+        const wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+      });
+
+      contentEl.querySelectorAll("blockquote").forEach(bq => {
+        const firstP = bq.querySelector("p");
+        if (!firstP) return;
+        const html = firstP.innerHTML.trim();
+        const match = html.match(/^\[!(IMPORTANT|TIP|NOTE|WARNING|CAUTION)\]\s*(?:<br\s*\/?>|\n)?/i);
+        if (match) {
+          const type = match[1].toUpperCase();
+          bq.classList.add("alert", "alert-" + type.toLowerCase());
+          firstP.innerHTML = `<div class="alert-title">${type}</div>` + html.slice(match[0].length);
+        }
+      });
+
+      contentEl.querySelectorAll("pre > code.language-mermaid").forEach(code => {
+        const pre = code.parentElement;
+        const wrap = document.createElement("div");
+        wrap.className = "mermaid-wrapper";
+        const mermaidDiv = document.createElement("div");
+        mermaidDiv.className = "mermaid";
+        mermaidDiv.textContent = code.textContent;
+        wrap.appendChild(mermaidDiv);
+        pre.replaceWith(wrap);
+      });
+
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "default",
+        securityLevel: "loose",
+        er: { useMaxWidth: false },
+        flowchart: { useMaxWidth: true, htmlLabels: true }
+      });
+      await mermaid.run({ querySelector: ".mermaid" });
+    });
+  </script>
+</body>
+
+</html>

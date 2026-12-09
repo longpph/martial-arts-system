@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Hồ sơ Học viên', 'staff-students', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Quản lý Hồ sơ Học viên</h2>
+            <p class="page-header__subtitle">
+                Tra cứu và hỗ trợ cập nhật thông tin định danh, phụ huynh/giám hộ và ghi chú sức khỏe cho võ sinh.
+            </p>
+        </div>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title" data-auto-filter-sync="title">
+                Danh sách Học viên (<span class="tabular-nums" th:text="${#lists.size(students)}">0</span>)
+            </h3>
+            <form th:action="@{/staff/students}" method="get" class="table-actions" data-auto-filter-form>
+                <input type="search"
+                       name="keyword"
+                       class="form-control"
+                       th:value="${keyword}"
+                       placeholder="Tìm mã HV, tên, email, SĐT..."
+                       aria-label="Tìm học viên">
+                <button type="submit" class="btn btn--secondary btn--sm">Tìm kiếm</button>
+            </form>
+        </div>
+        <div class="card__body" data-auto-filter-target="staff-students">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(students)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Mã HV</th>
+                        <th>Họ và tên</th>
+                        <th>Liên hệ</th>
+                        <th>Phụ huynh / Giám hộ</th>
+                        <th>Ngày nhập học</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="st : ${students}">
+                        <td class="mono tabular-nums" th:text="${st.studentCode}">HV0001</td>
+                        <td>
+                            <strong th:text="${st.fullName}">Tên học viên</strong>
+                            <div class="text-xs text-muted" th:text="${st.email}">email@lacviet.vn</div>
+                        </td>
+                        <td class="tabular-nums" th:text="${st.phone != null ? st.phone : '—'}">—</td>
+                        <td>
+                            <span th:text="${st.guardianName != null ? st.guardianName : '—'}">—</span>
+                            <div class="text-xs text-muted tabular-nums"
+                                 th:if="${st.guardianPhone != null}"
+                                 th:text="${st.guardianPhone}"></div>
+                        </td>
+                        <td class="tabular-nums"
+                            th:text="${st.joinedDate != null ? #temporals.format(st.joinedDate, 'dd/MM/yyyy') : '—'}">—</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${st.status.name() == 'ACTIVE'} ? ' badge--jade' : ' badge--neutral'"
+                                  th:text="${st.status.displayName}">Hoạt động</span>
+                        </td>
+                        <td>
+                            <a class="btn btn--secondary btn--sm"
+                               th:href="@{/staff/students/{id}(id=${st.userId})}">Xem &amp; Cập nhật</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(students)}">
+                Không tìm thấy học viên nào phù hợp.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Phê duyệt Lên đai & Cấp chứng chỉ', 'admin-promotions', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Phê duyệt Kết quả Lên đai</h2>
+            <p class="page-header__subtitle">
+                Khi Quản trị viên phê duyệt, hệ thống tự động cập nhật cấp đai mới và cấp mã chứng chỉ cho học viên.
+            </p>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <a class="btn btn--sm"
+           th:classappend="${selectedStatus == null} ? ' btn--primary' : ' btn--secondary'"
+           th:href="@{/admin/promotions}">Tất cả</a>
+        <a th:each="st : ${statuses}"
+           class="btn btn--sm"
+           th:classappend="${selectedStatus == st} ? ' btn--primary' : ' btn--secondary'"
+           th:href="@{/admin/promotions(status=${st})}"
+           th:text="${st.displayName}"></a>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title">
+                Danh sách hồ sơ lên đai (<span class="tabular-nums" th:text="${#lists.size(promotions)}">0</span>)
+            </h3>
+        </div>
+        <div class="card__body">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(promotions)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Học viên &amp; Bộ môn</th>
+                        <th>Đai hiện tại → Mục tiêu</th>
+                        <th>HLV đề xuất &amp; Buổi kiểm tra</th>
+                        <th>Kết quả chấm điểm</th>
+                        <th>Trạng thái</th>
+                        <th>Phê duyệt</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${promotions}">
+                        <td>
+                            <strong th:text="${p.studentName}"></strong>
+                            <span class="mono text-xs text-muted" th:text="'(' + ${p.studentCode} + ')'"></span>
+                            <div class="text-xs text-muted" th:text="${p.martialArtName}"></div>
+                        </td>
+                        <td>
+                            <span th:replace="~{fragments/belt-badge :: beltBadge(${p.currentBeltName}, ${p.currentBeltColorHex})}"></span>
+                            <span> → </span>
+                            <span th:replace="~{fragments/belt-badge :: beltBadge(${p.targetBeltName}, ${p.targetBeltColorHex})}"></span>
+                        </td>
+                        <td class="text-sm">
+                            <strong th:text="${p.nominatedByInstructorName}"></strong>
+                            <div class="text-xs text-muted" th:text="${p.sessionSummary != null ? p.sessionSummary : 'Chưa gắn buổi'}"></div>
+                        </td>
+                        <td class="tabular-nums text-xs">
+                            <div th:if="${p.averageScore != null}">
+                                <div>KT: <strong th:text="${p.techniqueScore}"></strong> · ĐK: <strong th:text="${p.sparringScore}"></strong> · LT: <strong th:text="${p.theoryScore}"></strong></div>
+                                <div>TB: <strong th:text="${p.averageScore}"></strong> / 10</div>
+                                <div class="text-muted" th:if="${p.examinerComment != null}" th:text="${p.examinerComment}"></div>
+                            </div>
+                            <span class="text-muted" th:if="${p.averageScore == null}">Chưa chấm</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${p.status.name() == 'APPROVED'} ? ' badge--jade' :
+                                                  (${p.status.name() == 'PENDING_APPROVAL'} ? ' badge--info' :
+                                                  (${p.status.name() == 'NOMINATED' or p.status.name() == 'SCHEDULED'} ? ' badge--accent' : ' badge--danger'))"
+                                  th:text="${p.status.displayName}"></span>
+                            <div class="text-xs text-muted" th:if="${p.approvedByAdminName != null}"
+                                 th:text="'Bởi ' + ${p.approvedByAdminName} + ' · ' + ${#temporals.format(p.approvedAt, 'dd/MM/yyyy HH:mm')}"></div>
+                            <div class="text-xs text-muted" th:if="${p.adminNote != null}" th:text="${p.adminNote}"></div>
+                        </td>
+                        <td>
+                            <form class="promotion-decision-form"
+                                  th:if="${p.status.name() == 'PENDING_APPROVAL'}"
+                                  th:action="@{/admin/promotions/{id}/approve(id=${p.id})}"
+                                  th:attr="data-approve-action=@{/admin/promotions/{id}/approve(id=${p.id})},data-reject-action=@{/admin/promotions/{id}/reject(id=${p.id})}"
+                                  method="post"
+                                  data-promotion-decision-form
+                                  data-prevent-double-submit>
+                                <select class="form-control form-control--sm"
+                                        data-promotion-decision-select
+                                        aria-label="Chọn quyết định phê duyệt">
+                                    <option value="approve" selected>Phê duyệt &amp; cấp đai</option>
+                                    <option value="reject">Từ chối</option>
+                                </select>
+                                <input type="text"
+                                       name="adminNote"
+                                       class="form-control form-control--sm"
+                                       data-promotion-note-input
+                                       data-approve-placeholder="Ghi chú phê duyệt (tùy chọn)..."
+                                       data-reject-placeholder="Nhập lý do từ chối hồ sơ..."
+                                       placeholder="Ghi chú phê duyệt (tùy chọn)..."
+                                       aria-label="Ghi chú phê duyệt hoặc lý do từ chối">
+                                <button type="submit"
+                                        class="btn btn--primary btn--sm"
+                                        data-promotion-submit
+                                        data-approve-label="Phê duyệt &amp; cấp đai"
+                                        data-reject-label="Xác nhận từ chối"
+                                        data-approve-loading="Đang cấp đai..."
+                                        data-reject-loading="Đang từ chối..."
+                                        data-loading-text="Đang cấp đai...">
+                                    Phê duyệt &amp; cấp đai
+                                </button>
+                            </form>
+                            <span class="text-xs text-muted" th:unless="${p.status.name() == 'PENDING_APPROVAL'}">—</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(promotions)}">
+                Không có hồ sơ lên đai nào phù hợp bộ lọc.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

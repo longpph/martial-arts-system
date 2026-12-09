@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{instructor.studentDetail.pageTitle(${student.fullName})}, 'instructor-students', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="${student.fullName}">Tên học viên</h1>
+            <p class="page-header__subtitle">
+                <span th:text="#{student.dashboard.codePrefix}">Mã học viên</span>
+                <span class="mono" th:text="${student.studentCode}">HV</span>
+                <span> · </span>
+                <span class="tabular-nums" th:text="#{instructor.studentDetail.attendanceSummary(${student.attendedSessionsCount}, ${student.absentSessionsCount})}"></span>
+            </p>
+        </div>
+        <a class="btn btn--ghost btn--sm" th:href="@{/instructor/students}" th:text="#{student.invoiceDetail.backToList}">Quay lại danh sách</a>
+    </div>
+
+    <div class="profile-layout">
+        <!-- Cột trái: Thông tin võ sinh (chỉ xem), Phụ huynh liên hệ khẩn, Cấp đai -->
+        <div class="profile-stack">
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{instructor.studentDetail.infoTitle}">Thông tin Võ sinh</h3>
+                    <span class="badge badge--neutral" th:text="#{profile.readOnly.badge}">Chỉ xem</span>
+                </div>
+                <div class="card__body">
+                    <dl class="meta-list">
+                        <div class="meta-item">
+                            <dt th:text="#{profile.meta.studentCode}">Mã Học viên</dt>
+                            <dd class="mono tabular-nums" th:text="${student.studentCode}">HV</dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{auth.field.phone}">Số điện thoại</dt>
+                            <dd class="tabular-nums" th:text="${student.phone != null ? student.phone : #messages.msg('profile.notUpdated')}"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{profile.field.dob}">Ngày sinh</dt>
+                            <dd class="tabular-nums"
+                                th:text="${student.dateOfBirth != null ? #temporals.format(student.dateOfBirth, 'dd/MM/yyyy') : #messages.msg('profile.notUpdated')}"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{profile.field.gender}">Giới tính</dt>
+                            <dd th:text="${student.gender != null ? @i18n.label(student.gender) : #messages.msg('profile.notUpdated')}"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{profile.field.guardian}">Phụ huynh / Giám hộ</dt>
+                            <dd th:text="${student.guardianName != null ? student.guardianName : #messages.msg('common.none')}"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{profile.field.guardianPhone}">SĐT người giám hộ</dt>
+                            <dd class="tabular-nums"
+                                th:text="${student.guardianPhone != null ? student.guardianPhone : #messages.msg('common.none')}"></dd>
+                        </div>
+                        <div class="meta-item" th:if="${student.joinedDate != null}">
+                            <dt th:text="#{profile.meta.joinedDate}">Ngày nhập học</dt>
+                            <dd class="tabular-nums" th:text="${#temporals.format(student.joinedDate, 'dd/MM/yyyy')}"></dd>
+                        </div>
+                    </dl>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{instructor.studentDetail.classesBeltsTitle}">Lớp đang học &amp; Cấp đai</h3>
+                </div>
+                <div class="card__body profile-stack">
+                    <div class="role-list" th:if="${!#lists.isEmpty(student.trainingLabels)}">
+                        <span class="badge badge--jade" th:each="lbl : ${student.trainingLabels}" th:text="${lbl}"></span>
+                    </div>
+
+                    <div class="belt-list" th:if="${!#lists.isEmpty(student.currentBelts)}">
+                        <div class="belt-row" th:each="belt : ${student.currentBelts}">
+                            <div>
+                                <div class="belt-row__art" th:text="${belt.martialArtName}">Taekwondo</div>
+                                <div class="text-xs text-muted tabular-nums"
+                                     th:text="#{profile.belts.achievedOn(${#temporals.format(belt.achievedDate, 'dd/MM/yyyy')})}"></div>
+                            </div>
+                            <span th:replace="~{fragments/belt-badge :: beltBadge(${belt.beltName}, ${belt.colorHex})}"></span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-muted" th:if="${#lists.isEmpty(student.currentBelts)}"
+                       th:text="#{instructor.studentDetail.noBelts}">
+                        Chưa ghi nhận cấp đai (hoặc bộ môn không dùng thang đai).
+                    </p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Cột phải: Form cập nhật Chiều cao, Cân nặng, Ghi chú sức khỏe + Nhật ký nhận xét -->
+        <div class="profile-stack">
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{instructor.studentDetail.healthTitle}">Cập nhật Thể trạng &amp; Ghi chú sức khỏe</h3>
+                    <span class="badge badge--accent tabular-nums"
+                          th:if="${student.bmi != null}"
+                          th:text="'BMI ' + ${student.bmi} + ' · ' + ${student.bmiCategory}">BMI</span>
+                </div>
+                <div class="card__body">
+                    <form th:action="@{/instructor/students/{id}/health(id=${student.studentProfileId})}"
+                          th:object="${healthForm}"
+                          method="post"
+                          novalidate
+                          data-prevent-double-submit>
+
+                        <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                            <p class="error-summary__title" th:text="#{instructor.studentDetail.errorSummary}">Không thể lưu chỉ số thể trạng — vui lòng kiểm tra:</p>
+                            <ul class="error-summary__list">
+                                <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                            </ul>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="hlv-st-height" th:text="#{instructor.studentDetail.heightLabel}">Chiều cao (cm)</label>
+                                <input id="hlv-st-height"
+                                       type="number"
+                                       step="0.1"
+                                       min="50"
+                                       max="250"
+                                       class="form-control tabular-nums"
+                                       th:field="*{heightCm}"
+                                       th:placeholder="#{instructor.studentDetail.heightPlaceholder}">
+                                <span class="form-error" th:if="${#fields.hasErrors('heightCm')}" th:errors="*{heightCm}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="hlv-st-weight" th:text="#{instructor.studentDetail.weightLabel}">Cân nặng (kg)</label>
+                                <input id="hlv-st-weight"
+                                       type="number"
+                                       step="0.1"
+                                       min="15"
+                                       max="250"
+                                       class="form-control tabular-nums"
+                                       th:field="*{weightKg}"
+                                       th:placeholder="#{instructor.studentDetail.weightPlaceholder}">
+                                <span class="form-error" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></span>
+                            </div>
+
+                            <div class="form-group form-group--full">
+                                <label class="form-label" for="hlv-st-medical" th:text="#{instructor.studentDetail.medicalLabel}">
+                                    Ghi chú sức khỏe / Chấn thương / Lưu ý tập luyện
+                                </label>
+                                <textarea id="hlv-st-medical"
+                                          rows="4"
+                                          class="form-control"
+                                          th:field="*{medicalNotes}"
+                                          th:placeholder="#{instructor.studentDetail.medicalPlaceholder}"></textarea>
+                                <span class="form-error" th:if="${#fields.hasErrors('medicalNotes')}" th:errors="*{medicalNotes}"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary"
+                                    th:attr="data-loading-text=#{profile.edit.saving}"
+                                    th:text="#{instructor.studentDetail.saveHealthBtn}">
+                                Lưu chỉ số thể trạng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{instructor.studentDetail.recentNotesTitle}">Nhận xét buổi tập gần đây</h3>
+                </div>
+                <div class="card__body">
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(student.recentNotes)}">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th th:text="#{instructor.studentDetail.colDate}">Ngày</th>
+                                <th th:text="#{instructor.studentDetail.colSession}">Buổi tập</th>
+                                <th th:text="#{common.status}">Trạng thái</th>
+                                <th th:text="#{instructor.studentDetail.colTechNote}">Nhận xét kỹ thuật</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${student.recentNotes}">
+                                <td class="tabular-nums" th:text="${#temporals.format(item.sessionDate, 'dd/MM/yyyy')}"></td>
+                                <td th:text="${item.sourceLabel}"></td>
+                                <td><span class="badge badge--neutral" th:text="${item.statusLabel}"></span></td>
+                                <td th:text="${item.note}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(student.recentNotes)}"
+                         th:text="#{instructor.studentDetail.noNotes}">
+                        Chưa có nhận xét buổi tập nào được ghi lại cho học viên này.
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+</body>
+</html>

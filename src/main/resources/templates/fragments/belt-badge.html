@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<span class="belt-badge" th:fragment="beltBadge(beltName, colorHex)">
+    <span class="belt-badge__swatch"
+          th:style="${colorHex != null and !colorHex.isEmpty()} ? |background-color:${colorHex};| : 'background-color:#CBD5E1;'"
+          aria-hidden="true"></span>
+    <span th:text="${beltName}">Đai Trắng</span>
+</span>
+</body>
+</html>

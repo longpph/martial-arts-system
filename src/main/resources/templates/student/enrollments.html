@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{student.enrollments.pageTitle}, 'student-enrollments', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{student.enrollments.heading}">Gói học &amp; Lớp cố định của tôi</h1>
+            <p class="page-header__subtitle" th:text="#{student.enrollments.subtitle}">
+                Theo dõi gói lớp nhóm đang học, đăng ký thêm lớp cố định mới hoặc mua gói kèm riêng 1-1.
+            </p>
+        </div>
+        <a class="btn btn--secondary btn--sm" th:href="@{/student/invoices}" th:text="#{student.enrollments.viewInvoices}">Xem Hóa đơn của tôi</a>
+    </div>
+
+    <div class="profile-stack">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title"><span th:text="#{student.enrollments.listTitle}">Các gói đã đăng ký</span> (<span class="tabular-nums" th:text="${#lists.size(enrollments)}">0</span>)</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(enrollments)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.enrollments.colPackage}">Gói học phí</th>
+                            <th th:text="#{student.enrollments.colClassPrivate}">Lớp cố định / Kèm 1-1</th>
+                            <th th:text="#{student.enrollments.colValidity}">Hiệu lực</th>
+                            <th th:text="#{common.status}">Trạng thái</th>
+                            <th th:text="#{student.enrollments.colInvoice}">Hóa đơn</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="enr : ${enrollments}">
+                            <td>
+                                <strong th:text="${enr.packageName}">Gói học</strong>
+                                <div class="text-xs text-muted" th:text="${@i18n.label(enr.packageType)}"></div>
+                            </td>
+                            <td>
+                                <div th:if="${enr.className != null}">
+                                    <span class="mono text-xs text-muted" th:text="${enr.classCode}"></span>
+                                    <div class="text-sm" th:text="${enr.className}"></div>
+                                </div>
+                                <div class="text-sm tabular-nums" th:if="${enr.totalSessions != null}"
+                                     th:text="#{student.enrollments.remainingPrivate(${enr.remainingSessions}, ${enr.totalSessions})}"></div>
+                            </td>
+                            <td class="tabular-nums text-xs"
+                                th:text="${#temporals.format(enr.startDate, 'dd/MM/yyyy')} + ' → ' + ${#temporals.format(enr.endDate, 'dd/MM/yyyy')}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${enr.status.name() == 'ACTIVE'} ? ' badge--jade' :
+                                                      (${enr.status.name() == 'PENDING_PAYMENT'} ? ' badge--accent' :
+                                                      (${enr.status.name() == 'PAUSED'} ? ' badge--info' : ' badge--neutral'))"
+                                      th:text="${@i18n.label(enr.status)}"></span>
+                            </td>
+                            <td>
+                                <a class="btn btn--primary btn--sm"
+                                   th:if="${enr.invoiceId != null}"
+                                   th:href="@{/student/invoices/{id}(id=${enr.invoiceId})}"
+                                   th:text="${enr.status.name() == 'PENDING_PAYMENT'} ? #{student.enrollments.payNow} : #{student.enrollments.viewInvoice}"></a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(enrollments)}" th:text="#{student.enrollments.empty}">
+                    Bạn chưa đăng ký gói học nào. Hãy chọn lớp cố định hoặc gói kèm 1-1 bên dưới!
+                </div>
+            </div>
+        </article>
+
+        <div class="admin-split">
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{student.enrollments.groupForm.title}">Đăng ký Lớp cố định mới</h3>
+                </div>
+                <div class="card__body">
+                    <form th:action="@{/student/enrollments/group}"
+                          th:object="${groupForm}"
+                          method="post"
+                          data-prevent-double-submit>
+                        <div class="form-group">
+                            <label class="form-label" for="stu-class" th:text="#{student.enrollments.groupForm.classLabel}">Chọn lớp cố định *</label>
+                            <select id="stu-class" class="form-control" th:field="*{martialClassId}" required>
+                                <option value="" th:text="#{student.enrollments.groupForm.classPlaceholder}">-- Chọn lớp đang mở --</option>
+                                <option th:each="cls : ${openClasses}"
+                                        th:value="${cls.id}"
+                                        th:text="#{student.enrollments.groupForm.classOption(${cls.name}, ${cls.martialArtName}, ${cls.availableSlots})}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="stu-pkg" th:text="#{student.enrollments.groupForm.pkgLabel}">Chọn gói lớp nhóm *</label>
+                            <select id="stu-pkg" class="form-control" th:field="*{tuitionPackageId}" required>
+                                <option value="" th:text="#{student.enrollments.groupForm.pkgPlaceholder}">-- Chọn gói học phí --</option>
+                                <option th:each="pkg : ${groupPackages}"
+                                        th:value="${pkg.id}"
+                                        th:text="${pkg.name} + ' — ' + ${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="stu-start" th:text="#{student.enrollments.groupForm.startDate}">Ngày dự kiến bắt đầu</label>
+                            <input id="stu-start" type="date" class="form-control tabular-nums" th:field="*{startDate}">
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--block"
+                                th:attr="data-loading-text=#{student.enrollments.groupForm.submitting}"
+                                th:text="#{student.enrollments.groupForm.submit}">
+                            Đăng ký &amp; Đi đến Thanh toán
+                        </button>
+                    </form>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{student.enrollments.privateForm.title}">Mua Gói Kèm riêng 1-1</h3>
+                </div>
+                <div class="card__body">
+                    <form th:action="@{/student/enrollments/private-package}"
+                          th:object="${privateForm}"
+                          method="post"
+                          data-prevent-double-submit>
+                        <div class="form-group">
+                            <label class="form-label" for="stu-prv-pkg" th:text="#{student.enrollments.privateForm.pkgLabel}">Chọn gói kèm 1-1 *</label>
+                            <select id="stu-prv-pkg" class="form-control" th:field="*{tuitionPackageId}" required>
+                                <option value="" th:text="#{student.enrollments.privateForm.pkgPlaceholder}">-- Chọn gói kèm riêng --</option>
+                                <option th:each="pkg : ${privatePackages}"
+                                        th:value="${pkg.id}"
+                                        th:text="#{student.enrollments.privateForm.pkgOption(${pkg.name}, ${pkg.totalSessions}, ${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')})}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="stu-prv-hlv" th:text="#{student.enrollments.privateForm.coachLabel}">HLV mong muốn (tùy chọn)</label>
+                            <select id="stu-prv-hlv" class="form-control" th:field="*{preferredInstructorId}">
+                                <option value="" th:text="#{student.enrollments.privateForm.coachPlaceholder}">Chọn sau khi đặt lịch</option>
+                                <option th:each="hlv : ${privateInstructors}"
+                                        th:value="${hlv.instructorProfileId}"
+                                        th:text="${hlv.fullName}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn--gold btn--block"
+                                th:attr="data-loading-text=#{student.enrollments.privateForm.submitting}"
+                                th:text="#{student.enrollments.privateForm.submit}">
+                            Mua gói 1-1 &amp; Thanh toán
+                        </button>
+                    </form>
+                </div>
+            </article>
+        </div>
+
+        <article class="card" th:if="${!#lists.isEmpty(transfers)}">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{student.enrollments.transfers.title}">Lịch sử chuyển lớp của tôi</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.enrollments.transfers.colTime}">Thời điểm</th>
+                            <th th:text="#{student.enrollments.transfers.colFrom}">Từ lớp</th>
+                            <th th:text="#{student.enrollments.transfers.colTo}">Sang lớp</th>
+                            <th th:text="#{student.enrollments.transfers.colReason}">Lý do</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tr : ${transfers}">
+                            <td class="tabular-nums text-xs"
+                                th:text="${#temporals.format(tr.transferredAt, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td th:text="${tr.fromClassName}"></td>
+                            <td><strong th:text="${tr.toClassName}"></strong></td>
+                            <td class="text-sm text-muted" th:text="${tr.reason != null ? tr.reason : '—'}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

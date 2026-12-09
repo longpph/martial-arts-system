@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout(${editId != null} ? 'Cập nhật Lớp học' : 'Mở Lớp học mới', 'admin-classes', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title" th:text="${editId != null} ? 'Cập nhật Thông tin Lớp học' : 'Mở Lớp học mới'">Mở Lớp học mới</h2>
+            <p class="page-header__subtitle"
+               th:text="${editId != null} ? 'Cập nhật thông tin lớp nhóm; hệ thống tự kiểm tra trùng sàn và HLV với các lớp đang hoạt động.' : 'Chọn bộ môn, HLV đúng chuyên môn, sàn lớp nhóm và thiết lập lịch cố định hàng tuần trong 1 bước — kiểm tra trùng sàn trước khi lưu.'"></p>
+        </div>
+        <a class="btn btn--ghost btn--sm" th:href="@{/admin/classes}">Quay lại danh sách</a>
+    </div>
+
+    <div class="class-form-layout">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="${editId != null} ? 'Biểu mẫu cập nhật lớp' : 'Thông tin lớp học &amp; Lịch cố định'">Biểu mẫu lớp học</h3>
+            </div>
+            <div class="card__body">
+                <form th:action="${editId != null} ? @{/admin/classes/{id}(id=${editId})} : @{/admin/classes}"
+                      th:object="${classForm}"
+                      method="post"
+                      novalidate
+                      class="class-form"
+                      data-prevent-double-submit
+                      data-admin-class-form>
+
+                    <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <p class="error-summary__title">Không thể lưu lớp học — vui lòng kiểm tra lại:</p>
+                        <ul class="error-summary__list">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+
+                    <div class="class-form__section">
+                        <h4 class="class-form__section-title">1. Thông tin cơ bản &amp; Chuyên môn</h4>
+
+                        <div class="form-grid class-form__grid">
+                            <div class="form-group">
+                                <label class="form-label" for="cls-code">
+                                    Mã lớp <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <input id="cls-code" type="text" class="form-control mono" th:field="*{classCode}"
+                                       placeholder="VD: TKD-CB-T246" required>
+                                <span class="form-error" th:if="${#fields.hasErrors('classCode')}" th:errors="*{classCode}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="cls-name">
+                                    Tên lớp học <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <input id="cls-name" type="text" class="form-control" th:field="*{name}"
+                                       placeholder="VD: Taekwondo Cơ Bản Tối 2-4-6" required>
+                                <span class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-grid class-form__grid">
+                            <div class="form-group">
+                                <label class="form-label" for="cls-art">
+                                    Bộ môn võ <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <select id="cls-art" class="form-control" th:field="*{martialArtId}" data-class-art-select required>
+                                    <option value="">-- Chọn bộ môn võ --</option>
+                                    <option th:each="art : ${martialArts}"
+                                            th:value="${art.id}"
+                                            th:attr="data-has-belt=${art.hasBeltSystem}"
+                                            th:text="${art.name} + (${art.hasBeltSystem} ? ' (Có đai)' : ' (Không đai)')"></option>
+                                </select>
+                                <span class="form-error" th:if="${#fields.hasErrors('martialArtId')}" th:errors="*{martialArtId}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="cls-instructor">
+                                    Huấn luyện viên phụ trách <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <select id="cls-instructor"
+                                        class="form-control"
+                                        th:field="*{instructorProfileId}"
+                                        data-class-instructor-select
+                                        required>
+                                    <option value="">-- Chọn bộ môn võ trước --</option>
+                                    <option th:each="hlv : ${instructors}"
+                                            th:value="${hlv.instructorProfileId}"
+                                            th:attr="data-martial-art-ids=${hlv.groupMartialArtIdsCsv()}"
+                                            th:text="${hlv.fullName} + ' (' + ${hlv.instructorCode} + ' — ' + ${hlv.specialtySummary} + ')'"></option>
+                                </select>
+                                <span class="form-hint" data-class-instructor-hint>
+                                    Chỉ hiển thị HLV có chuyên môn dạy nhóm đúng bộ môn đang chọn.
+                                </span>
+                                <span class="form-error" th:if="${#fields.hasErrors('instructorProfileId')}" th:errors="*{instructorProfileId}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="class-form__section">
+                        <h4 class="class-form__section-title">2. Sàn tập, Sĩ số &amp; Thời gian khai giảng</h4>
+
+                        <div class="form-grid class-form__grid">
+                            <div class="form-group">
+                                <label class="form-label" for="cls-room">
+                                    Phòng / Sàn tập lớp nhóm <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <select id="cls-room" class="form-control" th:field="*{roomId}" data-class-room-select required>
+                                    <option value="">-- Chọn sàn tập lớp nhóm --</option>
+                                    <option th:each="room : ${rooms}"
+                                            th:value="${room.id}"
+                                            th:text="${room.name} + ' (Tối đa ' + ${room.maxCapacity} + ' người)'"></option>
+                                </select>
+                                <span class="form-hint">Phòng kèm riêng 1-1 đã được tách riêng, không hiển thị tại đây.</span>
+                                <span class="form-error" th:if="${#fields.hasErrors('roomId')}" th:errors="*{roomId}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="cls-max">
+                                    Sĩ số tối đa <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <input id="cls-max" type="number" min="1" class="form-control tabular-nums"
+                                       th:field="*{maxStudents}" required>
+                                <span class="form-error" th:if="${#fields.hasErrors('maxStudents')}" th:errors="*{maxStudents}"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="cls-skill">Cấp độ kỹ năng</label>
+                            <select id="cls-skill" class="form-control" th:field="*{skillLevel}">
+                                <option th:each="lvl : ${skillLevels}" th:value="${lvl}" th:text="${lvl.displayName}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-grid class-form__grid" data-class-belt-group>
+                            <div class="form-group">
+                                <label class="form-label" for="cls-min-belt">Đai tối thiểu (môn có đai)</label>
+                                <select id="cls-min-belt" class="form-control" th:field="*{minBeltRankId}" data-class-belt-select>
+                                    <option value="">Không giới hạn</option>
+                                    <option th:each="rank : ${beltRanks}"
+                                            th:value="${rank.id}"
+                                            th:attr="data-martial-art-id=${rank.martialArt.id}"
+                                            th:text="${rank.martialArt.name} + ' — Cấp ' + ${rank.levelOrder} + ' ' + ${rank.name}"></option>
+                                </select>
+                                <span class="form-error" th:if="${#fields.hasErrors('minBeltRankId')}" th:errors="*{minBeltRankId}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="cls-max-belt">Đai tối đa (môn có đai)</label>
+                                <select id="cls-max-belt" class="form-control" th:field="*{maxBeltRankId}" data-class-belt-select>
+                                    <option value="">Không giới hạn</option>
+                                    <option th:each="rank : ${beltRanks}"
+                                            th:value="${rank.id}"
+                                            th:attr="data-martial-art-id=${rank.martialArt.id}"
+                                            th:text="${rank.martialArt.name} + ' — Cấp ' + ${rank.levelOrder} + ' ' + ${rank.name}"></option>
+                                </select>
+                                <span class="form-error" th:if="${#fields.hasErrors('maxBeltRankId')}" th:errors="*{maxBeltRankId}"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-grid class-form__grid">
+                            <div class="form-group">
+                                <label class="form-label" for="cls-start">
+                                    Ngày khai giảng <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <input id="cls-start" type="date" class="form-control tabular-nums" th:field="*{startDate}" required>
+                                <span class="form-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="cls-end">Ngày kết thúc (tùy chọn)</label>
+                                <input id="cls-end" type="date" class="form-control tabular-nums" th:field="*{endDate}">
+                                <span class="form-error" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="class-form__section" th:if="${editId == null}">
+                        <h4 class="class-form__section-title">3. Lịch học cố định hàng tuần &amp; Kích hoạt ngay</h4>
+
+                        <div class="form-group">
+                            <span class="form-label">Chọn các thứ học trong tuần</span>
+                            <div class="class-form__pill-row">
+                                <label class="checkbox-pill" th:each="entry : ${daysOfWeek}">
+                                    <input type="checkbox"
+                                           th:field="*{scheduleDays}"
+                                           th:value="${entry.key}">
+                                    <span th:text="${entry.value}">Thứ 2</span>
+                                </label>
+                            </div>
+                            <span class="form-error" th:if="${#fields.hasErrors('scheduleDays')}" th:errors="*{scheduleDays}"></span>
+                        </div>
+
+                        <div class="form-grid class-form__grid">
+                            <div class="form-group">
+                                <label class="form-label" for="cls-sch-start">Giờ bắt đầu</label>
+                                <input id="cls-sch-start" type="time" class="form-control tabular-nums"
+                                       th:field="*{scheduleStartTime}">
+                                <span class="form-error" th:if="${#fields.hasErrors('scheduleStartTime')}" th:errors="*{scheduleStartTime}"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cls-sch-end">Giờ kết thúc</label>
+                                <input id="cls-sch-end" type="time" class="form-control tabular-nums"
+                                       th:field="*{scheduleEndTime}">
+                                <span class="form-error" th:if="${#fields.hasErrors('scheduleEndTime')}" th:errors="*{scheduleEndTime}"></span>
+                            </div>
+                        </div>
+
+                        <div class="class-form__pill-row">
+                            <label class="checkbox-pill">
+                                <input type="checkbox" th:field="*{openImmediately}">
+                                <span>Mở tuyển sinh ngay</span>
+                            </label>
+                            <label class="checkbox-pill">
+                                <input type="checkbox" th:field="*{autoGenerateSessions}">
+                                <span>Tự động sinh buổi học 30 ngày đầu</span>
+                            </label>
+                        </div>
+                        <span class="form-hint">
+                            Nếu trùng sàn tập hoặc trùng HLV ở bất kỳ thứ nào đã chọn, hệ thống sẽ báo lỗi ngay trước khi tạo lớp.
+                        </span>
+                    </div>
+
+                    <div class="class-form__section">
+                        <div class="form-group">
+                            <label class="form-label" for="cls-desc">Mô tả mục tiêu &amp; giáo trình</label>
+                            <textarea id="cls-desc" class="form-control" rows="3" th:field="*{description}"
+                                      placeholder="Nội dung rèn luyện, yêu cầu dụng cụ..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary" data-loading-text="Đang kiểm tra & lưu...">
+                            <span th:text="${editId != null} ? 'Lưu cập nhật lớp học' : 'Kiểm tra trùng lịch &amp; Tạo lớp học'">Tạo lớp học</span>
+                        </button>
+                        <a class="btn btn--ghost" th:href="@{/admin/classes}">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </article>
+
+        <article class="card class-form__ref-card">
+            <div class="card__header">
+                <h3 class="card__title">Lịch sàn đang kín (Tham khảo)</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(activeScheduleClasses)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Sàn &amp; Lớp</th>
+                            <th>Lịch cố định</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ac : ${activeScheduleClasses}" th:attr="data-ref-room-id=${ac.roomId}">
+                            <td>
+                                <span class="badge badge--neutral" th:text="${ac.roomName}">Sàn A</span>
+                                <div class="text-sm class-form__ref-name"><strong th:text="${ac.name}">Tên lớp</strong></div>
+                                <div class="text-xs text-muted" th:text="${ac.instructorName}">Tên HLV</div>
+                            </td>
+                            <td class="tabular-nums text-xs text-nowrap">
+                                <div th:if="${!#lists.isEmpty(ac.schedules)}">
+                                    <div th:each="sch : ${ac.schedules}"
+                                         th:text="${sch.dayOfWeekShortLabel} + ': ' + ${sch.timeRangeLabel}"></div>
+                                </div>
+                                <span class="text-muted" th:if="${#lists.isEmpty(ac.schedules)}">Chưa có lịch</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(activeScheduleClasses)}">
+                    Hiện chưa có lớp nhóm nào đang hoạt động.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

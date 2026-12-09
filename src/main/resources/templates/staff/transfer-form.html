@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Chuyển lớp học cố định', 'staff-enrollments', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Chuyển lớp học cố định</h2>
+            <p class="page-header__subtitle">
+                Học viên: <strong th:text="${enrollment.studentName}">Tên HV</strong>
+                (<span class="mono" th:text="${enrollment.studentCode}">HV</span>)
+                · Lớp hiện tại: <strong th:text="${enrollment.className}">Lớp cũ</strong>
+            </p>
+        </div>
+        <a class="btn btn--ghost btn--sm" th:href="@{/staff/enrollments}">Quay lại danh sách</a>
+    </div>
+
+    <div class="admin-split">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Chọn lớp đích mới</h3>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/staff/enrollments/{id}/transfer(id=${enrollment.id})}"
+                      th:object="${transferForm}"
+                      method="post"
+                      data-prevent-double-submit>
+                    <div class="form-group">
+                        <label class="form-label" for="trf-class">Lớp học đích *</label>
+                        <select id="trf-class" class="form-control" th:field="*{targetClassId}" required>
+                            <option value="">-- Chọn lớp đích đang mở --</option>
+                            <option th:each="cls : ${openClasses}"
+                                    th:if="${cls.id != enrollment.martialClassId}"
+                                    th:value="${cls.id}"
+                                    th:text="${cls.classCode} + ' — ' + ${cls.name} + ' (' + ${cls.martialArtName} + ', còn ' + ${cls.availableSlots} + '/' + ${cls.maxStudents} + ' chỗ)'"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="trf-reason">Lý do chuyển lớp</label>
+                        <textarea id="trf-reason" class="form-control" th:field="*{reason}"
+                                  placeholder="VD: Đổi ca làm việc buổi tối sang lịch 3-5-7..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block" data-loading-text="Đang kiểm tra & chuyển lớp...">
+                        Xác nhận Chuyển lớp
+                    </button>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Lịch sử chuyển lớp của ghi danh này</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(transfers)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Thời điểm</th>
+                            <th>Từ lớp</th>
+                            <th>Sang lớp</th>
+                            <th>Người xử lý &amp; Lý do</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tr : ${transfers}">
+                            <td class="tabular-nums text-xs"
+                                th:text="${#temporals.format(tr.transferredAt, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="text-sm" th:text="${tr.fromClassName}">Lớp cũ</td>
+                            <td class="text-sm"><strong th:text="${tr.toClassName}">Lớp mới</strong></td>
+                            <td class="text-xs text-muted">
+                                <div th:text="${tr.transferredByName}"></div>
+                                <div th:if="${tr.reason != null}" th:text="${tr.reason}"></div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(transfers)}">
+                    Ghi danh này chưa có lịch sử chuyển lớp nào.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{instructor.avail.pageTitle}, 'instructor-availabilities', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{instructor.avail.heading}">Khai báo Lịch rảnh Kèm riêng 1-1</h1>
+            <p class="page-header__subtitle">
+                <span th:text="#{instructor.avail.coachPrefix}">HLV</span>
+                <strong th:text="${availabilitiesView.instructorName}">Tên HLV</strong>
+                (<span class="mono" th:text="${availabilitiesView.instructorCode}">HLV</span>)
+                <span th:text="#{instructor.avail.ratePrefix}"> · Học phí đặt lẻ:</span>
+                <strong class="tabular-nums"
+                        th:if="${availabilitiesView.privateHourlyRate != null}"
+                        th:text="${#numbers.formatDecimal(availabilitiesView.privateHourlyRate, 0, 'COMMA', 0, 'POINT')} + #{public.instructors.hourlyUnit}"></strong>
+                <span th:if="${availabilitiesView.privateHourlyRate == null}" th:text="#{instructor.avail.rateNotSet}">Chưa cấu hình</span>
+                ·
+                <span class="badge"
+                      th:classappend="${availabilitiesView.acceptingPrivate} ? ' badge--jade' : ' badge--neutral'"
+                      th:text="${availabilitiesView.acceptingPrivate} ? #{instructor.avail.statusOpen} : #{instructor.avail.statusPaused}"></span>
+            </p>
+        </div>
+        <a class="btn btn--secondary btn--sm" th:href="@{/instructor/private-sessions}"
+           th:text="#{instructor.avail.manageRequestsBtn}">Quản lý yêu cầu 1-1</a>
+    </div>
+
+    <div class="admin-split">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{instructor.avail.formTitle}">Thêm khung giờ rảnh mới</h3>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/instructor/availabilities}"
+                      th:object="${availabilityForm}"
+                      method="post"
+                      data-availability-form
+                      data-prevent-double-submit>
+
+                    <div class="form-group">
+                        <label class="form-label" for="avail-recurring" th:text="#{instructor.avail.typeLabel}">Kiểu lịch rảnh *</label>
+                        <select id="avail-recurring" th:field="*{recurring}" class="form-control" data-availability-type>
+                            <option th:value="true" th:text="#{instructor.avail.typeRecurring}">Định kỳ hàng tuần (theo Thứ)</option>
+                            <option th:value="false" th:text="#{instructor.avail.typeSpecific}">Ngày cụ thể (1 lần)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" data-availability-recurring-group>
+                        <label class="form-label" for="avail-dow" th:text="#{instructor.avail.dowLabel}">Thứ trong tuần *</label>
+                        <select id="avail-dow" th:field="*{dayOfWeek}" class="form-control">
+                            <option value="1" th:text="#{common.dayOfWeek.MONDAY}">Thứ 2</option>
+                            <option value="2" th:text="#{common.dayOfWeek.TUESDAY}">Thứ 3</option>
+                            <option value="3" th:text="#{common.dayOfWeek.WEDNESDAY}">Thứ 4</option>
+                            <option value="4" th:text="#{common.dayOfWeek.THURSDAY}">Thứ 5</option>
+                            <option value="5" th:text="#{common.dayOfWeek.FRIDAY}">Thứ 6</option>
+                            <option value="6" th:text="#{common.dayOfWeek.SATURDAY}">Thứ 7</option>
+                            <option value="7" th:text="#{common.dayOfWeek.SUNDAY}">Chủ Nhật</option>
+                        </select>
+                        <span class="form-error" th:if="${#fields.hasErrors('dayOfWeek')}" th:errors="*{dayOfWeek}"></span>
+                    </div>
+
+                    <div class="form-group" data-availability-date-group hidden>
+                        <label class="form-label" for="avail-date" th:text="#{instructor.avail.dateLabel}">Ngày cụ thể *</label>
+                        <input id="avail-date" type="date" th:field="*{specificDate}" class="form-control tabular-nums">
+                        <span class="form-error" th:if="${#fields.hasErrors('specificDate')}" th:errors="*{specificDate}"></span>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="avail-start" th:text="#{student.private.form.startTime}">Giờ bắt đầu *</label>
+                            <input id="avail-start" type="time" th:field="*{startTime}" class="form-control tabular-nums" required>
+                            <span class="form-error" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="avail-end" th:text="#{student.private.form.endTime}">Giờ kết thúc *</label>
+                            <input id="avail-end" type="time" th:field="*{endTime}" class="form-control tabular-nums" required>
+                            <span class="form-error" th:if="${#fields.hasErrors('endTime')}" th:errors="*{endTime}"></span>
+                        </div>
+                    </div>
+
+                    <p class="form-hint" th:text="#{instructor.avail.hint}">
+                        Hệ thống sẽ tự động trừ đi các buổi lớp nhóm và buổi 1-1 đã xác nhận khi hiển thị khung giờ trống cho học viên.
+                    </p>
+
+                    <button type="submit" class="btn btn--primary btn--block"
+                            th:attr="data-loading-text=#{instructor.avail.submitting}"
+                            th:text="#{instructor.avail.submitBtn}">
+                        Thêm khung giờ rảnh
+                    </button>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">
+                    <span th:text="#{instructor.avail.listTitle}">Khung giờ đã khai báo</span> (<span class="tabular-nums" th:text="${#lists.size(availabilitiesView.availabilities)}">0</span>)
+                </h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(availabilitiesView.availabilities)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{instructor.avail.colType}">Kiểu lịch</th>
+                            <th th:text="#{instructor.avail.colDayDate}">Thứ / Ngày</th>
+                            <th th:text="#{instructor.avail.colTime}">Khung giờ</th>
+                            <th th:text="#{common.status}">Trạng thái</th>
+                            <th th:text="#{common.actions}">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${availabilitiesView.availabilities}">
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${item.recurring} ? ' badge--info' : ' badge--accent'"
+                                      th:text="${item.recurring} ? #{instructor.avail.badgeRecurring} : #{instructor.avail.badgeSpecific}"></span>
+                            </td>
+                            <td class="tabular-nums">
+                                <strong th:if="${item.recurring}" th:text="${@i18n.dayOfWeek(item.dayOfWeek)}"></strong>
+                                <strong th:if="${!item.recurring}" th:text="${#temporals.format(item.specificDate, 'dd/MM/yyyy')}"></strong>
+                            </td>
+                            <td class="tabular-nums" th:text="${item.timeRangeLabel}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${item.active} ? ' badge--jade' : ' badge--neutral'"
+                                      th:text="${item.active} ? #{instructor.avail.badgeActive} : #{instructor.avail.badgeInactive}"></span>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <form th:action="@{/instructor/availabilities/{id}/toggle(id=${item.id})}" method="post">
+                                        <button type="submit" class="btn btn--secondary btn--sm"
+                                                th:text="${item.active} ? #{instructor.avail.toggleOff} : #{instructor.avail.toggleOn}"></button>
+                                    </form>
+                                    <form th:action="@{/instructor/availabilities/{id}/delete(id=${item.id})}"
+                                          method="post"
+                                          th:attr="data-confirm=#{instructor.avail.deleteConfirm}">
+                                        <button type="submit" class="btn btn--danger-ghost btn--sm" th:text="#{instructor.avail.deleteBtn}">Xóa</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(availabilitiesView.availabilities)}"
+                     th:text="#{instructor.avail.empty}">
+                    Bạn chưa khai báo khung giờ rảnh kèm riêng 1-1 nào. Hãy thêm khung giờ ở biểu mẫu bên trái để học viên có thể đặt lịch.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

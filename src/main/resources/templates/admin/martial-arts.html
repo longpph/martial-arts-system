@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Bộ môn võ', 'admin-martial-arts', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Danh mục Bộ môn võ</h2>
+            <p class="page-header__subtitle">
+                Cấu hình song song các bộ môn có hệ thống thang đai và các bộ môn theo trình độ kỹ năng.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-split">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="${editId != null} ? 'Cập nhật Bộ môn' : 'Thêm Bộ môn mới'">Thêm Bộ môn</h3>
+                <a class="btn btn--ghost btn--sm" th:if="${editId != null}" th:href="@{/admin/martial-arts}">Hủy sửa</a>
+            </div>
+            <div class="card__body">
+                <form th:action="${editId != null} ? @{/admin/martial-arts/{id}(id=${editId})} : @{/admin/martial-arts}"
+                      th:object="${martialArtForm}"
+                      method="post"
+                      novalidate
+                      data-prevent-double-submit>
+
+                    <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <p class="error-summary__title">Vui lòng kiểm tra lại dữ liệu:</p>
+                        <ul class="error-summary__list">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ma-code">
+                            Mã bộ môn <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="ma-code" type="text" class="form-control mono" th:field="*{code}"
+                               th:attr="aria-invalid=${#fields.hasErrors('code')}" placeholder="VD: TKD, BOXING" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ma-name">
+                            Tên bộ môn <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="ma-name" type="text" class="form-control" th:field="*{name}"
+                               th:attr="aria-invalid=${#fields.hasErrors('name')}" placeholder="VD: Taekwondo" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-pill">
+                            <input type="checkbox" th:field="*{hasBeltSystem}">
+                            <span>Có hệ thống thang đai (xét lên đai)</span>
+                        </label>
+                        <span class="form-hint">Bỏ chọn với Boxing, MMA, Sanda, Muay Thai...</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-pill">
+                            <input type="checkbox" th:field="*{active}">
+                            <span>Đang mở giảng dạy (Hiển thị công khai)</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ma-desc">Mô tả ngắn</label>
+                        <textarea id="ma-desc" class="form-control" th:field="*{description}"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block" data-loading-text="Đang lưu...">
+                        <span th:text="${editId != null} ? 'Lưu cập nhật' : 'Thêm bộ môn'">Lưu</span>
+                    </button>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Danh sách Bộ môn (<span class="tabular-nums" th:text="${#lists.size(martialArts)}">0</span>)</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(martialArts)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên bộ môn</th>
+                            <th>Hệ thống đai</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="art : ${martialArts}">
+                            <td class="mono" th:text="${art.code}">TKD</td>
+                            <td>
+                                <strong th:text="${art.name}">Taekwondo</strong>
+                            </td>
+                            <td>
+                                <span class="badge badge--accent" th:if="${art.hasBeltSystem}">Có thang đai</span>
+                                <span class="badge badge--info" th:unless="${art.hasBeltSystem}">Theo trình độ</span>
+                            </td>
+                            <td>
+                                <span class="badge badge--success" th:if="${art.active}">Hoạt động</span>
+                                <span class="badge badge--neutral" th:unless="${art.active}">Tạm ẩn</span>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn--secondary btn--sm"
+                                       th:href="@{/admin/martial-arts(editId=${art.id})}">Sửa</a>
+                                    <a class="btn btn--ghost btn--sm"
+                                       th:if="${art.hasBeltSystem}"
+                                       th:href="@{/admin/belt-ranks(martialArtId=${art.id})}">Thang đai</a>
+                                    <form th:action="@{/admin/martial-arts/{id}/toggle-active(id=${art.id})}" method="post">
+                                        <button type="submit" class="btn btn--ghost btn--sm"
+                                                th:text="${art.active} ? 'Ẩn' : 'Bật'">Ẩn</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(martialArts)}">
+                    Chưa có bộ môn võ nào.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

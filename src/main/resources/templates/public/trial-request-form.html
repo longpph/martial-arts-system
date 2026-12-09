@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{layout/public-layout :: layout(#{public.trial.pageTitle}, ~{::main})}">
+
+<body>
+    <main>
+        <section class="page-banner">
+            <div class="container">
+                <h1 class="page-banner__title" th:text="#{public.trial.bannerTitle}">Đăng ký Buổi Học Thử Miễn Phí</h1>
+                <p class="page-banner__desc" th:text="#{public.trial.bannerDesc}">
+                    Trải nghiệm không khí rèn luyện chuẩn mực tại Lạc Việt Võ Đường cùng đội ngũ Võ sư &amp; Huấn luyện
+                    viên trước khi quyết định nhập môn.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="detail-grid">
+                    <article class="card">
+                        <div class="card__header">
+                            <h2 class="card__title" th:text="#{public.trial.formTitle}">Thông tin đăng ký tập thử</h2>
+                            <span class="badge badge--jade" th:text="#{public.trial.freeBadge}">Miễn phí 100%</span>
+                        </div>
+                        <div class="card__body">
+                            <div th:replace="~{fragments/alerts :: flashAlerts}"></div>
+
+                            <div class="alert alert--info" th:if="${accountLocked}">
+                                <div class="alert__content" th:text="#{public.trial.accountLockedInfo}">
+                                    Thông tin liên hệ được tự động lấy từ tài khoản đang đăng nhập và khóa chỉnh sửa để đồng bộ hồ sơ võ đường.
+                                </div>
+                            </div>
+
+                            <form th:action="@{/trial-requests}" th:object="${trialRequestForm}" method="post"
+                                novalidate data-prevent-double-submit>
+
+                                <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                                    <p class="error-summary__title" th:text="#{public.trial.errorSummary}">Vui lòng kiểm tra lại thông tin:</p>
+                                    <ul class="error-summary__list">
+                                        <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                                    </ul>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="tr-name">
+                                        <span th:text="#{auth.field.fullName}">Họ và tên</span> <span class="form-required" aria-hidden="true">*</span>
+                                    </label>
+                                    <input id="tr-name" type="text" class="form-control" th:field="*{fullName}"
+                                        th:readonly="${accountLocked}"
+                                        autocomplete="name"
+                                        th:attr="aria-invalid=${#fields.hasErrors('fullName')},aria-describedby=${#fields.hasErrors('fullName')} ? 'tr-name-err' : null"
+                                        th:placeholder="#{public.trial.namePlaceholder}" placeholder="Nguyễn Văn A" required>
+                                    <span id="tr-name-err" class="form-error" th:if="${#fields.hasErrors('fullName')}"
+                                        th:errors="*{fullName}"></span>
+                                </div>
+
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label" for="tr-phone">
+                                            <span th:text="#{auth.field.phone}">Số điện thoại</span> <span class="form-required" aria-hidden="true">*</span>
+                                        </label>
+                                        <input id="tr-phone" type="tel" class="form-control" th:field="*{phone}"
+                                            th:readonly="${phoneLocked}"
+                                            autocomplete="tel"
+                                            th:attr="aria-invalid=${#fields.hasErrors('phone')},aria-describedby=${#fields.hasErrors('phone')} ? 'tr-phone-err' : null"
+                                            placeholder="0901234567" required>
+                                        <span class="form-hint" th:if="${accountLocked and !phoneLocked}"
+                                              th:text="#{public.trial.phoneHint}">
+                                            Tài khoản chưa có số điện thoại — vui lòng bổ sung để Lễ tân liên hệ xếp buổi.
+                                        </span>
+                                        <span id="tr-phone-err" class="form-error" th:if="${#fields.hasErrors('phone')}"
+                                            th:errors="*{phone}"></span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="tr-email" th:text="#{public.trial.emailOptional}">Email (tùy chọn)</label>
+                                        <input id="tr-email" type="email" class="form-control" th:field="*{email}"
+                                            th:readonly="${accountLocked}"
+                                            autocomplete="email"
+                                            th:attr="aria-invalid=${#fields.hasErrors('email')},aria-describedby=${#fields.hasErrors('email')} ? 'tr-email-err' : null"
+                                            th:placeholder="#{public.trial.emailPlaceholder}" placeholder="ban@example.com">
+                                        <span id="tr-email-err" class="form-error" th:if="${#fields.hasErrors('email')}"
+                                            th:errors="*{email}"></span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="tr-art">
+                                        <span th:text="#{public.trial.artLabel}">Bộ môn muốn trải nghiệm</span> <span class="form-required" aria-hidden="true">*</span>
+                                    </label>
+                                    <select id="tr-art" class="form-control" th:field="*{martialArtId}"
+                                        th:attr="aria-invalid=${#fields.hasErrors('martialArtId')},aria-describedby=${#fields.hasErrors('martialArtId')} ? 'tr-art-err' : null"
+                                        required>
+                                        <option value="" th:text="#{public.trial.artPlaceholder}">-- Chọn bộ môn võ --</option>
+                                        <option th:each="art : ${martialArts}" th:value="${art.id}"
+                                            th:text="${art.name}"></option>
+                                    </select>
+                                    <span id="tr-art-err" class="form-error" th:if="${#fields.hasErrors('martialArtId')}"
+                                        th:errors="*{martialArtId}"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="tr-note" th:text="#{public.trial.noteLabel}">Khung giờ thuận tiện &amp; mục tiêu tập luyện</label>
+                                    <textarea id="tr-note" class="form-control" th:field="*{preferredScheduleNote}"
+                                        th:attr="aria-invalid=${#fields.hasErrors('preferredScheduleNote')},aria-describedby=${#fields.hasErrors('preferredScheduleNote')} ? 'tr-note-err' : null"
+                                        th:placeholder="#{public.trial.notePlaceholder}" placeholder="VD: Buổi tối 2-4-6 sau 18h, chưa từng tập võ trước đây..."></textarea>
+                                    <span id="tr-note-err" class="form-error" th:if="${#fields.hasErrors('preferredScheduleNote')}"
+                                        th:errors="*{preferredScheduleNote}"></span>
+                                </div>
+
+                                <button type="submit" class="btn btn--gold btn--block"
+                                    th:attr="data-loading-text=#{public.trial.submitting}" th:text="#{public.trial.submit}">
+                                    Gửi yêu cầu học thử
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card__header">
+                            <h2 class="card__title" th:text="#{public.trial.processTitle}">Quy trình tiếp nhận học thử</h2>
+                        </div>
+                        <div class="card__body profile-stack">
+                            <dl class="meta-list">
+                                <div class="meta-item">
+                                    <dt th:text="#{public.trial.step1Title}">Bước 1 — Tiếp nhận</dt>
+                                    <dd th:text="#{public.trial.step1Desc}">Lễ tân xác nhận khung giờ và bộ môn phù hợp thể trạng của bạn.</dd>
+                                </div>
+                                <div class="meta-item">
+                                    <dt th:text="#{public.trial.step2Title}">Bước 2 — Xếp buổi tập</dt>
+                                    <dd th:text="#{public.trial.step2Desc}">Sắp xếp bạn tham gia trực tiếp 1 buổi tập cố định cùng HLV chính.</dd>
+                                </div>
+                                <div class="meta-item">
+                                    <dt th:text="#{public.trial.step3Title}">Bước 3 — Nhập môn</dt>
+                                    <dd th:text="#{public.trial.step3Desc}">Hỗ trợ chuyển đổi hồ sơ Học viên và chọn gói học minh bạch nếu bạn hài lòng.</dd>
+                                </div>
+                            </dl>
+                            <div class="form-actions">
+                                <a class="btn btn--secondary btn--sm" th:href="@{/classes}" th:text="#{public.trial.viewClasses}">Xem lịch lớp cố định</a>
+                                <a class="btn btn--ghost btn--sm" th:href="@{/packages}" th:text="#{public.trial.viewPackages}">Xem bảng học phí</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

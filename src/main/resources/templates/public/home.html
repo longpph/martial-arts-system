@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/public-layout :: layout(#{public.home.pageTitle}, ~{::main})}">
+<body>
+<main>
+    <!-- Hero Nghệ Thuật: Trống Đồng Ngọc Lũ & Đàn Chim Lạc + Đường Sóng Mây -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero__grid">
+                <div>
+                    <span class="hero__eyebrow">
+                        <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+                        <span th:text="#{public.home.hero.eyebrow}">Tinh Hoa Võ Việt &middot; Bản Lĩnh Hiện Đại</span>
+                    </span>
+                    <h1 class="hero__title">
+                        <span th:text="#{public.home.hero.titlePrefix}">Rèn Thân Vững Chí,</span>
+                        <span class="hero__title-accent" th:text="#{public.home.hero.titleAccent}">Khơi Nguồn Võ Đạo</span>
+                    </h1>
+                    <p class="hero__subtitle" th:text="#{public.home.hero.subtitle}">
+                        Nơi tinh thần hào hoa, nhân văn của võ học Việt Nam hòa quyện cùng nhịp tập luyện thực chiến hiện đại.
+                        Song hành lớp nhóm cố định và kèm riêng 1-1 cho cả môn theo thang đai lẫn Boxing, MMA, Sanda.
+                    </p>
+
+                    <div class="hero__cta">
+                        <a class="btn btn--gold" th:href="@{/register}" sec:authorize="isAnonymous()"
+                           th:text="#{public.home.hero.ctaRegister}">
+                            Đăng ký Nhập môn
+                        </a>
+                        <a class="btn btn--gold" th:href="@{/profile}" sec:authorize="isAuthenticated()"
+                           th:text="#{public.home.hero.ctaProfile}">
+                            Vào không gian cá nhân
+                        </a>
+                        <a class="btn btn--outline-light" th:href="@{/martial-arts}"
+                           th:text="#{public.home.hero.ctaArts}">Khám phá bộ môn</a>
+                        <a class="btn btn--outline-light" th:href="@{/instructors}"
+                           th:text="#{public.home.hero.ctaInstructors}">Gặp gỡ Võ sư</a>
+                    </div>
+
+                    <div class="hero__stats">
+                        <div>
+                            <span class="hero-stat__value tabular-nums" th:text="${overview.totalMartialArts}">5</span>
+                            <span class="hero-stat__label" th:text="#{public.home.hero.statArts}">Bộ môn giảng dạy</span>
+                        </div>
+                        <div>
+                            <span class="hero-stat__value tabular-nums" th:text="${overview.totalInstructors}">3</span>
+                            <span class="hero-stat__label" th:text="#{public.home.hero.statInstructors}">Võ sư &amp; HLV tâm huyết</span>
+                        </div>
+                        <div>
+                            <span class="hero-stat__value tabular-nums" th:text="${overview.totalPackages}">4</span>
+                            <span class="hero-stat__label" th:text="#{public.home.hero.statPackages}">Lộ trình nhóm &amp; kèm 1-1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tác phẩm Mặt Trống Đồng Ngọc Lũ & Chim Lạc đích thực -->
+                <div class="hero__art">
+                    <div class="hero__aura" aria-hidden="true"></div>
+
+                    <img class="hero__drum-img"
+                         th:src="@{/images/dong-son-drum-gold.png}"
+                         th:alt="#{public.home.hero.drumAlt}"
+                         width="420"
+                         height="420">
+
+                    <div class="hero-float-chip hero-float-chip--top">
+                        <span class="hero-float-chip__dot" aria-hidden="true"></span>
+                        <div>
+                            <span class="hero-float-chip__title" th:text="#{public.home.hero.chipTraditionalTitle}">Võ Cổ Truyền</span>
+                            <span class="hero-float-chip__sub" th:text="#{public.home.hero.chipTraditionalSub}">Thang đai &middot; Lên đai cuối buổi</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-float-chip hero-float-chip--bottom">
+                        <span class="hero-float-chip__dot hero-float-chip__dot--combat" aria-hidden="true"></span>
+                        <div>
+                            <span class="hero-float-chip__title" th:text="#{public.home.hero.chipCombatTitle}">Thực Chiến Hiện Đại</span>
+                            <span class="hero-float-chip__sub" th:text="#{public.home.hero.chipCombatSub}">Boxing, MMA &middot; Kèm riêng 1-1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Đường cong sóng mây lụa nối mượt xuống nền Giấy Dó -->
+        <svg class="hero__wave" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,30 C260,82 520,-6 780,38 C1020,76 1240,12 1440,36 L1440,72 L0,72 Z" fill="currentColor"></path>
+        </svg>
+    </section>
+
+    <!-- Chương 1: Hội Tụ Hai Dòng Võ Học -->
+    <section class="section">
+        <div class="container">
+            <div class="section__head section__head--center">
+                <div class="lotus-divider" aria-hidden="true">
+                    <svg viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.35">
+                        <path d="M18 3 C21 8 21 15 18 19 C15 15 15 8 18 3 Z" fill="currentColor" fill-opacity="0.22"></path>
+                        <path d="M18 19 C12 17 8 12 9 7 C13 9 16 13 18 19 Z"></path>
+                        <path d="M18 19 C24 17 28 12 27 7 C23 9 20 13 18 19 Z"></path>
+                        <path d="M18 19 C10 20 4 17 3 13 C8 13 13 15 18 19 Z"></path>
+                        <path d="M18 19 C26 20 32 17 33 13 C28 13 23 15 18 19 Z"></path>
+                    </svg>
+                </div>
+                <span class="section__kicker" th:text="#{public.home.philosophy.kicker}">Hội tụ võ học</span>
+                <h2 class="section__title" th:text="#{public.home.philosophy.title}">Hai Dòng Chảy Trong Một Võ Đường</h2>
+                <p class="section__desc" th:text="#{public.home.philosophy.desc}">
+                    Dù bạn tìm đến sự điềm tĩnh, lễ nghi của võ đạo truyền thống hay nhịp độ giàu năng lượng của sàn đấu hiện đại,
+                    mỗi lộ trình đều được tổ chức khoa học và rõ ràng.
+                </p>
+            </div>
+
+            <div class="philosophy-grid">
+                <article class="philosophy-card philosophy-card--heritage">
+                    <div class="philosophy-card__icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="6"></circle>
+                            <path d="M8.5 13.5 7 22l5-2.8L17 22l-1.5-8.5"></path>
+                        </svg>
+                    </div>
+                    <h3 class="philosophy-card__title" th:text="#{public.home.philosophy.heritageTitle}">Võ Đạo Truyền Thống &amp; Thang Đai</h3>
+                    <p class="philosophy-card__desc" th:text="#{public.home.philosophy.heritageDesc}">
+                        Xây dựng nền tảng từ căn bản đến chuyên sâu cho Taekwondo, Vovinam và các môn có hệ thống cấp bậc rõ ràng.
+                    </p>
+                    <ul class="philosophy-points">
+                        <li th:text="#{public.home.philosophy.heritagePoint1}">Lớp nhóm cố định theo khung giờ, kiểm soát sĩ số an toàn</li>
+                        <li th:text="#{public.home.philosophy.heritagePoint2}">Kiểm tra lên đai miễn phí ngay cuối buổi tập có sẵn</li>
+                        <li th:text="#{public.home.philosophy.heritagePoint3}">Thầy đề xuất chấm chuyên môn &ndash; Ban quản trị phê duyệt cấp đai</li>
+                    </ul>
+                </article>
+
+                <article class="philosophy-card philosophy-card--combat">
+                    <div class="philosophy-card__icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="philosophy-card__title" th:text="#{public.home.philosophy.combatTitle}">Đối Kháng Thực Chiến &amp; Kèm Riêng 1-1</h3>
+                    <p class="philosophy-card__desc" th:text="#{public.home.philosophy.combatDesc}">
+                        Luyện tập Boxing, MMA, Sanda theo trình độ kỹ năng thực tế, kết hợp linh hoạt các buổi huấn luyện 1 kèm 1.
+                    </p>
+                    <ul class="philosophy-points">
+                        <li th:text="#{public.home.philosophy.combatPoint1}">Phân cấp Cơ bản &ndash; Trung cấp &ndash; Nâng cao phù hợp thể lực</li>
+                        <li th:text="#{public.home.philosophy.combatPoint2}">Đặt lịch 1-1 trực tiếp theo khung giờ rảnh của Huấn luyện viên</li>
+                        <li th:text="#{public.home.philosophy.combatPoint3}">Đồng bộ phòng tập và lịch dạy, không lo trùng giờ</li>
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chương 2: Tinh Hoa Các Bộ Môn -->
+    <section class="section section--soft" id="martial-arts">
+        <div class="container">
+            <div class="section__head">
+                <div>
+                    <span class="section__kicker" th:text="#{public.home.arts.kicker}">Tinh hoa bộ môn</span>
+                    <h2 class="section__title" th:text="#{public.home.arts.title}">Các Bộ Môn Đang Giảng Dạy</h2>
+                    <p class="section__desc" th:text="#{public.home.arts.desc}">
+                        Mỗi bộ môn được trình bày minh bạch về lộ trình thang đai hoặc cấp độ kỹ năng cùng đội ngũ phụ trách chuyên môn.
+                    </p>
+                </div>
+                <a class="btn btn--secondary btn--sm" th:href="@{/martial-arts}" th:text="#{public.home.arts.viewAll}">Xem tất cả bộ môn</a>
+            </div>
+
+            <div class="bento-grid" th:if="${!#lists.isEmpty(overview.martialArts)}">
+                <article class="art-card"
+                         th:each="art : ${overview.martialArts}"
+                         th:classappend="${art.hasBeltSystem} ? ' art-card--belt' : ' art-card--combat'">
+                    <div>
+                        <div class="art-card__top">
+                            <span class="art-card__code" th:text="${art.code}">TKD</span>
+                            <span class="badge badge--jade" th:if="${art.hasBeltSystem}" th:text="#{public.home.arts.badgeBelt}">Hệ thống đai</span>
+                            <span class="badge badge--primary" th:unless="${art.hasBeltSystem}" th:text="#{public.home.arts.badgeSkill}">Theo trình độ</span>
+                        </div>
+                        <h3 class="art-card__title" th:text="${art.name}">Taekwondo</h3>
+                        <p class="art-card__desc" th:text="${art.description}">Mô tả bộ môn</p>
+                    </div>
+                    <div class="art-card__footer">
+                        <a class="btn btn--secondary btn--sm" th:href="@{/martial-arts/{id}(id=${art.id})}"
+                           th:text="#{public.home.arts.viewDetail}">
+                            Xem lộ trình &amp; chi tiết
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(overview.martialArts)}" th:text="#{public.home.arts.empty}">
+                Hiện chưa có bộ môn nào được kích hoạt.
+            </div>
+        </div>
+    </section>
+
+    <!-- Chương 3: Đội Ngũ Võ Sư & Huấn Luyện Viên Tiêu Biểu -->
+    <section class="section section--alt" id="instructors" th:if="${!#lists.isEmpty(featuredInstructors)}">
+        <div class="container">
+            <div class="section__head">
+                <div>
+                    <span class="section__kicker" th:text="#{public.home.instructors.kicker}">Người truyền lửa</span>
+                    <h2 class="section__title" th:text="#{public.home.instructors.title}">Đội Ngũ Võ Sư &amp; Huấn Luyện Viên</h2>
+                    <p class="section__desc" th:text="#{public.home.instructors.desc}">
+                        Chuyên môn vững vàng, cấp đai và chứng chỉ được lưu trữ minh bạch ngay trên hồ sơ từng người thầy.
+                    </p>
+                </div>
+                <a class="btn btn--secondary btn--sm" th:href="@{/instructors}" th:text="#{public.home.instructors.viewAll}">Xem toàn bộ đội ngũ</a>
+            </div>
+
+            <div class="instructor-grid">
+                <article class="instructor-card" th:each="inst : ${featuredInstructors}">
+                    <div>
+                        <div class="instructor-card__head">
+                            <span class="instructor-card__avatar">
+                                <img class="instructor-card__avatar-img"
+                                     th:if="${inst.portraitUrl != null}"
+                                     th:src="@{${inst.portraitUrl}}"
+                                     th:alt="#{public.home.instructors.altPrefix(${inst.fullName})}"
+                                     loading="lazy">
+                                <span th:if="${inst.portraitUrl == null}"
+                                      th:text="${inst.fullName != null and !inst.fullName.isEmpty() ? #strings.toUpperCase(#strings.substring(inst.fullName, 0, 1)) : 'V'}"
+                                      aria-hidden="true">V</span>
+                            </span>
+                            <div>
+                                <h3 class="instructor-card__name" th:text="${inst.fullName}">Võ sư Minh</h3>
+                                <div class="instructor-card__exp tabular-nums"
+                                     th:text="#{public.home.instructors.yearsExp(${inst.yearsOfExperience})}">10 năm kinh nghiệm</div>
+                            </div>
+                        </div>
+
+                        <div class="chip-group" th:if="${!#lists.isEmpty(inst.specialtyNames)}">
+                            <span class="badge badge--accent"
+                                  th:each="spec : ${inst.specialtyNames}"
+                                  th:text="${spec}">Taekwondo</span>
+                            <span class="badge badge--jade" th:if="${inst.acceptingPrivate}"
+                                  th:text="#{public.home.instructors.acceptingPrivate}">Nhận kèm 1-1</span>
+                        </div>
+
+                        <div class="chip-group mt-3" th:if="${!#lists.isEmpty(inst.currentBelts)}">
+                            <span th:each="belt : ${inst.currentBelts}"
+                                  th:replace="~{fragments/belt-badge :: beltBadge(${belt.beltName}, ${belt.colorHex})}"></span>
+                        </div>
+
+                        <p class="art-card__desc mt-3"
+                           th:if="${inst.bio != null and !inst.bio.isBlank()}"
+                           th:text="${inst.bio}">Giới thiệu HLV</p>
+                    </div>
+
+                    <div class="art-card__footer">
+                        <a class="btn btn--secondary btn--sm"
+                           th:href="@{/instructors/{id}(id=${inst.instructorProfileId})}"
+                           th:text="#{public.home.instructors.viewProfile}">
+                            Xem hồ sơ &amp; chứng chỉ
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chương 4: Học Phí Minh Bạch -->
+    <section class="section" id="packages">
+        <div class="container">
+            <div class="section__head section__head--center">
+                <div class="lotus-divider" aria-hidden="true">
+                    <svg viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.35">
+                        <path d="M18 3 C21 8 21 15 18 19 C15 15 15 8 18 3 Z" fill="currentColor" fill-opacity="0.22"></path>
+                        <path d="M18 19 C12 17 8 12 9 7 C13 9 16 13 18 19 Z"></path>
+                        <path d="M18 19 C24 17 28 12 27 7 C23 9 20 13 18 19 Z"></path>
+                    </svg>
+                </div>
+                <span class="section__kicker" th:text="#{public.home.packages.kicker}">Học phí rõ ràng</span>
+                <h2 class="section__title" th:text="#{public.home.packages.title}">Các Gói Tập Luyện Minh Bạch</h2>
+                <p class="section__desc" th:text="#{public.home.packages.desc}">
+                    Thanh toán trọn gói 1 lần rõ ràng, hỗ trợ lớp nhóm lịch cố định lẫn các gói buổi kèm riêng 1-1 theo nhu cầu.
+                </p>
+            </div>
+
+            <div class="pricing-grid" th:if="${!#lists.isEmpty(overview.packages)}">
+                <article class="price-card" th:each="pkg : ${overview.packages}">
+                    <div>
+                        <span class="badge badge--neutral" th:text="${@i18n.label(pkg.packageType)}">Lớp nhóm</span>
+                    </div>
+                    <div>
+                        <h3 class="art-card__title" th:text="${pkg.name}">Gói 1 tháng</h3>
+                        <p class="text-sm text-muted" th:text="${pkg.martialArtName}">Áp dụng nhiều môn</p>
+                    </div>
+                    <div class="price-card__amount tabular-nums"
+                         th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        850,000 đ
+                    </div>
+                    <div class="text-sm text-muted tabular-nums">
+                        <span th:if="${pkg.durationDays != null}" th:text="#{public.home.packages.duration(${pkg.durationDays})}"></span>
+                        <span th:if="${pkg.totalSessions != null}" th:text="#{public.home.packages.sessions(${pkg.totalSessions})}"></span>
+                    </div>
+                    <p class="art-card__desc" th:text="${pkg.description}">Mô tả gói học</p>
+                    <div class="price-card__footer">
+                        <a class="btn btn--gold btn--block"
+                           sec:authorize="isAnonymous()"
+                           th:href="@{/login}"
+                           th:text="#{public.home.packages.enrollNow}">
+                            Đăng ký học
+                        </a>
+                        <a class="btn btn--gold btn--block"
+                           sec:authorize="hasRole('STUDENT')"
+                           th:href="@{/student/enrollments(packageId=${pkg.id})}"
+                           th:text="#{public.home.packages.enrollNow}">
+                            Đăng ký học
+                        </a>
+                        <a class="btn btn--secondary btn--block"
+                           sec:authorize="hasAnyRole('STAFF', 'ADMIN') and !hasRole('STUDENT')"
+                           th:href="@{/staff/enrollments/new(packageId=${pkg.id})}"
+                           th:text="#{public.home.packages.enrollDesk}">
+                            Ghi danh tại quầy
+                        </a>
+                        <span class="text-xs text-muted"
+                              sec:authorize="hasRole('INSTRUCTOR') and !hasAnyRole('STUDENT', 'STAFF', 'ADMIN')"
+                              th:text="#{public.home.packages.instructorOnlyNote}">
+                            Dành cho Học viên đăng ký trực tuyến hoặc Lễ tân ghi danh tại quầy.
+                        </span>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chương 5: Lời Mời Nhập Môn với Banner Chim Lạc Sải Cánh -->
+    <section class="section">
+        <div class="container">
+            <div class="cta-banner">
+                <div class="cta-banner__content">
+                    <span class="hero__eyebrow">
+                        <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+                        <span th:text="#{public.home.cta.eyebrow}">Khởi đầu hành trình rèn luyện</span>
+                    </span>
+                    <h2 class="cta-banner__title" th:text="#{public.home.cta.title}">Sẵn Sàng Bước Lên Sàn Tập?</h2>
+                    <p class="cta-banner__desc" th:text="#{public.home.cta.desc}">
+                        Tạo tài khoản Học viên để theo dõi lịch học, lộ trình thăng đai, điểm danh và đặt lịch kèm riêng 1-1
+                        cùng các Võ sư ngay hôm nay.
+                    </p>
+                    <div class="cta-banner__actions">
+                        <a class="btn btn--gold" th:href="@{/register}" sec:authorize="isAnonymous()"
+                           th:text="#{public.home.cta.register}">
+                            Tạo tài khoản Học viên
+                        </a>
+                        <a class="btn btn--gold" th:href="@{/profile}" sec:authorize="isAuthenticated()"
+                           th:text="#{public.home.cta.profile}">
+                            Quản lý hồ sơ cá nhân
+                        </a>
+                        <a class="btn btn--outline-light" th:href="@{/packages}"
+                           th:text="#{public.home.cta.packages}">Xem toàn bộ gói tập</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

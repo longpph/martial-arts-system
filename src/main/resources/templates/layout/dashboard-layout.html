@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(pageTitle, activeMenu, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | Quản Trị Võ Đường Lạc Việt'">Quản Trị Võ Đường Lạc Việt</title>
+    <link rel="icon" type="image/png" th:href="@{/images/logo-chim-lac.png}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/tokens.css(v='20261209')}">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/components.css(v='20261209')}">
+    <link rel="stylesheet" th:href="@{/css/public.css(v='20261209b')}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css(v='20261209')}">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+    <div class="dashboard-shell">
+        <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+
+        <aside th:replace="~{fragments/sidebar :: dashboardSidebar(${activeMenu})}"></aside>
+
+        <div class="dashboard-main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button type="button"
+                            class="topbar__menu-btn"
+                            data-sidebar-toggle
+                            aria-expanded="false"
+                            aria-label="Mở menu điều hướng">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <h1 class="topbar__title" th:text="${pageTitle}">Bảng điều khiển</h1>
+                </div>
+
+                <div class="topbar__right">
+                    <span class="topbar__user" sec:authentication="principal.fullName">Người dùng</span>
+                    <a sec:authorize="hasRole('INSTRUCTOR')"
+                       th:href="@{/instructor/dashboard}"
+                       class="btn btn--secondary btn--sm">Khu vực HLV</a>
+                    <a th:href="@{/}" class="btn btn--secondary btn--sm">Trang chủ</a>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="btn btn--ghost btn--sm">Đăng xuất</button>
+                    </form>
+                </div>
+            </header>
+
+            <main id="main-content" class="dashboard-content" tabindex="-1">
+                <div th:replace="~{fragments/alerts :: flashAlerts}"></div>
+                <div th:replace="${content}"></div>
+            </main>
+        </div>
+    </div>
+
+    <script th:src="@{/js/app.js(v='20261209c')}" defer></script>
+</body>
+</html>

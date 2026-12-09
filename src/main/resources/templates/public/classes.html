@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public-layout :: layout(#{public.classes.pageTitle}, ~{::main})}">
+<body>
+<main>
+    <section class="page-banner">
+        <div class="container container--wide">
+            <h1 class="page-banner__title" th:text="#{public.classes.bannerTitle}">Thời Khóa Biểu Lớp Học Cố Định</h1>
+            <p class="page-banner__desc" th:text="#{public.classes.bannerDesc}">
+                Khung lịch tuần cố định từ Thứ 2 đến Chủ Nhật. Chọn bộ môn bên dưới để lọc nhanh lịch học phù hợp — nhấn vào từng lớp để xem chi tiết giáo trình, Huấn luyện viên và sĩ số còn trống.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container container--wide">
+            <!-- Bộ lọc bộ môn dạng pill 1-click -->
+            <div class="timetable-toolbar">
+                <div class="timetable-filter" role="navigation" th:aria-label="#{public.classes.filterAria}">
+                    <a class="btn btn--sm"
+                       th:classappend="${selectedMartialArtId == null} ? ' btn--primary' : ' btn--secondary'"
+                       th:href="@{/classes}"
+                       th:text="#{public.classes.allArts}">
+                        Tất cả bộ môn
+                    </a>
+                    <a class="btn btn--sm"
+                       th:each="art : ${martialArts}"
+                       th:classappend="${selectedMartialArtId != null and selectedMartialArtId == art.id} ? ' btn--primary' : ' btn--secondary'"
+                       th:href="@{/classes(martialArtId=${art.id})}"
+                       th:text="${art.name}">
+                        Bộ môn
+                    </a>
+                </div>
+
+                <div class="timetable-legend" th:aria-label="#{public.classes.legendAria}">
+                    <span class="timetable-legend__item">
+                        <span class="timetable-legend__dot timetable-legend__dot--heritage" aria-hidden="true"></span>
+                        <span th:text="#{public.classes.legendBelt}">Có thang đai</span>
+                    </span>
+                    <span class="timetable-legend__item">
+                        <span class="timetable-legend__dot timetable-legend__dot--combat" aria-hidden="true"></span>
+                        <span th:text="#{public.classes.legendCombat}">Đối kháng không đai</span>
+                    </span>
+                    <span class="timetable-legend__summary tabular-nums">
+                        <strong th:text="${timetable.totalMatchingClasses}">0</strong>
+                        <span th:text="#{public.classes.summaryClasses}">lớp</span> ·
+                        <strong th:text="${timetable.totalWeeklySessions}">0</strong>
+                        <span th:text="#{public.classes.summarySessions}">ca/tuần</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Khung Thời khóa biểu cố định 5 khung giờ x 7 ngày (Thứ 2 -> Chủ Nhật) -->
+            <div class="timetable-shell">
+                <div class="timetable-scroll" tabindex="0" th:aria-label="#{public.classes.tableAria}">
+                    <table class="timetable">
+                        <thead>
+                        <tr>
+                            <th scope="col" class="timetable__corner" th:text="#{public.classes.timeCol}">Khung giờ</th>
+                            <th scope="col"
+                                class="timetable__day-head"
+                                th:each="day : ${timetable.days}"
+                                th:classappend="${day.weekend} ? ' timetable__day-head--weekend' : ''">
+                                <span class="timetable__day-name" th:text="${@i18n.dayOfWeek(day.dayOfWeek)}">Thứ 2</span>
+                                <span class="timetable__day-short" th:text="${@i18n.dayOfWeekShort(day.dayOfWeek)}">T2</span>
+                            </th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${timetable.rows}">
+                            <th scope="row" class="timetable__time-col">
+                                <span class="timetable__period" th:text="#{${'public.classes.band.' + row.key}}">Tối · Ca 1</span>
+                                <span class="timetable__time-hint tabular-nums" th:text="${row.timeHint}">17:30 – 19:30</span>
+                            </th>
+
+                            <td class="timetable__cell"
+                                th:each="day : ${timetable.days}"
+                                th:classappend="${day.weekend} ? ' timetable__cell--weekend' : ''">
+                                <div class="timetable__cell-stack"
+                                     th:with="items=${row.cellsByDay[day.dayOfWeek]}">
+                                    <a class="timetable-slot"
+                                       th:each="item : ${items}"
+                                       th:href="@{/classes/{id}(id=${item.classId})}"
+                                       th:classappend="${item.hasBeltSystem} ? ' timetable-slot--heritage' : ' timetable-slot--combat'">
+                                        <div class="timetable-slot__top">
+                                            <span class="timetable-slot__time tabular-nums" th:text="${item.timeRangeLabel}">18:00 - 19:30</span>
+                                            <span class="timetable-slot__art" th:text="${item.martialArtName}">Taekwondo</span>
+                                        </div>
+                                        <div class="timetable-slot__name"
+                                             th:text="${item.className}"
+                                             th:title="${item.className}">Tên lớp học</div>
+                                        <div class="timetable-slot__meta">
+                                            <span class="timetable-slot__meta-line"
+                                                  th:text="${item.roomName}"
+                                                  th:title="${item.roomName}">Sàn A</span>
+                                            <span class="timetable-slot__meta-line"
+                                                  th:text="${item.instructorName}"
+                                                  th:title="${item.instructorName}">Tên HLV</span>
+                                        </div>
+                                        <div class="timetable-slot__foot">
+                                            <span class="timetable-slot__level" th:text="${@i18n.label(item.skillLevel)}">Cơ bản</span>
+                                            <span class="timetable-slot__seats tabular-nums"
+                                                  th:classappend="${item.availableSlots == 0} ? ' timetable-slot__seats--full' : ''"
+                                                  th:text="${item.availableSlots > 0} ? #{public.classes.seatsAvailable(${item.availableSlots}, ${item.maxStudents})} : #{public.classes.seatsFull}">
+                                                Còn 20/25
+                                            </span>
+                                        </div>
+                                    </a>
+
+                                    <span class="timetable__empty-cell"
+                                          th:if="${#lists.isEmpty(items)}"
+                                          th:aria-label="#{public.classes.noClassAria}">—</span>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="timetable-footnote">
+                <p class="text-sm text-muted">
+                    <span th:text="#{public.classes.footnoteText}">Mỗi gói lớp nhóm gắn cố định với 1 lớp học theo lịch trên. Bạn muốn trải nghiệm trước?</span>
+                    <a th:href="@{/trial-requests/new(martialArtId=${selectedMartialArtId})}"
+                       th:text="#{public.classes.footnoteLink}">Đăng ký buổi học thử miễn phí →</a>
+                </p>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

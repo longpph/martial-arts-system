@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Gói học phí', 'admin-packages', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Danh mục Gói học phí</h2>
+            <p class="page-header__subtitle">
+                Thiết lập gói lớp nhóm theo tháng/khóa và gói kèm riêng 1-1 theo số buổi (thu đủ 1 lần).
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-split">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="${editId != null} ? 'Cập nhật Gói học' : 'Thêm Gói học mới'">Thêm Gói</h3>
+                <a class="btn btn--ghost btn--sm" th:if="${editId != null}" th:href="@{/admin/packages}">Hủy sửa</a>
+            </div>
+            <div class="card__body">
+                <form th:action="${editId != null} ? @{/admin/packages/{id}(id=${editId})} : @{/admin/packages}"
+                      th:object="${packageForm}"
+                      method="post"
+                      novalidate
+                      data-prevent-double-submit>
+
+                    <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <p class="error-summary__title">Vui lòng kiểm tra lại dữ liệu:</p>
+                        <ul class="error-summary__list">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="pkg-code">
+                            Mã gói <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="pkg-code" type="text" class="form-control mono" th:field="*{code}"
+                               placeholder="VD: PKG-GRP-1M" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="pkg-name">
+                            Tên gói học <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="pkg-name" type="text" class="form-control" th:field="*{name}" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="pkg-type">Loại gói</label>
+                        <select id="pkg-type" class="form-control" th:field="*{packageType}">
+                            <option th:each="pt : ${packageTypes}" th:value="${pt}" th:text="${pt.displayName}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="pkg-art">Áp dụng bộ môn</label>
+                        <select id="pkg-art" class="form-control" th:field="*{martialArtId}">
+                            <option value="">Áp dụng nhiều bộ môn</option>
+                            <option th:each="art : ${martialArts}" th:value="${art.id}" th:text="${art.name}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="pkg-days">Thời hạn (ngày)</label>
+                            <input id="pkg-days" type="number" min="1" class="form-control tabular-nums"
+                                   th:field="*{durationDays}" placeholder="30">
+                            <span class="form-error" th:if="${#fields.hasErrors('durationDays')}" th:errors="*{durationDays}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="pkg-sessions">Số buổi (1-1)</label>
+                            <input id="pkg-sessions" type="number" min="1" class="form-control tabular-nums"
+                                   th:field="*{totalSessions}" placeholder="10">
+                            <span class="form-error" th:if="${#fields.hasErrors('totalSessions')}" th:errors="*{totalSessions}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="pkg-price">
+                            Học phí (VNĐ) <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="pkg-price" type="number" step="1000" min="0" class="form-control tabular-nums"
+                               th:field="*{price}" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-pill">
+                            <input type="checkbox" th:field="*{active}">
+                            <span>Đang mở bán</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="pkg-desc">Mô tả quyền lợi</label>
+                        <textarea id="pkg-desc" class="form-control" th:field="*{description}"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block" data-loading-text="Đang lưu...">
+                        <span th:text="${editId != null} ? 'Lưu cập nhật' : 'Thêm gói học'">Lưu</span>
+                    </button>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Danh sách Gói học phí (<span class="tabular-nums" th:text="${#lists.size(packages)}">0</span>)</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(packages)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên gói</th>
+                            <th>Loại / Kỳ hạn</th>
+                            <th>Học phí</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="pkg : ${packages}">
+                            <td class="mono" th:text="${pkg.code}">PKG-GRP-1M</td>
+                            <td>
+                                <strong th:text="${pkg.name}">Gói 1 tháng</strong>
+                                <div class="text-xs text-muted"
+                                     th:text="${pkg.martialArt != null ? pkg.martialArt.name : 'Áp dụng nhiều môn'}"></div>
+                            </td>
+                            <td class="text-sm tabular-nums">
+                                <span th:text="${pkg.packageType.displayName}"></span>
+                                <div class="text-xs text-muted">
+                                    <span th:if="${pkg.durationDays != null}" th:text="${pkg.durationDays} + ' ngày'"></span>
+                                    <span th:if="${pkg.totalSessions != null}" th:text="' · ' + ${pkg.totalSessions} + ' buổi'"></span>
+                                </div>
+                            </td>
+                            <td class="tabular-nums">
+                                <strong th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">850,000 đ</strong>
+                            </td>
+                            <td>
+                                <span class="badge badge--success" th:if="${pkg.active}">Đang bán</span>
+                                <span class="badge badge--neutral" th:unless="${pkg.active}">Tạm ngừng</span>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn--secondary btn--sm" th:href="@{/admin/packages(editId=${pkg.id})}">Sửa</a>
+                                    <form th:action="@{/admin/packages/{id}/toggle-active(id=${pkg.id})}" method="post">
+                                        <button type="submit" class="btn btn--ghost btn--sm"
+                                                th:text="${pkg.active} ? 'Ngừng' : 'Mở bán'"></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(packages)}">
+                    Chưa có gói học phí nào.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

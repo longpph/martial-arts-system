@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Yêu cầu Học thử', 'staff-trials', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Yêu cầu Học thử</h2>
+            <p class="page-header__subtitle">
+                Tiếp nhận tư vấn khách đăng ký học thử, xếp buổi tập cố định và chuyển đổi trực tiếp thành tài khoản Học viên.
+            </p>
+        </div>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title" data-auto-filter-sync="title">
+                Danh sách yêu cầu (<span class="tabular-nums" th:text="${#lists.size(requests)}">0</span>)
+            </h3>
+            <form th:action="@{/staff/trial-requests}" method="get" class="table-actions" data-auto-filter-form>
+                <select name="status" class="form-control" aria-label="Lọc theo trạng thái">
+                    <option value="">Tất cả trạng thái</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:selected="${selectedStatus == st}"
+                            th:text="${st.displayName}"></option>
+                </select>
+                <button type="submit" class="btn btn--secondary btn--sm">Lọc</button>
+            </form>
+        </div>
+        <div class="card__body" data-auto-filter-target="staff-trial-requests">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(requests)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Khách đăng ký</th>
+                        <th>Bộ môn &amp; Mong muốn</th>
+                        <th>Buổi tập thử đã xếp</th>
+                        <th>Trạng thái</th>
+                        <th>Xử lý nghiệp vụ</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="req : ${requests}">
+                        <td>
+                            <strong th:text="${req.fullName}">Tên khách</strong>
+                            <div class="text-xs tabular-nums" th:text="${req.phone}">0901234567</div>
+                            <div class="text-xs text-muted" th:if="${req.email != null}" th:text="${req.email}"></div>
+                        </td>
+                        <td>
+                            <span class="badge badge--jade" th:text="${req.martialArtName}">Taekwondo</span>
+                            <div class="text-xs text-muted" th:if="${req.preferredScheduleNote != null}"
+                                 th:text="${req.preferredScheduleNote}"></div>
+                            <div class="text-xs text-muted" th:if="${req.note != null}" th:text="'Ghi chú: ' + ${req.note}"></div>
+                        </td>
+                        <td>
+                            <div th:if="${req.scheduledSessionId != null}">
+                                <strong class="text-sm" th:text="${req.scheduledClassName}">Lớp học</strong>
+                                <div class="text-xs tabular-nums text-muted"
+                                     th:text="${#temporals.format(req.scheduledSessionDate, 'dd/MM/yyyy')} + ' · ' + ${req.scheduledTimeRange}"></div>
+                            </div>
+                            <span class="text-xs text-muted" th:if="${req.scheduledSessionId == null}">Chưa xếp buổi</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${req.status.name() == 'NEW'} ? ' badge--accent' :
+                                                  (${req.status.name() == 'CONTACTED'} ? ' badge--info' :
+                                                  (${req.status.name() == 'SCHEDULED'} ? ' badge--jade' :
+                                                  (${req.status.name() == 'CONVERTED'} ? ' badge--success' : ' badge--danger')))"
+                                  th:text="${req.status.displayName}">Mới</span>
+                            <div class="text-xs text-muted" th:if="${req.assignedStaffName != null}"
+                                 th:text="'NV: ' + ${req.assignedStaffName}"></div>
+                        </td>
+                        <td>
+                            <!-- Bước 1: Mới tiếp nhận (NEW) -> chỉ cho chọn Đã liên hệ hoặc Hủy -->
+                            <div class="table-actions" th:if="${req.status.name() == 'NEW'}">
+                                <form th:action="@{/staff/trial-requests/{id}/contact(id=${req.id})}" method="post">
+                                    <button type="submit" class="btn btn--primary btn--sm">Đã liên hệ</button>
+                                </form>
+                                <form th:action="@{/staff/trial-requests/{id}/cancel(id=${req.id})}"
+                                      method="post"
+                                      data-confirm="Bạn có chắc chắn muốn hủy yêu cầu học thử này?">
+                                    <button type="submit" class="btn btn--ghost btn--sm">Hủy</button>
+                                </form>
+                            </div>
+
+                            <!-- Bước 2: Đã liên hệ (CONTACTED) -> chọn buổi để Xếp buổi hoặc Hủy -->
+                            <div class="profile-stack" th:if="${req.status.name() == 'CONTACTED'}">
+                                <div class="table-actions">
+                                    <form th:if="${sessionsByMartialArt[req.martialArtId] != null and !#lists.isEmpty(sessionsByMartialArt[req.martialArtId])}"
+                                          th:action="@{/staff/trial-requests/{id}/schedule(id=${req.id})}"
+                                          method="post"
+                                          class="table-actions">
+                                        <select name="classSessionId" class="form-control" aria-label="Chọn buổi tập thử" required>
+                                            <option th:each="ses : ${sessionsByMartialArt[req.martialArtId]}"
+                                                    th:value="${ses.id}"
+                                                    th:text="${ses.className} + ' — ' + ${#temporals.format(ses.sessionDate, 'dd/MM')} + ' (' + ${ses.timeRangeLabel} + ')'"></option>
+                                        </select>
+                                        <button type="submit" class="btn btn--primary btn--sm">Xếp buổi</button>
+                                    </form>
+                                    <span class="text-xs text-muted"
+                                          th:unless="${sessionsByMartialArt[req.martialArtId] != null and !#lists.isEmpty(sessionsByMartialArt[req.martialArtId])}"
+                                          th:text="'Bộ môn ' + ${req.martialArtName} + ' chưa có buổi sắp tới để xếp lịch.'">
+                                    </span>
+                                    <form th:action="@{/staff/trial-requests/{id}/cancel(id=${req.id})}"
+                                          method="post"
+                                          data-confirm="Bạn có chắc chắn muốn hủy yêu cầu học thử này?">
+                                        <button type="submit" class="btn btn--ghost btn--sm">Hủy</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Bước 3: Đã xếp buổi thử (SCHEDULED) -> Chuyển thành Học viên, đổi buổi hoặc Hủy -->
+                            <div class="profile-stack" th:if="${req.status.name() == 'SCHEDULED'}">
+                                <div class="table-actions">
+                                    <form th:action="@{/staff/trial-requests/{id}/convert(id=${req.id})}" method="post">
+                                        <button type="submit" class="btn btn--primary btn--sm">Chuyển thành Học viên</button>
+                                    </form>
+                                    <form th:action="@{/staff/trial-requests/{id}/cancel(id=${req.id})}"
+                                          method="post"
+                                          data-confirm="Bạn có chắc chắn muốn hủy yêu cầu học thử này?">
+                                        <button type="submit" class="btn btn--ghost btn--sm">Hủy</button>
+                                    </form>
+                                </div>
+
+                                <form th:if="${sessionsByMartialArt[req.martialArtId] != null and !#lists.isEmpty(sessionsByMartialArt[req.martialArtId])}"
+                                      th:action="@{/staff/trial-requests/{id}/schedule(id=${req.id})}"
+                                      method="post"
+                                      class="table-actions">
+                                    <select name="classSessionId" class="form-control" aria-label="Đổi buổi tập thử" required>
+                                        <option th:each="ses : ${sessionsByMartialArt[req.martialArtId]}"
+                                                th:value="${ses.id}"
+                                                th:selected="${req.scheduledSessionId != null and req.scheduledSessionId == ses.id}"
+                                                th:text="${ses.className} + ' — ' + ${#temporals.format(ses.sessionDate, 'dd/MM')} + ' (' + ${ses.timeRangeLabel} + ')'"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn--secondary btn--sm">Đổi buổi</button>
+                                </form>
+                            </div>
+
+                            <span class="text-xs text-muted"
+                                  th:if="${req.status.name() == 'CONVERTED' or req.status.name() == 'CANCELLED'}">—</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(requests)}">
+                Chưa có yêu cầu học thử nào trong danh sách.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/public-layout :: layout(${instructor.fullName}, ~{::main})}">
+<body>
+<main>
+    <section class="page-banner">
+        <div class="container">
+            <nav class="breadcrumb" th:aria-label="#{public.artDetail.breadcrumbAria}">
+                <a th:href="@{/}" th:text="#{nav.home}">Trang chủ</a>
+                <span>/</span>
+                <a th:href="@{/instructors}" th:text="#{public.instructorDetail.breadcrumbLabel}">Huấn luyện viên</a>
+                <span>/</span>
+                <span th:text="${instructor.fullName}">Tên HLV</span>
+            </nav>
+            <div class="instructor-banner-head">
+                <span class="instructor-card__avatar instructor-card__avatar--lg"
+                      th:if="${instructor.portraitUrl != null}">
+                    <img class="instructor-card__avatar-img"
+                         th:src="@{${instructor.portraitUrl}}"
+                         th:alt="#{public.home.instructors.altPrefix(${instructor.fullName})}">
+                </span>
+                <div>
+                    <h1 class="page-banner__title" th:text="${instructor.fullName}">Tên HLV</h1>
+                    <p class="page-banner__desc"
+                       th:if="${instructor.bio != null and !instructor.bio.isBlank()}"
+                       th:text="${instructor.bio}">Tiểu sử HLV</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="detail-grid">
+                <div class="profile-stack">
+                    <article class="card">
+                        <div class="card__header">
+                            <h2 class="card__title" th:text="#{public.instructorDetail.specialtiesTitle}">Chuyên môn giảng dạy</h2>
+                        </div>
+                        <div class="card__body">
+                            <div class="table-wrap" th:if="${!#lists.isEmpty(instructor.specialties)}">
+                                <table class="table">
+                                    <thead>
+                                    <tr>
+                                        <th th:text="#{public.instructorDetail.colArt}">Bộ môn</th>
+                                        <th th:text="#{public.instructorDetail.colFormat}">Hình thức</th>
+                                        <th th:text="#{public.instructorDetail.colNote}">Ghi chú</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="sp : ${instructor.specialties}">
+                                        <td><strong th:text="${sp.martialArtName}">Taekwondo</strong></td>
+                                        <td>
+                                            <span class="badge badge--info" th:if="${sp.canTeachGroup}"
+                                                  th:text="#{public.instructorDetail.badgeGroup}">Lớp nhóm</span>
+                                            <span class="badge badge--accent" th:if="${sp.canTeachPrivate}"
+                                                  th:text="#{public.instructorDetail.badgePrivate}">Kèm 1-1</span>
+                                        </td>
+                                        <td class="text-sm text-muted" th:text="${sp.qualificationNote != null ? sp.qualificationNote : '-'}"></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card__header">
+                            <h2 class="card__title" th:text="#{public.instructorDetail.certsTitle}">Chứng chỉ Liên đoàn &amp; Bằng cấp</h2>
+                        </div>
+                        <div class="card__body">
+                            <div class="table-wrap" th:if="${!#lists.isEmpty(instructor.certifications)}">
+                                <table class="table">
+                                    <thead>
+                                    <tr>
+                                        <th th:text="#{public.instructorDetail.colCert}">Chứng chỉ</th>
+                                        <th th:text="#{public.instructorDetail.colIssuer}">Đơn vị cấp</th>
+                                        <th th:text="#{public.instructorDetail.colIssuedDate}">Ngày cấp</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="cert : ${instructor.certifications}">
+                                        <td>
+                                            <strong th:text="${cert.title}">Chứng chỉ</strong>
+                                            <div class="text-xs text-muted mono" th:if="${cert.certificateCode != null}"
+                                                 th:text="${cert.certificateCode}"></div>
+                                        </td>
+                                        <td th:text="${cert.issuingOrganization}">Liên đoàn</td>
+                                        <td class="tabular-nums"
+                                            th:text="${cert.issuedDate != null ? #temporals.format(cert.issuedDate, 'dd/MM/yyyy') : '-'}"></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="text-sm text-muted" th:if="${#lists.isEmpty(instructor.certifications)}"
+                               th:text="#{public.instructorDetail.noCerts}">
+                                Đang cập nhật danh sách chứng chỉ.
+                            </p>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card__header">
+                            <h2 class="card__title" th:text="#{public.instructorDetail.reviewsTitle}">Đánh giá từ Học viên</h2>
+                            <span class="badge badge--jade tabular-nums"
+                                  th:if="${instructorRating != null and instructorRating.totalReviews > 0}"
+                                  th:text="#{public.classDetail.ratingSummary(${'' + instructorRating.averageRating}, ${instructorRating.totalReviews})}"></span>
+                            <span class="badge badge--neutral"
+                                  th:if="${instructorRating == null or instructorRating.totalReviews == 0}"
+                                  th:text="#{public.instructorDetail.noRatingBadge}">Chưa có đánh giá</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="belt-list" th:if="${instructorReviews != null and !#lists.isEmpty(instructorReviews)}">
+                                <div class="belt-row" th:each="rev : ${instructorReviews}">
+                                    <div>
+                                        <strong th:text="${rev.studentName}">Học viên</strong>
+                                        <span class="badge badge--neutral" th:text="${rev.targetName}">Lớp</span>
+                                        <div class="text-sm text-muted" th:if="${rev.comment != null}" th:text="${rev.comment}"></div>
+                                    </div>
+                                    <span class="badge badge--accent tabular-nums" th:text="${rev.rating} + ' / 5'">5 / 5</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-muted" th:if="${instructorReviews == null or #lists.isEmpty(instructorReviews)}"
+                               th:text="#{public.instructorDetail.noReviews}">
+                                Chưa có đánh giá công khai nào cho Huấn luyện viên này.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+
+                <article class="card">
+                    <div class="card__header">
+                        <h2 class="card__title" th:text="#{public.instructorDetail.profileTitle}">Hồ sơ &amp; Đai chuyên môn</h2>
+                    </div>
+                    <div class="card__body">
+                        <dl class="meta-list">
+                            <div class="meta-item">
+                                <dt th:text="#{public.instructorDetail.code}">Mã HLV</dt>
+                                <dd class="mono" th:text="${instructor.instructorCode}">HLV001</dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{public.instructorDetail.experience}">Kinh nghiệm</dt>
+                                <dd class="tabular-nums" th:text="#{public.instructorDetail.experienceValue(${instructor.yearsOfExperience})}">9 năm</dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{public.instructorDetail.privateLabel}">Kèm riêng 1-1</dt>
+                                <dd>
+                                    <span class="badge badge--success" th:if="${instructor.acceptingPrivate}"
+                                          th:text="#{public.instructorDetail.privateOpen}">Đang nhận lịch</span>
+                                    <span class="badge badge--neutral" th:unless="${instructor.acceptingPrivate}"
+                                          th:text="#{public.instructorDetail.privatePaused}">Tạm ngừng</span>
+                                </dd>
+                            </div>
+                            <div class="meta-item" th:if="${instructor.privateHourlyRate != null}">
+                                <dt th:text="#{public.instructorDetail.hourlyRate}">Học phí lẻ 1-1</dt>
+                                <dd class="tabular-nums"
+                                    th:text="${#numbers.formatDecimal(instructor.privateHourlyRate, 0, 'COMMA', 0, 'POINT')} + #{public.instructors.hourlyUnit}"></dd>
+                            </div>
+                        </dl>
+
+                        <div class="subform-block" th:if="${!#lists.isEmpty(instructor.currentBelts)}">
+                            <h3 class="card__title" th:text="#{public.instructorDetail.currentBelts}">Cấp đai hiện tại</h3>
+                            <div class="belt-list">
+                                <div class="belt-row" th:each="belt : ${instructor.currentBelts}">
+                                    <span class="belt-row__art" th:text="${belt.martialArtName}">Taekwondo</span>
+                                    <span th:replace="~{fragments/belt-badge :: beltBadge(${belt.beltName}, ${belt.colorHex})}"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="subform-block"
+                             th:if="${instructor.acceptingPrivate}"
+                             sec:authorize="isAnonymous() or hasRole('STUDENT')">
+                            <a class="btn btn--gold btn--block"
+                               th:href="@{/student/private-sessions(instructorId=${instructor.instructorProfileId})}"
+                               th:text="#{public.instructorDetail.bookPrivate}">
+                                Đặt lịch Kèm riêng 1-1 với HLV này
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

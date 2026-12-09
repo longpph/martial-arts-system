@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{instructor.attendance.pageTitle}, 'instructor-sessions', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{instructor.attendance.heading(${attendanceView.session.className})}">Điểm danh</h1>
+            <p class="page-header__subtitle tabular-nums">
+                <span th:text="${@i18n.dayOfWeek(attendanceView.session.sessionDate)} + ', ' + ${#temporals.format(attendanceView.session.sessionDate, 'dd/MM/yyyy')}"></span>
+                <span> · </span>
+                <span th:text="${attendanceView.session.timeRangeLabel}"></span>
+                <span th:text="#{instructor.attendance.roomPrefix}"> · Phòng:</span>
+                <span th:text="${attendanceView.session.roomName}"></span>
+            </p>
+        </div>
+        <a class="btn btn--ghost btn--sm" th:href="@{/instructor/sessions}" th:text="#{instructor.attendance.backToSchedule}">Quay lại lịch dạy</a>
+    </div>
+
+    <div class="alert"
+         th:classappend="${attendanceView.editable} ? ' alert--info' : ' alert--warning'">
+        <div class="alert__content">
+            <span th:text="${attendanceView.editWindowMessage}">Thông báo khung giờ điểm danh</span>
+        </div>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title">
+                <span th:text="#{instructor.attendance.listTitle}">Danh sách Học viên</span> (<span class="tabular-nums" th:text="${#lists.size(attendanceView.rows)}">0</span>)
+            </h3>
+        </div>
+        <div class="card__body">
+            <form th:if="${!#lists.isEmpty(attendanceView.rows)}"
+                  th:action="@{/instructor/sessions/{id}/attendance(id=${attendanceView.session.id})}"
+                  th:object="${attendanceForm}"
+                  method="post"
+                  data-prevent-double-submit>
+
+                <div class="form-group">
+                    <label class="form-label" for="att-topic" th:text="#{instructor.attendance.topicLabel}">Nội dung / Chủ đề buổi tập</label>
+                    <input id="att-topic" type="text" class="form-control" th:field="*{topic}"
+                           th:disabled="${!attendanceView.editable}"
+                           th:placeholder="#{instructor.attendance.topicPlaceholder}">
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{instructor.attendance.colStudent}">Học viên</th>
+                            <th th:text="#{instructor.attendance.colStatus}">Trạng thái điểm danh</th>
+                            <th th:text="#{instructor.attendance.colFeedback}">Nhận xét kỹ thuật của HLV</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row, stat : ${attendanceView.rows}">
+                            <td>
+                                <input type="hidden" th:field="*{entries[__${stat.index}__].studentProfileId}">
+                                <div class="mono text-xs text-muted" th:text="${row.studentCode}">HV</div>
+                                <strong>
+                                    <a th:href="@{/instructor/students/{sid}(sid=${row.studentProfileId})}"
+                                       th:text="${row.studentName}">Tên HV</a>
+                                </strong>
+                                <div class="text-xs text-muted" th:if="${row.medicalNotes != null and !#strings.isEmpty(row.medicalNotes)}">
+                                    <span class="badge badge--danger" th:text="#{instructor.attendance.medicalAlert}">Lưu ý y tế</span>
+                                    <span th:text="${row.medicalNotes}"></span>
+                                </div>
+                            </td>
+                            <td>
+                                <select class="form-control"
+                                        th:field="*{entries[__${stat.index}__].status}"
+                                        th:disabled="${!attendanceView.editable}"
+                                        th:aria-label="#{instructor.attendance.colStatus}">
+                                    <option th:each="st : ${attendanceStatuses}"
+                                            th:value="${st}"
+                                            th:text="${@i18n.label(st)}"></option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text"
+                                       class="form-control"
+                                       th:field="*{entries[__${stat.index}__].instructorNote}"
+                                       th:disabled="${!attendanceView.editable}"
+                                       th:aria-label="#{instructor.attendance.noteAria}"
+                                       th:placeholder="#{instructor.attendance.notePlaceholder}">
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-actions" th:if="${attendanceView.editable}">
+                    <button type="submit" class="btn btn--primary"
+                            th:attr="data-loading-text=#{instructor.attendance.saving}"
+                            th:text="#{instructor.attendance.saveBtn}">
+                        Lưu Điểm danh buổi tập
+                    </button>
+                </div>
+            </form>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(attendanceView.rows)}" th:text="#{instructor.attendance.empty}">
+                Lớp hiện chưa có học viên nào đang học để điểm danh.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

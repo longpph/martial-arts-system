@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{student.invoices.pageTitle}, 'student-invoices', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{student.invoices.heading}">Hóa đơn Học phí của tôi</h1>
+            <p class="page-header__subtitle" th:text="#{student.invoices.subtitle}">
+                Theo dõi các hóa đơn học phí và hoàn tất thanh toán qua Chuyển khoản ngân hàng (kèm ảnh minh chứng) hoặc trực tiếp tại quầy lễ tân.
+            </p>
+        </div>
+        <a class="btn btn--secondary btn--sm" th:href="@{/student/enrollments}" th:text="#{student.invoices.backToPlans}">Quay lại Gói học</a>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title">
+                <span th:text="#{student.invoices.listTitle}">Danh sách Hóa đơn</span> (<span class="tabular-nums" th:text="${#lists.size(invoices)}">0</span>)
+            </h3>
+        </div>
+        <div class="card__body">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(invoices)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{student.invoices.colCode}">Mã hóa đơn</th>
+                        <th th:text="#{student.invoices.colContent}">Nội dung</th>
+                        <th th:text="#{student.invoices.colTotal}">Tổng thanh toán</th>
+                        <th th:text="#{student.invoices.colDueDate}">Hạn thanh toán</th>
+                        <th th:text="#{common.status}">Trạng thái</th>
+                        <th th:text="#{common.actions}">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="inv : ${invoices}">
+                        <td class="mono text-sm"><strong th:text="${inv.invoiceCode}"></strong></td>
+                        <td class="text-sm" th:text="${inv.targetDescription}"></td>
+                        <td class="tabular-nums">
+                            <strong th:text="${#numbers.formatDecimal(inv.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                        </td>
+                        <td class="tabular-nums text-xs" th:text="${#temporals.format(inv.dueDate, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${inv.status.name() == 'PAID'} ? ' badge--jade' :
+                                                  (${inv.status.name() == 'UNPAID'} ? ' badge--accent' :
+                                                  (${inv.status.name() == 'REFUNDED'} ? ' badge--info' : ' badge--danger'))"
+                                  th:text="${@i18n.label(inv.status)}"></span>
+                        </td>
+                        <td>
+                            <a class="btn btn--primary btn--sm" th:href="@{/student/invoices/{id}(id=${inv.id})}"
+                               th:text="${inv.status.name() == 'UNPAID'} ? #{student.invoices.payBtn} : #{common.viewDetail}"></a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(invoices)}" th:text="#{student.invoices.empty}">
+                Bạn chưa có hóa đơn học phí nào.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

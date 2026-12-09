@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<aside class="sidebar" data-sidebar th:fragment="dashboardSidebar(activeMenu)">
+    <img class="sidebar__watermark" th:src="@{/images/dong-son-drum-gold.png}" alt="" aria-hidden="true">
+
+    <div class="sidebar__head">
+        <a class="brand" th:href="@{/}">
+            <span class="brand__mark" aria-hidden="true">
+                <img class="brand__logo" th:src="@{/images/logo-chim-lac.png}" alt="" width="82" height="44">
+            </span>
+            <span class="brand__text">
+                <span class="brand__name">Lạc Việt</span>
+                <span class="brand__sub">Rèn Thân Vững Chí</span>
+            </span>
+        </a>
+    </div>
+
+    <div class="sidebar__body">
+        <nav class="sidebar__nav" aria-label="Menu quản trị">
+            <div class="sidebar__group" sec:authorize="hasRole('ADMIN')">
+                <div class="sidebar__group-label">Quản trị Võ đường</div>
+                <a class="sidebar__link"
+                   th:href="@{/admin/dashboard}"
+                   th:classappend="${activeMenu == 'admin-dashboard'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-dashboard'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>Tổng quan &amp; Doanh thu</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/martial-arts}"
+                   th:classappend="${activeMenu == 'admin-martial-arts'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-martial-arts'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Bộ môn võ</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/belt-ranks}"
+                   th:classappend="${activeMenu == 'admin-belt-ranks'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-belt-ranks'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="7"></circle>
+                        <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                    </svg>
+                    <span>Thang đai</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/rooms}"
+                   th:classappend="${activeMenu == 'admin-rooms'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-rooms'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span>Phòng / Sàn tập</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/packages}"
+                   th:classappend="${activeMenu == 'admin-packages'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-packages'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>Gói học phí</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/classes}"
+                   th:classappend="${activeMenu == 'admin-classes'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-classes'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Lớp học cố định</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/sessions}"
+                   th:classappend="${activeMenu == 'admin-sessions'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-sessions'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 11 12 14 22 4"></polyline>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span>Điểm danh &amp; Buổi tập</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/users}"
+                   th:classappend="${activeMenu == 'admin-users'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-users'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Nhân sự &amp; Đa vai trò</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/promotions}"
+                   th:classappend="${activeMenu == 'admin-promotions'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-promotions'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    <span>Phê duyệt Lên đai</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/refunds}"
+                   th:classappend="${activeMenu == 'admin-refunds'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-refunds'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="1 4 1 10 7 10"></polyline>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                    <span>Quản lý Hoàn tiền</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/admin/reviews}"
+                   th:classappend="${activeMenu == 'admin-reviews'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'admin-reviews'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>Kiểm duyệt Đánh giá</span>
+                </a>
+            </div>
+
+            <div class="sidebar__group" sec:authorize="hasAnyRole('STAFF', 'ADMIN')">
+                <div class="sidebar__group-label">Vận hành &amp; Lễ tân</div>
+                <a class="sidebar__link"
+                   th:href="@{/staff/dashboard}"
+                   th:classappend="${activeMenu == 'staff-dashboard'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'staff-dashboard'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>Tổng quan Lễ tân</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/staff/students}"
+                   th:classappend="${activeMenu == 'staff-students'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'staff-students'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Hồ sơ Học viên</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/staff/trial-requests}"
+                   th:classappend="${activeMenu == 'staff-trials'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'staff-trials'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                    <span>Yêu cầu Học thử</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/staff/enrollments}"
+                   th:classappend="${activeMenu == 'staff-enrollments'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'staff-enrollments'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    <span>Ghi danh &amp; Chuyển lớp</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/staff/invoices}"
+                   th:classappend="${activeMenu == 'staff-invoices'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'staff-invoices'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                        <line x1="2" y1="10" x2="22" y2="10"></line>
+                    </svg>
+                    <span>Hóa đơn &amp; Thu ngân</span>
+                </a>
+                <a class="sidebar__link"
+                   th:href="@{/staff/sessions}"
+                   th:classappend="${activeMenu == 'staff-sessions'} ? ' sidebar__link--active' : ''"
+                   th:attr="aria-current=${activeMenu == 'staff-sessions'} ? 'page' : null">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>Buổi học &amp; Dạy thay</span>
+                </a>
+            </div>
+        </nav>
+
+        <a class="sidebar__user" th:href="@{/profile}">
+            <span class="sidebar__user-seal" aria-hidden="true">
+                <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </span>
+            <div class="sidebar__user-meta">
+                <div class="sidebar__user-name" sec:authentication="principal.fullName">Người dùng</div>
+                <div class="sidebar__user-email" sec:authentication="principal.email">email@lacviet.vn</div>
+            </div>
+        </a>
+    </div>
+</aside>
+</body>
+</html>

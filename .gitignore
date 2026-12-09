@@ -1,0 +1,36 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+!/.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iws
+*.iml
+*.ipr
+.classpath
+.project
+.settings/
+.vscode/
+
+# Local secrets & environment files (KHÔNG commit mật khẩu thật)
+.env
+.env.*
+!.env.prod.example
+src/main/resources/application-local.properties
+src/main/resources/application-secret.properties
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Uploaded user media (avatar cá nhân & ảnh HLV)
+uploads/

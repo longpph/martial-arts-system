@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Ghi danh tại quầy', 'staff-enrollments', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Ghi danh Học viên tại quầy</h2>
+            <p class="page-header__subtitle">
+                Tạo ghi danh lớp nhóm cố định hoặc bán gói kèm riêng 1-1; hệ thống tự động kiểm tra chỗ trống và lập hóa đơn học phí.
+            </p>
+        </div>
+        <a class="btn btn--ghost btn--sm" th:href="@{/staff/enrollments}">Quay lại danh sách</a>
+    </div>
+
+    <div class="admin-split">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">1. Ghi danh Lớp nhóm cố định</h3>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/staff/enrollments/group}"
+                      th:object="${groupForm}"
+                      method="post"
+                      data-prevent-double-submit>
+
+                    <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <p class="error-summary__title">Vui lòng kiểm tra lại thông tin ghi danh lớp nhóm:</p>
+                        <ul class="error-summary__list">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="grp-student">Học viên *</label>
+                        <select id="grp-student" class="form-control" th:field="*{studentProfileId}" required>
+                            <option value="">-- Chọn học viên --</option>
+                            <option th:each="st : ${students}"
+                                    th:value="${st.studentProfileId}"
+                                    th:text="${st.studentCode} + ' — ' + ${st.fullName} + ' (' + ${st.email} + ')'"></option>
+                        </select>
+                        <span class="form-error" th:if="${#fields.hasErrors('studentProfileId')}" th:errors="*{studentProfileId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="grp-class">Lớp học cố định *</label>
+                        <select id="grp-class" class="form-control" th:field="*{martialClassId}" required>
+                            <option value="">-- Chọn lớp đang mở --</option>
+                            <option th:each="cls : ${openClasses}"
+                                    th:value="${cls.id}"
+                                    th:text="${cls.classCode} + ' — ' + ${cls.name} + ' (Còn ' + ${cls.availableSlots} + '/' + ${cls.maxStudents} + ' chỗ)'"></option>
+                        </select>
+                        <span class="form-error" th:if="${#fields.hasErrors('martialClassId')}" th:errors="*{martialClassId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="grp-pkg">Gói học phí nhóm *</label>
+                        <select id="grp-pkg" class="form-control" th:field="*{tuitionPackageId}" required>
+                            <option value="">-- Chọn gói học phí --</option>
+                            <option th:each="pkg : ${groupPackages}"
+                                    th:value="${pkg.id}"
+                                    th:text="${pkg.name} + ' — ' + ${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></option>
+                        </select>
+                        <span class="form-error" th:if="${#fields.hasErrors('tuitionPackageId')}" th:errors="*{tuitionPackageId}"></span>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="grp-start">Ngày bắt đầu</label>
+                            <input id="grp-start" type="date" class="form-control tabular-nums" th:field="*{startDate}">
+                            <span class="form-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="grp-discount">Ưu đãi / Giảm giá (VNĐ)</label>
+                            <input id="grp-discount" type="number" min="0" step="1000" class="form-control tabular-nums"
+                                   th:field="*{discountAmount}">
+                            <span class="form-error" th:if="${#fields.hasErrors('discountAmount')}" th:errors="*{discountAmount}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="grp-note">Ghi chú hóa đơn</label>
+                        <input id="grp-note" type="text" class="form-control" th:field="*{notes}" placeholder="VD: Ưu đãi khai giảng...">
+                        <span class="form-error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block" data-loading-text="Đang xử lý...">
+                        Tạo Ghi danh &amp; Sinh Hóa đơn
+                    </button>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">2. Bán Gói Kèm riêng 1-1</h3>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/staff/enrollments/private-package}"
+                      th:object="${privateForm}"
+                      method="post"
+                      data-prevent-double-submit>
+
+                    <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <p class="error-summary__title">Vui lòng kiểm tra lại thông tin gói kèm riêng 1-1:</p>
+                        <ul class="error-summary__list">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="prv-student">Học viên *</label>
+                        <select id="prv-student" class="form-control" th:field="*{studentProfileId}" required>
+                            <option value="">-- Chọn học viên --</option>
+                            <option th:each="st : ${students}"
+                                    th:value="${st.studentProfileId}"
+                                    th:text="${st.studentCode} + ' — ' + ${st.fullName}"></option>
+                        </select>
+                        <span class="form-error" th:if="${#fields.hasErrors('studentProfileId')}" th:errors="*{studentProfileId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="prv-pkg">Gói kèm riêng 1-1 *</label>
+                        <select id="prv-pkg" class="form-control" th:field="*{tuitionPackageId}" required>
+                            <option value="">-- Chọn gói 1-1 --</option>
+                            <option th:each="pkg : ${privatePackages}"
+                                    th:value="${pkg.id}"
+                                    th:text="${pkg.name} + ' (' + ${pkg.totalSessions} + ' buổi — ' + ${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')} + ' đ)'"></option>
+                        </select>
+                        <span class="form-error" th:if="${#fields.hasErrors('tuitionPackageId')}" th:errors="*{tuitionPackageId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="prv-hlv">HLV mong muốn (tùy chọn)</label>
+                        <select id="prv-hlv" class="form-control" th:field="*{preferredInstructorId}">
+                            <option value="">Không cố định HLV</option>
+                            <option th:each="hlv : ${privateInstructors}"
+                                    th:value="${hlv.instructorProfileId}"
+                                    th:text="${hlv.fullName}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="prv-start">Ngày bắt đầu</label>
+                            <input id="prv-start" type="date" class="form-control tabular-nums" th:field="*{startDate}">
+                            <span class="form-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="prv-discount">Giảm giá (VNĐ)</label>
+                            <input id="prv-discount" type="number" min="0" step="1000" class="form-control tabular-nums"
+                                   th:field="*{discountAmount}">
+                            <span class="form-error" th:if="${#fields.hasErrors('discountAmount')}" th:errors="*{discountAmount}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="prv-note">Ghi chú</label>
+                        <input id="prv-note" type="text" class="form-control" th:field="*{notes}">
+                        <span class="form-error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn--gold btn--block" data-loading-text="Đang xử lý...">
+                        Bán Gói 1-1 &amp; Sinh Hóa đơn
+                    </button>
+                </form>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

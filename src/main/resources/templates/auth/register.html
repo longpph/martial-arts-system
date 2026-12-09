@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{layout/public-layout :: layout(#{auth.register.pageTitle}, ~{::main})}">
+
+<body>
+    <main class="auth-shell">
+        <section class="auth-card" aria-labelledby="register-heading">
+            <h1 id="register-heading" class="auth-card__title" th:text="#{auth.register.heading}">Đăng ký Học viên</h1>
+
+            <form th:action="@{/register}" th:object="${registerForm}" method="post" novalidate
+                data-prevent-double-submit>
+
+                <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                    <p class="error-summary__title" th:text="#{auth.register.errorSummary}">Vui lòng kiểm tra lại thông tin đăng ký:</p>
+                    <ul class="error-summary__list">
+                        <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi nhập liệu</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="fullName">
+                        <span th:text="#{auth.field.fullName}">Họ và tên</span> <span class="form-required" aria-hidden="true">*</span>
+                    </label>
+                    <input id="fullName" type="text" class="form-control" th:field="*{fullName}"
+                        th:attr="aria-invalid=${#fields.hasErrors('fullName')},aria-describedby=${#fields.hasErrors('fullName')} ? 'fullName-error' : null"
+                        autocomplete="name" required>
+                    <span id="fullName-error" class="form-error" th:if="${#fields.hasErrors('fullName')}"
+                        th:errors="*{fullName}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">
+                        <span th:text="#{auth.field.email}">Email</span> <span class="form-required" aria-hidden="true">*</span>
+                    </label>
+                    <input id="email" type="email" class="form-control" th:field="*{email}"
+                        th:attr="aria-invalid=${#fields.hasErrors('email')},aria-describedby=${#fields.hasErrors('email')} ? 'email-error' : null"
+                        autocomplete="email" required>
+                    <span id="email-error" class="form-error" th:if="${#fields.hasErrors('email')}"
+                        th:errors="*{email}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="phone">
+                        <span th:text="#{auth.field.phone}">Số điện thoại</span> <span class="form-required" aria-hidden="true">*</span>
+                    </label>
+                    <input id="phone" type="tel" class="form-control" th:field="*{phone}"
+                        th:attr="aria-invalid=${#fields.hasErrors('phone')},aria-describedby=${#fields.hasErrors('phone')} ? 'phone-error' : 'phone-hint'"
+                        autocomplete="tel" placeholder="0901234567" required>
+                    <span id="phone-hint" class="form-hint" th:unless="${#fields.hasErrors('phone')}"
+                          th:text="#{auth.register.phoneHint}">
+                        Định dạng Việt Nam (ví dụ: 0901234567 hoặc +84901234567).
+                    </span>
+                    <span id="phone-error" class="form-error" th:if="${#fields.hasErrors('phone')}"
+                        th:errors="*{phone}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">
+                        <span th:text="#{auth.field.password}">Mật khẩu</span> <span class="form-required" aria-hidden="true">*</span>
+                    </label>
+                    <input id="password" type="password" class="form-control" th:field="*{password}"
+                        th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby=${#fields.hasErrors('password')} ? 'password-error' : 'password-hint'"
+                        autocomplete="new-password" required>
+                    <span id="password-hint" class="form-hint" th:unless="${#fields.hasErrors('password')}"
+                          th:text="#{auth.register.passwordHint}">
+                        Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt (không khoảng trắng).
+                    </span>
+                    <span id="password-error" class="form-error" th:if="${#fields.hasErrors('password')}"
+                        th:errors="*{password}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">
+                        <span th:text="#{auth.field.confirmPassword}">Xác nhận mật khẩu</span> <span class="form-required" aria-hidden="true">*</span>
+                    </label>
+                    <input id="confirmPassword" type="password" class="form-control" th:field="*{confirmPassword}"
+                        th:attr="aria-invalid=${#fields.hasErrors('confirmPassword')},aria-describedby=${#fields.hasErrors('confirmPassword')} ? 'confirmPassword-error' : null"
+                        autocomplete="new-password" required>
+                    <span id="confirmPassword-error" class="form-error" th:if="${#fields.hasErrors('confirmPassword')}"
+                        th:errors="*{confirmPassword}"></span>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--block"
+                        th:attr="data-loading-text=#{auth.register.submitting}" th:text="#{auth.register.submit}">
+                    Tạo tài khoản Học viên
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span th:text="#{auth.register.hasAccount}">Đã có tài khoản?</span>
+                <a th:href="@{/login}" th:text="#{auth.login.heading}">Đăng nhập</a>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

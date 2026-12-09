@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<details class="user-menu lang-switcher" data-user-menu th:fragment="languageSwitcher"
+         th:with="currentLang=${@i18n.currentLanguageOption()}">
+    <summary class="user-menu__trigger lang-switcher__trigger" data-user-menu-trigger
+             th:aria-label="#{lang.switcher.aria(${currentLang.nativeName})}">
+        <img class="lang-switcher__flag" th:src="@{${currentLang.flagPath}}" alt="" width="22" height="15"
+             aria-hidden="true">
+        <span class="lang-switcher__code" th:text="${#strings.toUpperCase(currentLang.code)}">VI</span>
+        <svg class="icon icon--sm user-menu__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+    </summary>
+
+    <div class="user-menu__panel lang-switcher__panel" data-user-menu-panel>
+        <p class="user-menu__header lang-switcher__heading" th:text="#{lang.switcher.label}">Ngôn ngữ</p>
+        <ul class="user-menu__list lang-switcher__list">
+            <li th:each="option : ${@i18n.languageOptions()}">
+                <a class="user-menu__item lang-switcher__item"
+                   th:classappend="${option.active} ? ' user-menu__item--accent' : ''"
+                   th:href="${option.switchUrl}"
+                   th:lang="${option.code}"
+                   th:hreflang="${option.code}"
+                   th:attr="aria-current=${option.active} ? 'true' : null">
+                    <img class="lang-switcher__flag" th:src="@{${option.flagPath}}" alt="" width="22" height="15"
+                         aria-hidden="true">
+                    <span class="lang-switcher__name" th:text="${option.nativeName}">Tiếng Việt</span>
+                    <svg th:if="${option.active}" class="icon icon--sm lang-switcher__check" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </div>
+</details>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Git & IDE
+.git/
+.gitignore
+.idea/
+.vscode/
+*.iml
+
+# Build output & Logs
+target/
+*.log
+
+# Local secrets & dev files
+.env
+.env.*
+src/main/resources/application-local.properties
+src/main/resources/application-secret.properties
+
+# Local uploads (Production dùng Cloud Storage S3: Cloudflare R2 / Supabase)
+uploads/
+
+# Mô hình 3D .glb (~18.38 MB) — phục vụ từ Cloud CDN qua APP_ASSETS_MODELS_BASE_URL
+src/main/resources/static/models/martial-arts/*.glb
+
+# Tài liệu & script không cần trong runtime Docker image
+database/
+docs/
+plan/
+README.md

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public-layout :: layout(${classDetail.name}, ~{::main})}">
+<body>
+<main>
+    <section class="page-banner">
+        <div class="container">
+            <nav class="breadcrumb" th:aria-label="#{public.artDetail.breadcrumbAria}">
+                <a th:href="@{/}" th:text="#{nav.home}">Trang chủ</a>
+                <span>/</span>
+                <a th:href="@{/classes}" th:text="#{public.classDetail.fixedClasses}">Lớp học cố định</a>
+                <span>/</span>
+                <span th:text="${classDetail.name}">Chi tiết lớp</span>
+            </nav>
+            <h1 class="page-banner__title" th:text="${classDetail.name}">Tên lớp học</h1>
+            <p class="page-banner__desc">
+                <span th:text="${classDetail.martialArtName}">Bộ môn</span>
+                <span th:text="#{public.classDetail.classCodePrefix}"> · Mã lớp</span>
+                <span class="mono" th:text="${classDetail.classCode}">CODE</span>
+                <span> · </span>
+                <span th:text="${@i18n.label(classDetail.status)}">Đang mở</span>
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="detail-grid">
+                <article class="card">
+                    <div class="card__header">
+                        <h2 class="card__title" th:text="#{public.classDetail.infoTitle}">Thông tin lớp học &amp; Lịch cố định tuần</h2>
+                        <span class="badge"
+                              th:classappend="${classDetail.availableSlots > 0} ? ' badge--jade' : ' badge--danger'"
+                              th:text="${classDetail.availableSlots > 0} ? #{public.classDetail.slotsOpen(${classDetail.availableSlots})} : #{public.classDetail.slotsFull}"></span>
+                    </div>
+                    <div class="card__body profile-stack">
+                        <p th:if="${classDetail.description != null}" th:text="${classDetail.description}"></p>
+
+                        <dl class="meta-list">
+                            <div class="meta-item">
+                                <dt th:text="#{public.classDetail.martialArt}">Bộ môn võ</dt>
+                                <dd>
+                                    <a th:href="@{/martial-arts/{id}(id=${classDetail.martialArtId})}"
+                                       th:text="${classDetail.martialArtName}">Taekwondo</a>
+                                </dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{public.classDetail.levelReq}">Cấp độ &amp; Yêu cầu</dt>
+                                <dd>
+                                    <span class="badge badge--neutral" th:text="${@i18n.label(classDetail.skillLevel)}"></span>
+                                    <span th:if="${classDetail.hasBeltSystem and classDetail.minBeltName != null}">
+                                        <span th:text="#{public.classDetail.beltFrom}"> · Từ</span>
+                                        <span th:replace="~{fragments/belt-badge :: beltBadge(${classDetail.minBeltName}, ${classDetail.minBeltColorHex})}"></span>
+                                    </span>
+                                    <span th:if="${classDetail.hasBeltSystem and classDetail.maxBeltName != null}">
+                                        <span th:text="#{public.classDetail.beltTo}">đến</span>
+                                        <span th:replace="~{fragments/belt-badge :: beltBadge(${classDetail.maxBeltName}, ${classDetail.maxBeltColorHex})}"></span>
+                                    </span>
+                                </dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{public.classDetail.room}">Phòng / Sàn tập</dt>
+                                <dd th:text="${classDetail.roomName} + ' (' + ${classDetail.roomTypeDisplayName} + ')'"></dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{public.classDetail.capacity}">Sĩ số lớp</dt>
+                                <dd class="tabular-nums"
+                                    th:text="#{public.classDetail.capacityValue(${classDetail.activeStudents}, ${classDetail.maxStudents})}"></dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{public.classDetail.startDate}">Thời gian khai giảng</dt>
+                                <dd class="tabular-nums">
+                                    <span th:text="${#temporals.format(classDetail.startDate, 'dd/MM/yyyy')}"></span>
+                                    <span th:if="${classDetail.endDate != null}"
+                                          th:text="' → ' + ${#temporals.format(classDetail.endDate, 'dd/MM/yyyy')}"></span>
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <h3 class="card__title" th:text="#{public.classDetail.weeklySchedules}">
+                            Khung giờ cố định hàng tuần
+                        </h3>
+                        <div class="belt-list" th:if="${!#lists.isEmpty(classDetail.schedules)}">
+                            <div class="belt-row" th:each="sch : ${classDetail.schedules}">
+                                <strong th:text="${@i18n.dayOfWeek(sch.dayOfWeek)}">Thứ 2</strong>
+                                <span class="tabular-nums" th:text="${sch.timeRangeLabel} + ' · ' + ${sch.roomName}"></span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-muted" th:if="${#lists.isEmpty(classDetail.schedules)}"
+                           th:text="#{public.classDetail.noSchedules}">
+                            Lịch học cố định đang được võ đường cập nhật.
+                        </p>
+                    </div>
+                </article>
+
+                <div class="profile-stack">
+                    <article class="card">
+                        <div class="card__header">
+                            <h2 class="card__title" th:text="#{public.classDetail.instructorTitle}">Huấn luyện viên phụ trách</h2>
+                        </div>
+                        <div class="card__body">
+                            <p><strong th:text="${classDetail.instructorName}">Tên HLV</strong></p>
+                            <p class="text-sm text-muted tabular-nums"
+                               th:text="#{public.classDetail.instructorExp(${classDetail.instructorYearsOfExperience})}"></p>
+                            <div class="form-actions">
+                                <a class="btn btn--secondary btn--sm"
+                                   th:href="@{/instructors/{id}(id=${classDetail.instructorProfileId})}"
+                                   th:text="#{public.classDetail.viewInstructor}">Xem hồ sơ HLV</a>
+                                <a class="btn btn--gold btn--sm" th:href="@{/packages}"
+                                   th:text="#{public.classDetail.viewPackages}">Xem gói học phí</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card__header">
+                            <h2 class="card__title" th:text="#{public.classDetail.upcomingTitle}">Các buổi tập sắp tới</h2>
+                        </div>
+                        <div class="card__body">
+                            <div class="belt-list" th:if="${!#lists.isEmpty(classDetail.upcomingSessions)}">
+                                <div class="belt-row" th:each="ses : ${classDetail.upcomingSessions}">
+                                    <div>
+                                        <div class="belt-row__art tabular-nums"
+                                             th:text="${@i18n.dayOfWeek(ses.sessionDate)} + ', ' + ${#temporals.format(ses.sessionDate, 'dd/MM/yyyy')}"></div>
+                                        <div class="text-xs text-muted tabular-nums"
+                                             th:text="${ses.timeRangeLabel} + ' · ' + ${ses.roomName}"></div>
+                                    </div>
+                                    <span class="badge badge--neutral" th:text="${ses.instructorName}">HLV</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-muted" th:if="${#lists.isEmpty(classDetail.upcomingSessions)}"
+                               th:text="#{public.classDetail.noUpcoming}">
+                                Chưa có lịch buổi tập cụ thể nào sắp tới.
+                            </p>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card__header">
+                            <h2 class="card__title" th:text="#{public.classDetail.reviewsTitle}">Đánh giá Học viên lớp này</h2>
+                            <span class="badge badge--jade tabular-nums"
+                                  th:if="${classRating != null and classRating.totalReviews > 0}"
+                                  th:text="#{public.classDetail.ratingSummary(${'' + classRating.averageRating}, ${classRating.totalReviews})}"></span>
+                        </div>
+                        <div class="card__body">
+                            <div class="belt-list" th:if="${classReviews != null and !#lists.isEmpty(classReviews)}">
+                                <div class="belt-row" th:each="rev : ${classReviews}">
+                                    <div>
+                                        <strong th:text="${rev.studentName}">Học viên</strong>
+                                        <div class="text-sm text-muted" th:if="${rev.comment != null}" th:text="${rev.comment}"></div>
+                                    </div>
+                                    <span class="badge badge--accent tabular-nums" th:text="${rev.rating} + ' / 5'">5 / 5</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-muted" th:if="${classReviews == null or #lists.isEmpty(classReviews)}"
+                               th:text="#{public.classDetail.noReviews}">
+                                Chưa có đánh giá công khai nào cho lớp học này.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

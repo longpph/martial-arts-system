@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public-layout :: layout(#{public.instructors.pageTitle}, ~{::main})}">
+<body>
+<main>
+    <section class="page-banner">
+        <div class="container">
+            <h1 class="page-banner__title" th:text="#{public.instructors.bannerTitle}">Đội ngũ Võ sư &amp; Huấn luyện viên</h1>
+            <p class="page-banner__desc" th:text="#{public.instructors.bannerDesc}">
+                Minh bạch cấp đai chuyên môn, chứng chỉ liên đoàn và kinh nghiệm giảng dạy lớp nhóm &amp; kèm riêng 1-1.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <form class="public-filter" th:action="@{/instructors}" method="get" data-auto-filter-form>
+                <label class="sr-only" for="inst-filter-art" th:text="#{public.instructors.filterArtLabel}">Lọc theo bộ môn</label>
+                <select id="inst-filter-art" name="martialArtId" class="form-control">
+                    <option value="" th:text="#{public.classes.allArts}">Tất cả bộ môn</option>
+                    <option th:each="art : ${martialArts}"
+                            th:value="${art.id}"
+                            th:text="${art.name}"
+                            th:selected="${selectedMartialArtId != null and selectedMartialArtId == art.id}"></option>
+                </select>
+                <label class="checkbox-pill">
+                    <input type="checkbox" name="acceptingPrivate" value="true"
+                           th:checked="${acceptingPrivate != null and acceptingPrivate}">
+                    <span th:text="#{public.instructors.onlyPrivate}">Chỉ hiện HLV nhận kèm 1-1</span>
+                </label>
+            </form>
+
+            <div id="instructors-results" data-auto-filter-target aria-live="polite">
+                <div class="instructor-carousel" data-carousel th:if="${!#lists.isEmpty(instructors)}">
+                    <button type="button"
+                            class="instructor-carousel__nav instructor-carousel__nav--prev"
+                            data-carousel-prev
+                            th:aria-label="#{public.instructors.prevAria}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6"/>
+                        </svg>
+                    </button>
+
+                    <div class="instructor-carousel__track"
+                         data-carousel-track
+                         tabindex="0"
+                         role="region"
+                         th:aria-label="#{public.instructors.listAria}">
+                        <article class="art-card instructor-slide-card" th:each="hlv : ${instructors}">
+                            <div class="instructor-slide-card__media">
+                                <img th:if="${hlv.portraitUrl != null}"
+                                     th:src="@{${hlv.portraitUrl}}"
+                                     th:alt="#{public.home.instructors.altPrefix(${hlv.fullName})}"
+                                     loading="lazy">
+                                <div class="instructor-slide-card__fallback"
+                                     th:if="${hlv.portraitUrl == null}"
+                                     aria-hidden="true">
+                                    <span class="instructor-card__avatar instructor-card__avatar--lg"
+                                          th:text="${hlv.fullName != null and !hlv.fullName.isEmpty() ? #strings.toUpperCase(#strings.substring(hlv.fullName, 0, 1)) : 'H'}">H</span>
+                                </div>
+                            </div>
+
+                            <div class="instructor-slide-card__body">
+                                <div>
+                                    <div class="art-card__top">
+                                        <span class="art-card__code" th:text="${hlv.instructorCode}">HLV001</span>
+                                        <span class="badge badge--success" th:if="${hlv.acceptingPrivate}"
+                                              th:text="#{public.home.instructors.acceptingPrivate}">Nhận kèm 1-1</span>
+                                    </div>
+                                    <h2 class="art-card__title" th:text="${hlv.fullName}">Nguyễn Hoàng Nam</h2>
+                                    <p class="instructor-slide-card__exp text-sm text-muted tabular-nums"
+                                       th:text="#{public.home.instructors.yearsExp(${hlv.yearsOfExperience})} + (${hlv.privateHourlyRate != null ? ' · ' + #numbers.formatDecimal(hlv.privateHourlyRate, 0, 'COMMA', 0, 'POINT') + #messages.msg('public.instructors.hourlyUnit') : ''})">
+                                    </p>
+
+                                    <div class="chip-group" th:if="${!#lists.isEmpty(hlv.specialtyNames)}">
+                                        <span class="badge badge--info"
+                                              th:each="sp : ${hlv.specialtyNames}"
+                                              th:text="${sp}"></span>
+                                    </div>
+
+                                    <div class="chip-group mt-2" th:if="${!#lists.isEmpty(hlv.currentBelts)}">
+                                        <th:block th:each="belt : ${hlv.currentBelts}">
+                                            <span th:replace="~{fragments/belt-badge :: beltBadge(${belt.beltName}, ${belt.colorHex})}"></span>
+                                        </th:block>
+                                    </div>
+
+                                    <p class="art-card__desc instructor-slide-card__bio mt-2"
+                                       th:if="${hlv.bio != null and !hlv.bio.isBlank()}"
+                                       th:text="${hlv.bio}"></p>
+                                </div>
+
+                                <div class="art-card__footer">
+                                    <a class="btn btn--secondary btn--sm"
+                                       th:href="@{/instructors/{id}(id=${hlv.instructorProfileId})}"
+                                       th:text="#{public.home.instructors.viewProfile}">
+                                        Xem hồ sơ &amp; chứng chỉ
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <button type="button"
+                            class="instructor-carousel__nav instructor-carousel__nav--next"
+                            data-carousel-next
+                            th:aria-label="#{public.instructors.nextAria}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(instructors)}" th:text="#{public.instructors.empty}">
+                    Không tìm thấy Huấn luyện viên phù hợp với bộ lọc.
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

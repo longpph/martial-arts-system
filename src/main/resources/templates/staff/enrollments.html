@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Ghi danh, Bảo lưu & Chuyển lớp', 'staff-enrollments', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Ghi danh, Bảo lưu &amp; Chuyển lớp</h2>
+            <p class="page-header__subtitle">
+                Mỗi gói lớp nhóm gắn cố định 1 lớp học; hỗ trợ bảo lưu tối đa 1 lần (7–30 ngày) và chuyển lớp có lưu lịch sử.
+            </p>
+        </div>
+        <a class="btn btn--primary btn--sm" th:href="@{/staff/enrollments/new}">Ghi danh mới tại quầy</a>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title" data-auto-filter-sync="title">
+                Danh sách Ghi danh (<span class="tabular-nums" th:text="${#lists.size(enrollments)}">0</span>)
+            </h3>
+            <form th:action="@{/staff/enrollments}" method="get" class="table-actions" data-auto-filter-form>
+                <select name="status" class="form-control" aria-label="Lọc theo trạng thái">
+                    <option value="">Tất cả trạng thái</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:selected="${selectedStatus == st}"
+                            th:text="${st.displayName}"></option>
+                </select>
+                <button type="submit" class="btn btn--secondary btn--sm">Lọc</button>
+            </form>
+        </div>
+        <div class="card__body" data-auto-filter-target="staff-enrollments">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(enrollments)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Học viên</th>
+                        <th>Gói học &amp; Lớp cố định</th>
+                        <th>Hiệu lực</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="enr : ${enrollments}">
+                        <td>
+                            <div class="mono text-xs text-muted" th:text="${enr.studentCode}">HV</div>
+                            <strong th:text="${enr.studentName}">Tên HV</strong>
+                        </td>
+                        <td>
+                            <strong class="text-sm" th:text="${enr.packageName}">Gói học</strong>
+                            <div class="text-xs text-muted" th:if="${enr.className != null}"
+                                 th:text="'Lớp: ' + ${enr.classCode} + ' — ' + ${enr.className}"></div>
+                            <div class="text-xs text-muted tabular-nums" th:if="${enr.totalSessions != null}"
+                                 th:text="'Số buổi 1-1: còn ' + ${enr.remainingSessions} + '/' + ${enr.totalSessions}"></div>
+                        </td>
+                        <td class="tabular-nums text-xs">
+                            <div th:text="${#temporals.format(enr.startDate, 'dd/MM/yyyy')} + ' → ' + ${#temporals.format(enr.endDate, 'dd/MM/yyyy')}"></div>
+                            <div class="text-muted" th:if="${enr.pauseCount > 0}"
+                                 th:text="'Đã bảo lưu (' + ${enr.pauseCount} + '/1)'"></div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${enr.status.name() == 'ACTIVE'} ? ' badge--jade' :
+                                                  (${enr.status.name() == 'PENDING_PAYMENT'} ? ' badge--accent' :
+                                                  (${enr.status.name() == 'PAUSED'} ? ' badge--info' :
+                                                  (${enr.status.name() == 'CANCELLED'} ? ' badge--danger' : ' badge--neutral')))"
+                                  th:text="${enr.status.displayName}">Trạng thái</span>
+                        </td>
+                        <td>
+                            <div class="profile-stack">
+                                <div class="table-actions">
+                                    <a class="btn btn--secondary btn--sm"
+                                       th:if="${enr.invoiceId != null}"
+                                       th:href="@{/staff/invoices/{id}(id=${enr.invoiceId})}">Hóa đơn</a>
+                                    <a class="btn btn--secondary btn--sm"
+                                       th:if="${enr.martialClassId != null and enr.status.name() == 'ACTIVE'}"
+                                       th:href="@{/staff/enrollments/{id}/transfer(id=${enr.id})}">Chuyển lớp</a>
+                                    <form th:if="${enr.status.name() == 'PAUSED'}"
+                                          th:action="@{/staff/enrollments/{id}/resume(id=${enr.id})}"
+                                          method="post">
+                                        <button type="submit" class="btn btn--primary btn--sm">Mở lại gói</button>
+                                    </form>
+                                </div>
+
+                                <form th:if="${enr.martialClassId != null and enr.status.name() == 'ACTIVE' and enr.pauseCount == 0}"
+                                      th:action="@{/staff/enrollments/{id}/pause(id=${enr.id})}"
+                                      method="post"
+                                      class="table-actions">
+                                    <input type="number" name="pauseDays" min="7" max="30" value="14"
+                                           class="form-control score-input tabular-nums" aria-label="Số ngày bảo lưu (7-30)" required>
+                                    <button type="submit" class="btn btn--ghost btn--sm">Bảo lưu (ngày)</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(enrollments)}">
+                Chưa có bản ghi ghi danh nào.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

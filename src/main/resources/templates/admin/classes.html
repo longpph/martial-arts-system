@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Lớp học cố định', 'admin-classes', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Lớp học cố định</h2>
+            <p class="page-header__subtitle">
+                Quản lý danh sách lớp nhóm theo bộ môn, lịch cố định hàng tuần, sĩ số thực tế và trạng thái vận hành.
+            </p>
+        </div>
+        <a class="btn btn--primary btn--sm" th:href="@{/admin/classes/new}">
+            + Mở lớp học mới
+        </a>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title" data-auto-filter-sync="title">
+                Danh sách Lớp học (<span class="tabular-nums" th:text="${#lists.size(classes)}">0</span>)
+            </h3>
+            <form th:action="@{/admin/classes}" method="get" class="table-actions" data-auto-filter-form>
+                <select name="martialArtId" class="form-control" aria-label="Lọc theo bộ môn">
+                    <option value="">Tất cả bộ môn</option>
+                    <option th:each="art : ${martialArts}"
+                            th:value="${art.id}"
+                            th:selected="${selectedMartialArtId != null and selectedMartialArtId == art.id}"
+                            th:text="${art.name}"></option>
+                </select>
+                <select name="status" class="form-control" aria-label="Lọc theo trạng thái">
+                    <option value="">Tất cả trạng thái</option>
+                    <option th:each="st : ${classStatuses}"
+                            th:value="${st}"
+                            th:selected="${selectedStatus == st}"
+                            th:text="${st.displayName}"></option>
+                </select>
+                <button type="submit" class="btn btn--secondary btn--sm">Lọc</button>
+            </form>
+        </div>
+        <div class="card__body" data-auto-filter-target="admin-classes">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(classes)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Lớp học</th>
+                        <th>HLV &amp; Sàn tập</th>
+                        <th>Lịch cố định</th>
+                        <th>Sĩ số</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="cls : ${classes}">
+                        <td>
+                            <div class="mono text-xs text-muted" th:text="${cls.classCode}">TKD-01</div>
+                            <strong th:text="${cls.name}">Tên lớp</strong>
+                            <div class="text-xs text-muted">
+                                <span th:text="${cls.martialArtName}">Taekwondo</span>
+                                <span> · </span>
+                                <span th:text="${cls.skillLevel.displayName}">Cơ bản</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text-sm" th:text="${cls.instructorName}">Tên HLV</div>
+                            <div class="text-xs text-muted" th:text="${cls.roomName}">Sàn A</div>
+                        </td>
+                        <td>
+                            <div th:if="${!#lists.isEmpty(cls.schedules)}">
+                                <div class="text-xs tabular-nums" th:each="sch : ${cls.schedules}"
+                                     th:text="${sch.dayOfWeekShortLabel} + ': ' + ${sch.timeRangeLabel}"></div>
+                            </div>
+                            <span class="text-xs text-muted" th:if="${#lists.isEmpty(cls.schedules)}">Chưa có lịch tuần</span>
+                        </td>
+                        <td class="tabular-nums text-sm">
+                            <strong th:text="${cls.activeStudents}">0</strong> / <span th:text="${cls.maxStudents}">20</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${cls.status.name() == 'OPEN'} ? ' badge--jade' :
+                                                  (${cls.status.name() == 'IN_PROGRESS'} ? ' badge--info' :
+                                                  (${cls.status.name() == 'DRAFT'} ? ' badge--accent' :
+                                                  (${cls.status.name() == 'CANCELLED'} ? ' badge--danger' : ' badge--neutral')))"
+                                  th:text="${cls.status.displayName}">Bản nháp</span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn--primary btn--sm" th:href="@{/admin/classes/{id}(id=${cls.id})}">Lịch &amp; Buổi</a>
+                                <a class="btn btn--secondary btn--sm" th:href="@{/admin/classes/{id}/edit(id=${cls.id})}">Sửa</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(classes)}">
+                Chưa có lớp học nào khớp điều kiện lọc. Nhấn <strong>+ Mở lớp học mới</strong> để tạo lớp.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

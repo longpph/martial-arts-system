@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Điểm danh & Điều chỉnh Buổi tập', 'admin-sessions', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Điểm danh &amp; Điều chỉnh Trạng thái Buổi tập</h2>
+            <p class="page-header__subtitle">
+                Quản trị viên chỉnh sửa điểm danh lớp nhóm kể cả sau 48 giờ và điều chỉnh trạng thái buổi Kèm riêng 1-1 (tự động hoàn hoặc trừ buổi trong gói).
+            </p>
+        </div>
+    </div>
+
+    <div class="profile-stack">
+        <!-- 1. Điểm danh Lớp nhóm (kể cả quá hạn 48h) -->
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" data-auto-filter-sync="group-title">
+                    Buổi lớp nhóm từ <span class="tabular-nums" th:text="${#temporals.format(selectedFromDate, 'dd/MM/yyyy')}"></span>
+                    (<span class="tabular-nums" th:text="${#lists.size(groupSessions)}">0</span> buổi)
+                </h3>
+                <form th:action="@{/admin/sessions}" method="get" class="table-actions" data-auto-filter-form>
+                    <input type="hidden" name="privateStatus" th:value="${selectedPrivateStatus != null ? selectedPrivateStatus : ''}">
+                    <input type="date" name="fromDate" class="form-control tabular-nums"
+                           th:value="${selectedFromDate}" aria-label="Từ ngày">
+                    <select name="martialArtId" class="form-control" aria-label="Lọc theo bộ môn">
+                        <option value="">Tất cả bộ môn</option>
+                        <option th:each="art : ${martialArts}"
+                                th:value="${art.id}"
+                                th:selected="${selectedMartialArtId != null and selectedMartialArtId == art.id}"
+                                th:text="${art.name}"></option>
+                    </select>
+                    <button type="submit" class="btn btn--secondary btn--sm">Lọc buổi</button>
+                </form>
+            </div>
+            <div class="card__body" data-auto-filter-target="admin-group-sessions">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(groupSessions)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Ngày &amp; Giờ</th>
+                            <th>Lớp học</th>
+                            <th>HLV đứng lớp</th>
+                            <th>Trạng thái buổi</th>
+                            <th>Cửa sổ điểm danh</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ses : ${groupSessions}">
+                            <td class="tabular-nums">
+                                <strong th:text="${#temporals.format(ses.sessionDate, 'dd/MM/yyyy')}"></strong>
+                                <div class="text-xs text-muted" th:text="${ses.dayOfWeekLabel} + ' · ' + ${ses.timeRangeLabel}"></div>
+                            </td>
+                            <td>
+                                <div class="mono text-xs text-muted" th:text="${ses.classCode}">CODE</div>
+                                <strong th:text="${ses.className}">Lớp</strong>
+                                <div class="text-xs text-muted" th:text="${ses.martialArtName} + ' · ' + ${ses.roomName}"></div>
+                            </td>
+                            <td>
+                                <span th:text="${ses.instructorName}">HLV</span>
+                                <span class="badge badge--accent" th:if="${ses.substituteInstructor}">Dạy thay</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ses.status.name() == 'COMPLETED'} ? ' badge--jade' :
+                                                      (${ses.status.name() == 'SCHEDULED'} ? ' badge--info' : ' badge--danger')"
+                                      th:text="${ses.status.displayName}"></span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:with="win=${sessionWindows[ses.id]}"
+                                      th:classappend="' ' + ${win.badgeVariant}"
+                                      th:text="${win.windowLabel}"></span>
+                            </td>
+                            <td>
+                                <a class="btn btn--primary btn--sm"
+                                   th:if="${sessionWindows[ses.id].canAttend}"
+                                   th:href="@{/admin/sessions/{sid}/attendance(sid=${ses.id},returnTo='sessions')}">
+                                    Mở / Sửa điểm danh
+                                </a>
+                                <span class="text-xs text-muted" th:unless="${sessionWindows[ses.id].canAttend}">Chưa mở</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(groupSessions)}">
+                    Không có buổi lớp nhóm nào khớp với bộ lọc hiện tại.
+                </div>
+            </div>
+        </article>
+
+        <!-- 2. Điều chỉnh An toàn Trạng thái buổi Kèm riêng 1-1 -->
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" data-auto-filter-sync="private-title">
+                    Điều chỉnh Điểm danh Kèm riêng 1-1 (<span class="tabular-nums" th:text="${#lists.size(privateSessions)}">0</span> buổi)
+                </h3>
+                <form th:action="@{/admin/sessions}" method="get" class="table-actions" data-auto-filter-form>
+                    <input type="hidden" name="fromDate" th:value="${selectedFromDate}">
+                    <input type="hidden" name="martialArtId" th:value="${selectedMartialArtId != null ? selectedMartialArtId : ''}">
+                    <select name="privateStatus" class="form-control" aria-label="Lọc trạng thái 1-1">
+                        <option value="">Tất cả trạng thái</option>
+                        <option th:each="st : ${privateStatuses}"
+                                th:value="${st}"
+                                th:selected="${selectedPrivateStatus == st}"
+                                th:text="${st.displayName}"></option>
+                    </select>
+                    <button type="submit" class="btn btn--secondary btn--sm">Lọc 1-1</button>
+                </form>
+            </div>
+            <div class="card__body" data-auto-filter-target="admin-private-sessions">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(privateSessions)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Ngày &amp; Giờ</th>
+                            <th>Học viên &amp; HLV</th>
+                            <th>Hình thức</th>
+                            <th>Trạng thái hiện tại</th>
+                            <th>Điều chỉnh an toàn (tự hoàn/trừ buổi gói)</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ps : ${privateSessions}">
+                            <td class="tabular-nums">
+                                <strong th:text="${#temporals.format(ps.sessionDate, 'dd/MM/yyyy')}"></strong>
+                                <div class="text-xs text-muted" th:text="${ps.dayOfWeekLabel} + ' · ' + ${ps.timeRangeLabel}"></div>
+                            </td>
+                            <td>
+                                <strong th:text="${ps.studentName}">HV</strong>
+                                <span class="mono text-xs text-muted" th:text="'(' + ${ps.studentCode} + ')'"></span>
+                                <div class="text-xs text-muted" th:text="'HLV: ' + ${ps.instructorName} + ' · ' + ${ps.martialArtName}"></div>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ps.enrollmentId != null} ? ' badge--jade' : ' badge--accent'"
+                                      th:text="${ps.enrollmentId != null ? 'Gói 1-1' : 'Đặt lẻ'}"></span>
+                                <div class="text-xs text-muted" th:if="${ps.packageName != null}" th:text="${ps.packageName}"></div>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ps.status.name() == 'CONFIRMED' or ps.status.name() == 'COMPLETED'} ? ' badge--jade' :
+                                                      (${ps.status.name() == 'PENDING'} ? ' badge--accent' :
+                                                      (${ps.status.name() == 'AWAITING_PAYMENT'} ? ' badge--info' : ' badge--danger'))"
+                                      th:text="${ps.status.displayName}"></span>
+                                <div class="text-xs text-muted" th:if="${ps.cancelReason != null}" th:text="${ps.cancelReason}"></div>
+                                <div class="text-xs text-muted" th:if="${ps.instructorFeedback != null}" th:text="${ps.instructorFeedback}"></div>
+                            </td>
+                            <td>
+                                <form th:if="${ps.status.name() == 'CONFIRMED' or ps.status.name() == 'COMPLETED' or ps.status.name() == 'NO_SHOW'}"
+                                      th:action="@{/admin/sessions/private/{id}/status(id=${ps.id})}"
+                                      method="post"
+                                      class="table-actions"
+                                      data-prevent-double-submit>
+                                    <input type="hidden" name="fromDate" th:value="${selectedFromDate}">
+                                    <input type="hidden" name="martialArtId" th:value="${selectedMartialArtId != null ? selectedMartialArtId : ''}">
+                                    <input type="hidden" name="privateStatus" th:value="${selectedPrivateStatus != null ? selectedPrivateStatus : ''}">
+                                    <select name="targetStatus" class="form-control" aria-label="Chọn trạng thái mới" required>
+                                        <option th:each="st : ${adjustablePrivateStatuses}"
+                                                th:value="${st}"
+                                                th:selected="${st == ps.status}"
+                                                th:text="${st.displayName}"></option>
+                                    </select>
+                                    <input type="text"
+                                           name="reason"
+                                           class="form-control"
+                                           aria-label="Lý do điều chỉnh trạng thái"
+                                           placeholder="Lý do điều chỉnh (bắt buộc)..."
+                                           maxlength="250"
+                                           required>
+                                    <button type="submit" class="btn btn--primary btn--sm" data-loading-text="Đang lưu...">
+                                        Cập nhật
+                                    </button>
+                                </form>
+                                <span class="text-xs text-muted"
+                                      th:unless="${ps.status.name() == 'CONFIRMED' or ps.status.name() == 'COMPLETED' or ps.status.name() == 'NO_SHOW'}">
+                                    Không thuộc phạm vi điểm danh
+                                </span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(privateSessions)}">
+                    Không có buổi kèm riêng 1-1 nào khớp với bộ lọc.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

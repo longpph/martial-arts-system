@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{student.invoiceDetail.pageTitle(${invoice.invoiceCode})}, 'student-invoices', ~{::section})}">
+<body>
+<section th:with="pendingPay=${invoice.latestPendingPayment()}, suggestedNote=${invoice.suggestedTransferNote()}, pendingRefund=${invoice.latestPendingRefundRequest()}, elig=${invoice.refundEligibility}">
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{student.invoiceDetail.heading(${invoice.invoiceCode})}">Hóa đơn</h1>
+            <p class="page-header__subtitle" th:text="${invoice.targetDescription}"></p>
+        </div>
+        <a class="btn btn--ghost btn--sm" th:href="@{/student/invoices}" th:text="#{student.invoiceDetail.backToList}">Quay lại danh sách</a>
+    </div>
+
+    <div class="admin-split">
+        <div class="profile-stack">
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{student.invoiceDetail.summaryTitle}">Chi tiết công nợ (Thu đủ 1 lần)</h3>
+                    <span class="badge"
+                          th:classappend="${invoice.status.name() == 'PAID'} ? ' badge--jade' :
+                                          (${invoice.status.name() == 'UNPAID'} ? ' badge--accent' :
+                                          (${invoice.status.name() == 'REFUNDED'} ? ' badge--info' : ' badge--danger'))"
+                          th:text="${@i18n.label(invoice.status)}"></span>
+                </div>
+                <div class="card__body">
+                    <dl class="meta-list">
+                        <div class="meta-item">
+                            <dt th:text="#{student.invoiceDetail.student}">Học viên</dt>
+                            <dd th:text="${invoice.studentName} + ' (' + ${invoice.studentCode} + ')'"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{student.invoiceDetail.subtotal}">Tạm tính</dt>
+                            <dd class="tabular-nums" th:text="${#numbers.formatDecimal(invoice.subtotalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{student.invoiceDetail.discount}">Ưu đãi / Giảm giá</dt>
+                            <dd class="tabular-nums" th:text="${#numbers.formatDecimal(invoice.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{student.invoiceDetail.totalDue}">Tổng cần thanh toán</dt>
+                            <dd class="tabular-nums">
+                                <strong th:text="${#numbers.formatDecimal(invoice.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                            </dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{student.invoiceDetail.dueDate}">Hạn thanh toán</dt>
+                            <dd class="tabular-nums" th:text="${#temporals.format(invoice.dueDate, 'dd/MM/yyyy HH:mm')}"></dd>
+                        </div>
+                    </dl>
+                </div>
+            </article>
+
+            <article class="card" th:if="${!#lists.isEmpty(invoice.payments)}">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{student.invoiceDetail.historyTitle}">Lịch sử giao dịch</h3>
+                </div>
+                <div class="card__body">
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th th:text="#{student.invoiceDetail.colMethod}">Phương thức</th>
+                                <th th:text="#{student.invoiceDetail.colAmount}">Số tiền</th>
+                                <th th:text="#{student.invoiceDetail.colProof}">Minh chứng</th>
+                                <th th:text="#{common.status}">Trạng thái</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="pay : ${invoice.payments}">
+                                <td>
+                                    <strong th:text="${@i18n.label(pay.paymentMethod)}"></strong>
+                                    <div class="mono text-xs text-muted" th:if="${pay.transactionRef != null}"
+                                         th:text="${pay.transactionRef}"></div>
+                                </td>
+                                <td class="tabular-nums"
+                                    th:text="${#numbers.formatDecimal(pay.amount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                                <td>
+                                    <button type="button"
+                                            th:if="${pay.proofImageUrl != null}"
+                                            class="payment-proof-thumb"
+                                            data-lightbox-group="student-payment-proofs"
+                                            th:attr="data-lightbox-src=@{${pay.proofImageUrl}},data-lightbox-title=#{student.invoiceDetail.proofLightboxTitle(${invoice.invoiceCode})}"
+                                            th:title="#{student.invoiceDetail.proofZoomTitle}">
+                                        <img th:src="@{${pay.proofImageUrl}}" th:alt="#{student.invoiceDetail.proofAlt}">
+                                    </button>
+                                    <span class="text-xs text-muted" th:if="${pay.proofImageUrl == null}">—</span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${pay.status.name() == 'SUCCESS'} ? ' badge--jade' :
+                                                          (${pay.status.name() == 'PENDING'} ? ' badge--accent' :
+                                                          (${pay.status.name() == 'REFUNDED'} ? ' badge--info' : ' badge--danger'))"
+                                          th:text="${@i18n.label(pay.status)}"></span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <article class="card" th:if="${invoice.status.name() == 'UNPAID'}">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{student.invoiceDetail.payBoxTitle}">Thanh toán Hóa đơn (Chuyển khoản hoặc Tại quầy)</h3>
+            </div>
+            <div class="card__body profile-stack"
+                 th:with="hasSubmittedProof=${pendingPay != null and pendingPay.proofImageUrl != null}">
+                <div class="payment-proof-box" th:if="${hasSubmittedProof}">
+                    <div class="payment-proof-box__header">
+                        <span class="badge badge--accent" th:text="#{student.invoiceDetail.pendingBadge}">Đang chờ Lễ tân / Quản trị viên xác nhận</span>
+                        <span class="mono text-xs text-muted" th:text="${pendingPay.transactionRef}"></span>
+                    </div>
+                    <p class="text-sm" th:text="#{student.invoiceDetail.pendingDesc}">
+                        Bạn đã tải lên hình ảnh minh chứng chuyển khoản thành công. Nhân viên võ đường đang kiểm tra giao dịch và sẽ kích hoạt khóa học ngay sau khi xác nhận.
+                    </p>
+                    <button type="button"
+                            class="payment-proof-preview"
+                            th:attr="data-lightbox-src=@{${pendingPay.proofImageUrl}},data-lightbox-title=#{student.invoiceDetail.proofLightboxTitle(${invoice.invoiceCode})}"
+                            th:title="#{student.invoiceDetail.pendingZoomTitle}">
+                        <img th:src="@{${pendingPay.proofImageUrl}}" th:alt="#{student.invoiceDetail.pendingAlt}">
+                    </button>
+                    <div class="text-xs text-muted" th:if="${pendingPay.createdAt != null}"
+                         th:text="#{student.invoiceDetail.submittedAt(${#temporals.format(pendingPay.createdAt, 'dd/MM/yyyy HH:mm')})}"></div>
+                </div>
+
+                <th:block th:if="${!hasSubmittedProof}">
+                    <div class="payment-info-box">
+                        <div class="text-xs text-muted" th:text="#{student.invoiceDetail.bankSection}">1. Chuyển khoản ngân hàng</div>
+                        <strong class="text-sm" th:text="${bankDisplayInfo}">Ngân hàng Vietcombank</strong>
+                        <div class="text-sm">
+                            <span th:text="#{student.invoiceDetail.amountLabel}">Số tiền:</span>
+                            <strong class="tabular-nums"
+                                    th:text="${#numbers.formatDecimal(invoice.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                        </div>
+                        <div class="payment-syntax-box">
+                            <span class="text-xs text-muted" th:text="#{student.invoiceDetail.syntaxLabel}">Cú pháp nội dung chuyển khoản yêu cầu (ghi trong app ngân hàng):</span>
+                            <strong class="mono text-sm" th:text="${suggestedNote}">Nguyễn Văn A thanh toán học phí INV</strong>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/student/invoices/{id}/bank-transfer-proof(id=${invoice.id})}"
+                          method="post"
+                          enctype="multipart/form-data"
+                          data-prevent-double-submit>
+                        <div class="form-group">
+                            <label class="form-label" for="stu-proof-image" th:text="#{student.invoiceDetail.uploadLabel}">Hình ảnh chuyển khoản thành công *</label>
+                            <input id="stu-proof-image"
+                                   type="file"
+                                   name="proofImage"
+                                   class="form-control"
+                                   accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,image/heic,image/heif"
+                                   required>
+                            <span class="form-hint" th:text="#{student.invoiceDetail.uploadHint}">
+                                Chụp màn hình biên lai chuyển khoản có đầy đủ số tiền và nội dung theo cú pháp trên (JPG, PNG, WebP, HEIC — tối đa 10 MB).
+                            </span>
+                        </div>
+
+                        <button type="submit" class="btn btn--gold btn--block"
+                                th:attr="data-loading-text=#{student.invoiceDetail.uploadSubmitting}"
+                                th:text="#{student.invoiceDetail.uploadSubmit}">
+                            Gửi ảnh minh chứng chuyển khoản
+                        </button>
+                    </form>
+                </th:block>
+
+                <div class="payment-counter-note text-xs text-muted">
+                    <strong th:text="#{student.invoiceDetail.counterTitle}">2. Thanh toán tại quầy lễ tân:</strong>
+                    <span th:text="#{student.invoiceDetail.counterBodyBefore}">Nếu thanh toán bằng tiền mặt, vui lòng đến quầy lễ tân Lạc Việt Võ Đường đọc mã hóa đơn</span>
+                    <strong class="mono" th:text="${invoice.invoiceCode}"></strong>
+                    <span th:text="#{student.invoiceDetail.counterBodyAfter}">để thu ngân xác nhận và kích hoạt khóa học ngay.</span>
+                </div>
+            </div>
+        </article>
+
+        <article class="card"
+                 th:if="${invoice.status.name() == 'PAID' or invoice.status.name() == 'REFUNDED' or !#lists.isEmpty(invoice.refundRequests)}">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{student.refund.title}">Yêu cầu Hoàn tiền Học phí</h3>
+                <span class="badge"
+                      th:if="${pendingRefund != null}"
+                      th:classappend="' badge--accent'"
+                      th:text="${@i18n.label(pendingRefund.status)}"></span>
+            </div>
+            <div class="card__body profile-stack">
+                <div class="payment-proof-box" th:if="${pendingRefund != null}">
+                    <div class="payment-proof-box__header">
+                        <span class="badge badge--accent" th:text="${@i18n.label(pendingRefund.status)}">Chờ duyệt</span>
+                        <span class="mono text-xs text-muted" th:text="${pendingRefund.requestCode}">REF</span>
+                    </div>
+                    <dl class="meta-list">
+                        <div class="meta-item">
+                            <dt th:text="#{student.refund.amount}">Số tiền hoàn dự kiến</dt>
+                            <dd class="tabular-nums">
+                                <strong th:text="${#numbers.formatDecimal(pendingRefund.refundAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                            </dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{student.refund.method}">Phương thức nhận hoàn</dt>
+                            <dd th:text="${@i18n.label(pendingRefund.refundMethod)}"></dd>
+                        </div>
+                        <div class="meta-item" th:if="${pendingRefund.bankAccountInfo != null}">
+                            <dt th:text="#{student.refund.bankInfo}">Tài khoản nhận</dt>
+                            <dd class="mono text-xs" th:text="${pendingRefund.bankAccountInfo}"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{student.refund.reasonLabel}">Lý do hoàn tiền</dt>
+                            <dd th:text="${pendingRefund.reason}"></dd>
+                        </div>
+                    </dl>
+                    <form th:action="@{/student/invoices/{id}/refund-requests/{reqId}/cancel(id=${invoice.id},reqId=${pendingRefund.id})}"
+                          method="post"
+                          th:attr="data-confirm=#{student.refund.cancelConfirm}">
+                        <button type="submit" class="btn btn--ghost btn--block" th:text="#{student.refund.cancelBtn}">
+                            Hủy yêu cầu hoàn tiền
+                        </button>
+                    </form>
+                </div>
+
+                <th:block th:if="${invoice.status.name() == 'PAID' and pendingRefund == null and elig != null}">
+                    <div class="payment-info-box">
+                        <div class="text-xs text-muted" th:text="#{student.refund.policyHeading}">Điều kiện &amp; Mức hoàn tiền áp dụng</div>
+                        <p class="text-sm"
+                           th:text="${@i18n.msg(elig.messageKey, elig.messageArgs, elig.fallbackMessage)}"></p>
+                        <div class="meta-list" th:if="${elig.eligible}">
+                            <div class="meta-item">
+                                <dt th:text="#{student.refund.paidAmount}">Đã thanh toán</dt>
+                                <dd class="tabular-nums"
+                                    th:text="${#numbers.formatDecimal(invoice.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></dd>
+                            </div>
+                            <div class="meta-item" th:if="${elig.retainedFeeAmount != null and elig.retainedFeeAmount.signum() > 0}">
+                                <dt th:text="#{student.refund.retainedAmount}">Phí khấu trừ / phần đã sử dụng</dt>
+                                <dd class="tabular-nums text-muted"
+                                    th:text="${#numbers.formatDecimal(elig.retainedFeeAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{student.refund.estimatedAmount}">Số tiền hoàn thực nhận</dt>
+                                <dd class="tabular-nums">
+                                    <strong th:text="${#numbers.formatDecimal(elig.refundableAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                                </dd>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form th:if="${elig.eligible}"
+                          th:action="@{/student/invoices/{id}/refund-request(id=${invoice.id})}"
+                          th:object="${refundForm}"
+                          method="post"
+                          data-refund-method-form
+                          data-prevent-double-submit>
+                        <div class="form-group">
+                            <label class="form-label" for="stu-refund-method" th:text="#{student.refund.methodLabel}">Phương thức nhận tiền hoàn *</label>
+                            <select id="stu-refund-method"
+                                    th:field="*{refundMethod}"
+                                    class="form-control"
+                                    data-refund-method-select
+                                    required>
+                                <option th:each="pm : ${refundMethods}"
+                                        th:value="${pm}"
+                                        th:text="${@i18n.label(pm)}"></option>
+                            </select>
+                            <span class="field-error" th:if="${#fields.hasErrors('refundMethod')}" th:errors="*{refundMethod}"></span>
+                        </div>
+                        <div class="form-group" data-refund-bank-group>
+                            <label class="form-label" for="stu-refund-bank" th:text="#{student.refund.bankLabel}">Thông tin ngân hàng nhận hoàn *</label>
+                            <input id="stu-refund-bank"
+                                   type="text"
+                                   th:field="*{bankAccountInfo}"
+                                   class="form-control"
+                                   data-refund-bank-input
+                                   th:placeholder="#{student.refund.bankPlaceholder}">
+                            <span class="field-error" th:if="${#fields.hasErrors('bankAccountInfo')}" th:errors="*{bankAccountInfo}"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="stu-refund-reason" th:text="#{student.refund.reasonInputLabel}">Lý do yêu cầu hoàn tiền *</label>
+                            <textarea id="stu-refund-reason"
+                                      th:field="*{reason}"
+                                      class="form-control"
+                                      rows="3"
+                                      th:placeholder="#{student.refund.reasonPlaceholder}"
+                                      required></textarea>
+                            <span class="field-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></span>
+                        </div>
+                        <button type="submit"
+                                class="btn btn--secondary btn--block"
+                                th:attr="data-loading-text=#{student.refund.submitting}"
+                                th:text="#{student.refund.submitBtn}">
+                            Gửi Yêu cầu Hoàn tiền
+                        </button>
+                    </form>
+                </th:block>
+
+                <div class="table-wrap" th:if="${!#lists.isEmpty(invoice.refundRequests)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.refund.colCode}">Mã yêu cầu</th>
+                            <th th:text="#{student.refund.colAmount}">Số tiền hoàn</th>
+                            <th th:text="#{student.refund.colReasonNote}">Lý do &amp; Phản hồi</th>
+                            <th th:text="#{common.status}">Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="rr : ${invoice.refundRequests}">
+                            <td class="mono text-xs">
+                                <strong th:text="${rr.requestCode}"></strong>
+                                <div class="text-muted" th:text="${@i18n.label(rr.refundMethod)}"></div>
+                            </td>
+                            <td class="tabular-nums text-sm">
+                                <strong th:text="${#numbers.formatDecimal(rr.refundAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                            </td>
+                            <td class="text-xs">
+                                <div th:text="${rr.reason}"></div>
+                                <div class="text-muted" th:if="${rr.reviewNote != null}" th:text="${rr.reviewNote}"></div>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${rr.status.name() == 'APPROVED'} ? ' badge--jade' :
+                                                      (${rr.status.name() == 'PENDING'} ? ' badge--accent' :
+                                                      (${rr.status.name() == 'REJECTED'} ? ' badge--danger' : ' badge--info'))"
+                                      th:text="${@i18n.label(rr.status)}"></span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

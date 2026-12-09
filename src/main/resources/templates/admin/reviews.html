@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Kiểm duyệt Đánh giá Học viên', 'admin-reviews', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Kiểm duyệt Đánh giá</h2>
+            <p class="page-header__subtitle">
+                Quản trị viên có thể ẩn/hiện các đánh giá vi phạm quy chuẩn cộng đồng. Điểm đánh giá HLV trên trang công khai chỉ tính từ các đánh giá đang hiển thị.
+            </p>
+        </div>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title">
+                Toàn bộ đánh giá (<span class="tabular-nums" th:text="${#lists.size(reviews)}">0</span>)
+            </h3>
+        </div>
+        <div class="card__body">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(reviews)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Học viên</th>
+                        <th>Đối tượng &amp; HLV</th>
+                        <th>Số sao</th>
+                        <th>Nội dung đánh giá</th>
+                        <th>Hiển thị</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${reviews}">
+                        <td>
+                            <strong th:text="${r.studentName}"></strong>
+                            <div class="mono text-xs text-muted" th:text="${r.studentCode}"></div>
+                        </td>
+                        <td>
+                            <span class="badge badge--neutral" th:text="${r.targetTypeLabel}"></span>
+                            <div><strong th:text="${r.targetName}"></strong></div>
+                            <div class="text-xs text-muted" th:text="'HLV ' + ${r.instructorName}"></div>
+                        </td>
+                        <td class="tabular-nums"><strong th:text="${r.rating} + ' / 5'"></strong></td>
+                        <td class="text-sm text-muted" th:text="${r.comment != null ? r.comment : '—'}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${r.visible} ? ' badge--jade' : ' badge--danger'"
+                                  th:text="${r.visible} ? 'Hiển thị' : 'Đang ẩn'"></span>
+                        </td>
+                        <td>
+                            <form th:action="@{/admin/reviews/{id}/toggle-visibility(id=${r.id})}" method="post">
+                                <button type="submit" class="btn btn--secondary btn--sm"
+                                        th:text="${r.visible} ? 'Ẩn đánh giá' : 'Hiện lại'"></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(reviews)}">
+                Chưa có đánh giá nào từ học viên.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

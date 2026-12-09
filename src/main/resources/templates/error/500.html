@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public-layout :: layout(${errorTitle != null ? errorTitle : #messages.msg('error.500.pageTitle')}, ~{::main})}">
+<body>
+<main class="error-shell">
+    <section class="error-card">
+        <span class="error-card__code tabular-nums" th:text="${errorStatus != null ? errorStatus : 500}">500</span>
+        <h1 th:text="${errorTitle != null ? errorTitle : #messages.msg('error.500.heading')}">Đã xảy ra lỗi hệ thống</h1>
+        <p class="text-muted"
+           th:text="${errorMessage != null ? errorMessage : #messages.msg('error.500.defaultMessage')}">
+            Hệ thống gặp sự cố ngoài ý muốn. Vui lòng thử lại sau.
+        </p>
+        <div class="error-card__actions">
+            <a class="btn btn--primary" th:href="@{/}" th:text="#{error.action.home}">Về trang chủ</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

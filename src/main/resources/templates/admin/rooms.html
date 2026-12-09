@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Phòng / Sàn tập', 'admin-rooms', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Phòng &amp; Sàn tập</h2>
+            <p class="page-header__subtitle">
+                Quản lý sàn Tatami, đài Boxing/MMA, khu kèm 1-1 và sức chứa tối đa để kiểm soát sĩ số &amp; chống trùng lịch.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-split">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="${editId != null} ? 'Cập nhật Phòng tập' : 'Thêm Phòng tập mới'">Thêm Phòng</h3>
+                <a class="btn btn--ghost btn--sm" th:if="${editId != null}" th:href="@{/admin/rooms}">Hủy sửa</a>
+            </div>
+            <div class="card__body">
+                <form th:action="${editId != null} ? @{/admin/rooms/{id}(id=${editId})} : @{/admin/rooms}"
+                      th:object="${roomForm}"
+                      method="post"
+                      novalidate
+                      data-prevent-double-submit>
+
+                    <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <p class="error-summary__title">Vui lòng kiểm tra lại dữ liệu:</p>
+                        <ul class="error-summary__list">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="room-code">
+                            Mã phòng <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="room-code" type="text" class="form-control mono" th:field="*{code}"
+                               placeholder="VD: FLOOR-A" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="room-name">
+                            Tên phòng / sàn <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="room-name" type="text" class="form-control" th:field="*{name}" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="room-type">Loại phòng</label>
+                        <select id="room-type" class="form-control" th:field="*{roomType}">
+                            <option th:each="t : ${roomTypes}" th:value="${t}" th:text="${t.displayName}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="room-cap">Sức chứa tối đa</label>
+                            <input id="room-cap" type="number" min="1" class="form-control tabular-nums"
+                                   th:field="*{maxCapacity}" required>
+                            <span class="form-error" th:if="${#fields.hasErrors('maxCapacity')}" th:errors="*{maxCapacity}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="room-status">Trạng thái</label>
+                            <select id="room-status" class="form-control" th:field="*{status}">
+                                <option th:each="s : ${roomStatuses}" th:value="${s}" th:text="${s.displayName}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="room-notes">Trang thiết bị</label>
+                        <textarea id="room-notes" class="form-control" th:field="*{equipmentNotes}"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block" data-loading-text="Đang lưu...">
+                        <span th:text="${editId != null} ? 'Lưu cập nhật' : 'Thêm phòng tập'">Lưu</span>
+                    </button>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Danh sách Phòng tập (<span class="tabular-nums" th:text="${#lists.size(rooms)}">0</span>)</h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(rooms)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên phòng</th>
+                            <th>Loại</th>
+                            <th>Sức chứa</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="room : ${rooms}">
+                            <td class="mono" th:text="${room.code}">FLOOR-A</td>
+                            <td>
+                                <strong th:text="${room.name}">Sàn Tatami A</strong>
+                                <div class="text-xs text-muted" th:if="${room.equipmentNotes != null}"
+                                     th:text="${room.equipmentNotes}"></div>
+                            </td>
+                            <td th:text="${room.roomType.displayName}">Tatami</td>
+                            <td class="tabular-nums" th:text="${room.maxCapacity} + ' người'">30 người</td>
+                            <td>
+                                <span class="badge badge--success" th:if="${room.status.name() == 'ACTIVE'}"
+                                      th:text="${room.status.displayName}"></span>
+                                <span class="badge badge--warning" th:if="${room.status.name() == 'MAINTENANCE'}"
+                                      th:text="${room.status.displayName}"></span>
+                                <span class="badge badge--neutral" th:if="${room.status.name() == 'INACTIVE'}"
+                                      th:text="${room.status.displayName}"></span>
+                            </td>
+                            <td>
+                                <a class="btn btn--secondary btn--sm" th:href="@{/admin/rooms(editId=${room.id})}">Sửa</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(rooms)}">
+                    Chưa có phòng tập nào.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Hóa đơn & Thu ngân', 'staff-invoices', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Hóa đơn &amp; Thu học phí tại quầy</h2>
+            <p class="page-header__subtitle">
+                Mỗi hóa đơn thanh toán trọn gói 1 lần; khi xác nhận Đã thanh toán, hệ thống tự động kích hoạt khóa học và cấp Đai nhập môn (nếu có).
+            </p>
+        </div>
+        <a class="btn btn--primary btn--sm" th:href="@{/staff/enrollments/new}">Ghi danh &amp; Lập hóa đơn</a>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title" data-auto-filter-sync="title">
+                Danh sách Hóa đơn (<span class="tabular-nums" th:text="${#lists.size(invoices)}">0</span>)
+            </h3>
+            <form th:action="@{/staff/invoices}" method="get" class="table-actions" data-auto-filter-form>
+                <select name="status" class="form-control" aria-label="Lọc theo trạng thái">
+                    <option value="">Tất cả trạng thái</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:selected="${selectedStatus == st}"
+                            th:text="${st.displayName}"></option>
+                </select>
+                <button type="submit" class="btn btn--secondary btn--sm">Lọc</button>
+            </form>
+        </div>
+        <div class="card__body" data-auto-filter-target="staff-invoices">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(invoices)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Mã hóa đơn</th>
+                        <th>Học viên</th>
+                        <th>Nội dung</th>
+                        <th>Số tiền thanh toán</th>
+                        <th>Hạn thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="inv : ${invoices}">
+                        <td class="mono text-sm"><strong th:text="${inv.invoiceCode}">INV</strong></td>
+                        <td>
+                            <div class="mono text-xs text-muted" th:text="${inv.studentCode}">HV</div>
+                            <strong th:text="${inv.studentName}">Tên HV</strong>
+                        </td>
+                        <td class="text-sm" th:text="${inv.targetDescription}">Nội dung</td>
+                        <td class="tabular-nums">
+                            <strong th:text="${#numbers.formatDecimal(inv.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                            <div class="text-xs text-muted"
+                                 th:if="${inv.discountAmount != null and inv.discountAmount.signum() > 0}"
+                                 th:text="'Giảm: ' + ${#numbers.formatDecimal(inv.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+                        </td>
+                        <td class="tabular-nums text-xs"
+                            th:text="${#temporals.format(inv.dueDate, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${inv.status.name() == 'PAID'} ? ' badge--jade' :
+                                                  (${inv.status.name() == 'UNPAID'} ? ' badge--accent' :
+                                                  (${inv.status.name() == 'REFUNDED'} ? ' badge--info' : ' badge--danger'))"
+                                  th:text="${inv.status.displayName}"></span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn--primary btn--sm" th:href="@{/staff/invoices/{id}(id=${inv.id})}">
+                                    <span th:text="${inv.status.name() == 'UNPAID'} ? 'Thu tiền' : 'Chi tiết'">Chi tiết</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(invoices)}">
+                Chưa có hóa đơn nào trong hệ thống.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

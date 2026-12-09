@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Hồ sơ Võ sinh — ' + ${studentView.fullName}, 'staff-students', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title" th:text="${studentView.fullName}">Tên học viên</h2>
+            <p class="page-header__subtitle">
+                Mã học viên <span class="mono" th:text="${studentView.studentCode}">HV</span>
+                <span> · </span>
+                <span th:text="${studentView.email}">email@lacviet.vn</span>
+            </p>
+        </div>
+        <a class="btn btn--ghost btn--sm" th:href="@{/staff/students}">Quay lại danh sách</a>
+    </div>
+
+    <div class="profile-layout">
+        <div class="profile-stack">
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title">Tóm tắt Võ sinh</h3>
+                    <span class="badge"
+                          th:classappend="${studentView.status.name() == 'ACTIVE'} ? ' badge--jade' : ' badge--neutral'"
+                          th:text="${studentView.status.displayName}">Hoạt động</span>
+                </div>
+                <div class="card__body">
+                    <dl class="meta-list">
+                        <div class="meta-item">
+                            <dt>Mã Học viên</dt>
+                            <dd class="mono tabular-nums" th:text="${studentView.studentCode}">HV</dd>
+                        </div>
+                        <div class="meta-item" th:if="${studentView.studentJoinedDate != null}">
+                            <dt>Ngày nhập học</dt>
+                            <dd class="tabular-nums"
+                                th:text="${#temporals.format(studentView.studentJoinedDate, 'dd/MM/yyyy')}"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt>Email đăng nhập</dt>
+                            <dd th:text="${studentView.email}"></dd>
+                        </div>
+                    </dl>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title">Cấp đai hiện tại</h3>
+                </div>
+                <div class="card__body">
+                    <div class="belt-list" th:if="${!#lists.isEmpty(studentView.currentBelts)}">
+                        <div class="belt-row" th:each="belt : ${studentView.currentBelts}">
+                            <div>
+                                <div class="belt-row__art" th:text="${belt.martialArtName}">Taekwondo</div>
+                                <div class="text-xs text-muted tabular-nums"
+                                     th:text="'Đạt ngày ' + ${#temporals.format(belt.achievedDate, 'dd/MM/yyyy')}"></div>
+                            </div>
+                            <span th:replace="~{fragments/belt-badge :: beltBadge(${belt.beltName}, ${belt.colorHex})}"></span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-muted" th:if="${#lists.isEmpty(studentView.currentBelts)}">
+                        Chưa có cấp đai nào được ghi nhận.
+                    </p>
+                </div>
+            </article>
+        </div>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Cập nhật thông tin định danh &amp; Hồ sơ võ sinh</h3>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/staff/students/{id}/profile(id=${studentView.userId})}"
+                      th:object="${studentProfileForm}"
+                      method="post"
+                      novalidate
+                      data-prevent-double-submit>
+
+                    <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <p class="error-summary__title">Vui lòng kiểm tra lại thông tin:</p>
+                        <ul class="error-summary__list">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="st-fullName">
+                                Họ và tên <span class="form-required" aria-hidden="true">*</span>
+                            </label>
+                            <input id="st-fullName" type="text" class="form-control" th:field="*{fullName}" required>
+                            <span class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="st-phone">Số điện thoại</label>
+                            <input id="st-phone" type="tel" class="form-control tabular-nums" th:field="*{phone}">
+                            <span class="form-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="st-dob">Ngày sinh</label>
+                            <input id="st-dob" type="date" class="form-control tabular-nums" th:field="*{dateOfBirth}">
+                            <span class="form-error" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="st-gender">Giới tính</label>
+                            <select id="st-gender" class="form-control" th:field="*{gender}">
+                                <option value="">-- Chọn giới tính --</option>
+                                <option th:each="g : ${genders}" th:value="${g}" th:text="${g.displayName}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group form-group--full">
+                            <label class="form-label" for="st-address">Địa chỉ</label>
+                            <input id="st-address" type="text" class="form-control" th:field="*{address}">
+                            <span class="form-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="st-height">Chiều cao (cm)</label>
+                            <input id="st-height" type="number" step="0.1" class="form-control tabular-nums" th:field="*{heightCm}">
+                            <span class="form-error" th:if="${#fields.hasErrors('heightCm')}" th:errors="*{heightCm}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="st-weight">Cân nặng (kg)</label>
+                            <input id="st-weight" type="number" step="0.1" class="form-control tabular-nums" th:field="*{weightKg}">
+                            <span class="form-error" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="st-guardianName">Phụ huynh / Người giám hộ</label>
+                            <input id="st-guardianName" type="text" class="form-control" th:field="*{guardianName}">
+                            <span class="form-error" th:if="${#fields.hasErrors('guardianName')}" th:errors="*{guardianName}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="st-guardianPhone">SĐT người giám hộ</label>
+                            <input id="st-guardianPhone" type="tel" class="form-control tabular-nums" th:field="*{guardianPhone}">
+                            <span class="form-error" th:if="${#fields.hasErrors('guardianPhone')}" th:errors="*{guardianPhone}"></span>
+                        </div>
+
+                        <div class="form-group form-group--full">
+                            <label class="form-label" for="st-medical">Ghi chú sức khỏe / Tiền sử chấn thương</label>
+                            <textarea id="st-medical" rows="3" class="form-control" th:field="*{medicalNotes}"></textarea>
+                            <span class="form-error" th:if="${#fields.hasErrors('medicalNotes')}" th:errors="*{medicalNotes}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary" data-loading-text="Đang lưu...">
+                            Lưu hồ sơ Học viên
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

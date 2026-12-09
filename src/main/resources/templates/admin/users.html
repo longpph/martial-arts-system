@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Nhân sự & Tài khoản', 'admin-users', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Nhân sự, Học viên &amp; Đa vai trò</h2>
+            <p class="page-header__subtitle">
+                Tạo tài khoản đa vai trò (Quản trị viên, Lễ tân, HLV, Học viên) và mở trang chi tiết để quản lý chuyên môn, chứng chỉ và cấp đai.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-split">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Tạo tài khoản mới</h3>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/admin/users}"
+                      th:object="${createUserForm}"
+                      method="post"
+                      enctype="multipart/form-data"
+                      novalidate
+                      data-role-form
+                      data-prevent-double-submit>
+
+                    <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        <p class="error-summary__title">Không thể tạo tài khoản:</p>
+                        <ul class="error-summary__list">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="u-name">
+                            Họ và tên <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="u-name" type="text" class="form-control" th:field="*{fullName}" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="u-email">
+                            Email <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="u-email" type="email" class="form-control" th:field="*{email}" placeholder="ten@lacviet.vn" required>
+                        <span class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="u-phone">Số điện thoại</label>
+                        <input id="u-phone" type="tel" class="form-control" th:field="*{phone}" placeholder="0901234567">
+                        <span class="form-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="u-password">
+                            Mật khẩu khởi tạo <span class="form-required" aria-hidden="true">*</span>
+                        </label>
+                        <input id="u-password" type="password" class="form-control" th:field="*{password}" required>
+                        <span class="form-hint" th:unless="${#fields.hasErrors('password')}">
+                            Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt (không khoảng trắng).
+                        </span>
+                        <span class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <span class="form-label">
+                            Phân quyền (có thể chọn nhiều) <span class="form-required" aria-hidden="true">*</span>
+                        </span>
+                        <div class="checkbox-grid">
+                            <label class="checkbox-pill" th:each="role : ${allRoles}">
+                                <input type="checkbox" th:field="*{roleCodes}" th:value="${role}">
+                                <span th:text="${role.displayName}">Vai trò</span>
+                            </label>
+                        </div>
+                        <span class="form-error" th:if="${#fields.hasErrors('roleCodes')}" th:errors="*{roleCodes}"></span>
+                    </div>
+
+                    <div class="form-group"
+                         data-role-section="ROLE_STAFF"
+                         th:hidden="${!createUserForm.roleCodes.contains(T(com.martialartssystem.enums.RoleCode).ROLE_STAFF)}">
+                        <label class="form-label" for="u-staff-pos">Vị trí Nhân viên</label>
+                        <select id="u-staff-pos" class="form-control" th:field="*{staffPosition}">
+                            <option th:each="pos : ${staffPositions}" th:value="${pos}" th:text="${pos.displayName}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-grid"
+                         data-role-section="ROLE_INSTRUCTOR"
+                         th:hidden="${!createUserForm.roleCodes.contains(T(com.martialartssystem.enums.RoleCode).ROLE_INSTRUCTOR)}">
+                        <div class="form-group">
+                            <label class="form-label" for="u-exp">KN HLV (năm)</label>
+                            <input id="u-exp" type="number" min="0" class="form-control tabular-nums"
+                                   th:field="*{yearsOfExperience}">
+                            <span class="form-error" th:if="${#fields.hasErrors('yearsOfExperience')}" th:errors="*{yearsOfExperience}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="u-rate">Giá 1-1 / giờ</label>
+                            <input id="u-rate" type="number" step="10000" min="0" class="form-control tabular-nums"
+                                   th:field="*{privateHourlyRate}">
+                            <span class="form-error" th:if="${#fields.hasErrors('privateHourlyRate')}" th:errors="*{privateHourlyRate}"></span>
+                        </div>
+
+                        <div class="form-group form-group--full">
+                            <label class="form-label" for="u-bio">Tiểu sử / Giới thiệu HLV</label>
+                            <textarea id="u-bio" rows="3" class="form-control" th:field="*{instructorBio}"
+                                      placeholder="Ví dụ: Cựu vận động viên đội tuyển quốc gia, chuyên đào tạo quyền và đối kháng..."></textarea>
+                            <span class="form-error" th:if="${#fields.hasErrors('instructorBio')}" th:errors="*{instructorBio}"></span>
+                        </div>
+
+                        <div class="form-group form-group--full">
+                            <label class="form-label" for="u-portrait">Ảnh chân dung công khai HLV (tùy chọn)</label>
+                            <input id="u-portrait"
+                                   type="file"
+                                   name="instructorPortrait"
+                                   class="form-control"
+                                   accept=".jpg,.jpeg,.jfif,.png,.webp,.gif,.avif,.bmp,.tif,.tiff,.heic,.heif,image/*">
+                            <span class="form-hint">Hiển thị công khai tại trang Đội ngũ HLV. Hỗ trợ JPG, PNG, WebP, GIF, AVIF, BMP, TIFF, HEIC (tối đa 10 MB).</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block" data-loading-text="Đang tạo...">
+                        Tạo tài khoản
+                    </button>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" data-auto-filter-sync="title">
+                    Danh sách Tài khoản (<span class="tabular-nums" th:text="${#lists.size(users)}">0</span>)
+                </h3>
+                <form th:action="@{/admin/users}" method="get" class="table-actions" data-auto-filter-form>
+                    <select name="role" class="form-control" aria-label="Lọc theo vai trò">
+                        <option value="">Tất cả vai trò</option>
+                        <option th:each="r : ${allRoles}"
+                                th:value="${r}"
+                                th:selected="${selectedRole == r}"
+                                th:text="${r.displayName}"></option>
+                    </select>
+                    <button type="submit" class="btn btn--secondary btn--sm">Lọc</button>
+                </form>
+            </div>
+            <div class="card__body" data-auto-filter-target="admin-users">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(users)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Họ và tên</th>
+                            <th>Vai trò</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${users}">
+                            <td>
+                                <div class="user-row-identity">
+                                    <span class="user-row-thumb" th:if="${u.instructorPortraitUrl != null}">
+                                        <img th:src="@{${u.instructorPortraitUrl}}"
+                                             th:alt="'Ảnh HLV ' + ${u.fullName}"
+                                             loading="lazy">
+                                    </span>
+                                    <div>
+                                        <strong th:text="${u.fullName}">Tên</strong>
+                                        <div class="text-xs text-muted" th:text="${u.email}">email@lacviet.vn</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <span class="badge badge--primary" th:each="r : ${u.roles}"
+                                          th:text="${r.displayName}">Role</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge--success" th:if="${u.status.name() == 'ACTIVE'}"
+                                      th:text="${u.status.displayName}"></span>
+                                <span class="badge badge--danger" th:if="${u.status.name() == 'LOCKED'}"
+                                      th:text="${u.status.displayName}"></span>
+                                <span class="badge badge--neutral" th:if="${u.status.name() == 'INACTIVE'}"
+                                      th:text="${u.status.displayName}"></span>
+                            </td>
+                            <td>
+                                <a class="btn btn--secondary btn--sm" th:href="@{/admin/users/{id}(id=${u.id})}">
+                                    Quản lý chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(users)}">
+                    Không có tài khoản nào phù hợp với vai trò đã chọn.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

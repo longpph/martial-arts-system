@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{student.private.pageTitle}, 'student-private-sessions', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{student.private.heading}">Đặt lịch Kèm riêng 1-1 với Võ sư / HLV</h1>
+            <p class="page-header__subtitle" th:text="#{student.private.subtitle}">
+                Sử dụng gói kèm 1-1 đã mua hoặc đặt lẻ từng buổi (HLV xác nhận trước mới sinh hóa đơn). Hủy trước 12 giờ không bị trừ buổi.
+            </p>
+        </div>
+        <a class="btn btn--secondary btn--sm" th:href="@{/student/enrollments}" th:text="#{student.private.buyPackageBtn}">Mua gói kèm 1-1</a>
+    </div>
+
+    <div class="admin-split">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{student.private.form.title}">Gửi yêu cầu đặt lịch 1-1</h3>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/student/private-sessions}"
+                      th:object="${bookingForm}"
+                      method="post"
+                      data-private-booking-form
+                      data-prevent-double-submit>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ps-instructor" th:text="#{student.private.form.coachLabel}">Huấn luyện viên *</label>
+                        <select id="ps-instructor" th:field="*{instructorProfileId}" class="form-control"
+                                data-booking-instructor required>
+                            <option value="" th:text="#{student.private.form.coachPlaceholder}">-- Chọn Huấn luyện viên --</option>
+                            <option th:each="inst : ${bookingView.instructors}"
+                                    th:value="${inst.instructorProfileId}"
+                                    th:attr="data-specialties=${#strings.listJoin(inst.privateSpecialties.![martialArtId + ':' + martialArtName], '|')}"
+                                    th:text="${inst.fullName} + ' (' + ${inst.instructorCode} + ')' + (${inst.privateHourlyRate != null ? ' — ' + #numbers.formatDecimal(inst.privateHourlyRate, 0, 'COMMA', 0, 'POINT') + ' đ/h' : ''})">
+                            </option>
+                        </select>
+                        <span class="form-error" th:if="${#fields.hasErrors('instructorProfileId')}" th:errors="*{instructorProfileId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ps-martial-art" th:text="#{student.private.form.artLabel}">Bộ môn võ *</label>
+                        <select id="ps-martial-art" th:field="*{martialArtId}" class="form-control"
+                                data-booking-martial-art required>
+                            <option value="" th:text="#{student.private.form.artPlaceholder}">-- Chọn bộ môn --</option>
+                            <th:block th:each="inst : ${bookingView.instructors}">
+                                <option th:each="sp : ${inst.privateSpecialties}"
+                                        th:value="${sp.martialArtId}"
+                                        th:attr="data-instructor-id=${inst.instructorProfileId}"
+                                        th:text="${sp.martialArtName} + ' (' + ${inst.fullName} + ')'">
+                                </option>
+                            </th:block>
+                        </select>
+                        <span class="form-error" th:if="${#fields.hasErrors('martialArtId')}" th:errors="*{martialArtId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ps-enrollment" th:text="#{student.private.form.paymentLabel}">Hình thức thanh toán</label>
+                        <select id="ps-enrollment" th:field="*{enrollmentId}" class="form-control">
+                            <option value="" th:text="#{student.private.form.paySingle}">Đặt lẻ từng buổi (HLV xác nhận → sinh hóa đơn theo giờ)</option>
+                            <option th:each="pkg : ${bookingView.activePrivatePackages}"
+                                    th:value="${pkg.enrollmentId}"
+                                    th:text="#{student.private.form.payPackageOption(${pkg.packageName}, ${pkg.remainingSessions}, ${pkg.totalSessions}, ${#temporals.format(pkg.endDate, 'dd/MM/yyyy')})}">
+                            </option>
+                        </select>
+                        <span class="form-hint" th:if="${#lists.isEmpty(bookingView.activePrivatePackages)}"
+                              th:text="#{student.private.form.noPackageHint}">
+                            Bạn chưa có gói 1-1 đang hoạt động; bạn vẫn có thể đặt lẻ từng buổi theo đơn giá giờ của HLV.
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ps-date" th:text="#{student.private.form.dateLabel}">Ngày tập *</label>
+                        <input id="ps-date" type="date" th:field="*{sessionDate}"
+                               class="form-control tabular-nums" data-booking-date required>
+                        <span class="form-error" th:if="${#fields.hasErrors('sessionDate')}" th:errors="*{sessionDate}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <span class="form-label" th:text="#{student.private.form.slotsLabel}">Khung giờ rảnh thực tế của HLV trong ngày</span>
+                        <div class="slot-pill-box" data-available-slots-container>
+                            <span class="text-xs text-muted" th:text="#{student.private.form.slotsEmptyHint}">Chọn Huấn luyện viên và Ngày tập để xem khung giờ trống thực tế.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="ps-start" th:text="#{student.private.form.startTime}">Giờ bắt đầu *</label>
+                            <input id="ps-start" type="time" th:field="*{startTime}"
+                                   class="form-control tabular-nums" data-booking-start required>
+                            <span class="form-error" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ps-end" th:text="#{student.private.form.endTime}">Giờ kết thúc *</label>
+                            <input id="ps-end" type="time" th:field="*{endTime}"
+                                   class="form-control tabular-nums" data-booking-end required>
+                            <span class="form-error" th:if="${#fields.hasErrors('endTime')}" th:errors="*{endTime}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ps-goal" th:text="#{student.private.form.goalLabel}">Mục tiêu buổi tập</label>
+                        <textarea id="ps-goal" th:field="*{goalNote}" rows="2" class="form-control"
+                                  th:placeholder="#{student.private.form.goalPlaceholder}"></textarea>
+                        <span class="form-error" th:if="${#fields.hasErrors('goalNote')}" th:errors="*{goalNote}"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block"
+                            th:attr="data-loading-text=#{student.private.form.submitting}"
+                            th:text="#{student.private.form.submit}">
+                        Gửi yêu cầu đặt lịch 1-1
+                    </button>
+                </form>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">
+                    <span th:text="#{student.private.list.title}">Lịch Kèm riêng 1-1 của tôi</span> (<span class="tabular-nums" th:text="${#lists.size(bookingView.sessions)}">0</span>)
+                </h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(bookingView.sessions)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.dashboard.nextGroup.colDateTime}">Ngày &amp; Giờ</th>
+                            <th th:text="#{student.private.list.colCoachArt}">HLV &amp; Bộ môn</th>
+                            <th th:text="#{student.private.list.colTypeInvoice}">Hình thức / Hóa đơn</th>
+                            <th th:text="#{common.status}">Trạng thái</th>
+                            <th th:text="#{common.actions}">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ps : ${bookingView.sessions}">
+                            <td class="tabular-nums">
+                                <strong th:text="${#temporals.format(ps.sessionDate, 'dd/MM/yyyy')}"></strong>
+                                <div class="text-xs text-muted" th:text="${@i18n.dayOfWeek(ps.sessionDate)} + ' · ' + ${ps.timeRangeLabel}"></div>
+                            </td>
+                            <td>
+                                <strong th:text="${ps.instructorName}"></strong>
+                                <div class="text-xs text-muted" th:text="${ps.martialArtName}"></div>
+                                <div class="text-xs text-muted" th:if="${ps.roomName != null}"
+                                     th:text="#{student.private.list.roomPrefix(${ps.roomName})}"></div>
+                            </td>
+                            <td>
+                                <div th:if="${ps.enrollmentId != null}">
+                                    <span class="badge badge--jade" th:text="#{student.private.list.badgePackage}">Dùng gói 1-1</span>
+                                    <div class="text-xs text-muted" th:text="${ps.packageName}"></div>
+                                </div>
+                                <div th:if="${ps.enrollmentId == null}">
+                                    <span class="badge badge--accent" th:text="#{student.private.list.badgeSingle}">Đặt lẻ</span>
+                                    <div class="text-xs text-muted" th:if="${ps.invoiceId != null}">
+                                        <span class="mono" th:text="${ps.invoiceCode}"></span> ·
+                                        <span class="tabular-nums"
+                                              th:text="${#numbers.formatDecimal(ps.invoiceTotalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                                    </div>
+                                    <div class="text-xs text-muted" th:if="${ps.invoiceId == null}"
+                                         th:text="#{student.private.list.invoiceAfterConfirm}">
+                                        Sinh hóa đơn sau khi HLV duyệt
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ps.status.name() == 'CONFIRMED' or ps.status.name() == 'COMPLETED'} ? ' badge--jade' :
+                                                      (${ps.status.name() == 'PENDING'} ? ' badge--accent' :
+                                                      (${ps.status.name() == 'AWAITING_PAYMENT'} ? ' badge--info' : ' badge--danger'))"
+                                      th:text="${@i18n.label(ps.status)}"></span>
+                                <div class="text-xs text-muted" th:if="${ps.instructorFeedback != null}"
+                                     th:text="#{student.private.list.feedbackPrefix(${ps.instructorFeedback})}"></div>
+                                <div class="text-xs text-muted" th:if="${ps.cancelReason != null}"
+                                     th:text="${ps.cancelReason}"></div>
+                            </td>
+                            <td>
+                                <div class="action-stack">
+                                    <a class="btn btn--gold btn--sm"
+                                       th:if="${ps.status.name() == 'AWAITING_PAYMENT' and ps.invoiceId != null}"
+                                       th:href="@{/student/invoices/{id}(id=${ps.invoiceId})}"
+                                       th:text="#{student.enrollments.payNow}">
+                                        Thanh toán ngay
+                                    </a>
+                                    <form th:if="${ps.studentCancelAllowed}"
+                                          th:action="@{/student/private-sessions/{id}/cancel(id=${ps.id})}"
+                                          method="post"
+                                          th:attr="data-confirm=${ps.freeCancelEligible} ? #{student.private.list.cancelFreeConfirm} : #{student.private.list.cancelLateConfirm}">
+                                        <button type="submit" class="btn btn--danger-ghost btn--sm"
+                                                th:text="${ps.freeCancelEligible} ? #{student.private.list.cancelFreeBtn} : #{student.private.list.cancelLateBtn}"></button>
+                                    </form>
+                                    <span class="text-xs text-muted"
+                                          th:if="${ps.status.name() == 'CONFIRMED' and !ps.studentCancelAllowed}"
+                                          th:text="#{student.private.list.startedWaitCoach}">
+                                        Đã vào giờ tập · Chờ HLV xác nhận
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(bookingView.sessions)}" th:text="#{student.private.list.empty}">
+                    Bạn chưa có lịch kèm riêng 1-1 nào. Chọn HLV và khung giờ phù hợp ở biểu mẫu bên trái để bắt đầu.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

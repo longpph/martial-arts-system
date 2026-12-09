@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/public-layout :: layout(#{public.packages.pageTitle}, ~{::main})}">
+<body>
+<main>
+    <section class="page-banner">
+        <div class="container">
+            <h1 class="page-banner__title" th:text="#{public.packages.bannerTitle}">Bảng giá Gói học Minh bạch</h1>
+            <p class="page-banner__desc" th:text="#{public.packages.bannerDesc}">
+                Thanh toán đủ 1 lần, không phụ phí ẩn — linh hoạt giữa lớp nhóm lịch cố định và gói kèm riêng 1-1.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="public-filter">
+                <a class="btn btn--sm"
+                   th:classappend="${selectedType == null} ? ' btn--primary' : ' btn--secondary'"
+                   th:href="@{/packages}"
+                   th:text="#{public.packages.allPackages}">Tất cả gói</a>
+                <a class="btn btn--sm"
+                   th:each="pt : ${packageTypes}"
+                   th:classappend="${selectedType == pt} ? ' btn--primary' : ' btn--secondary'"
+                   th:href="@{/packages(type=${pt})}"
+                   th:text="${@i18n.label(pt)}">Loại gói</a>
+            </div>
+
+            <div class="pricing-grid" th:if="${!#lists.isEmpty(packages)}">
+                <article class="price-card" th:each="pkg : ${packages}">
+                    <div>
+                        <span class="badge badge--neutral" th:text="${@i18n.label(pkg.packageType)}">Lớp nhóm</span>
+                    </div>
+                    <div>
+                        <h2 class="art-card__title" th:text="${pkg.name}">Gói 1 tháng</h2>
+                        <p class="text-sm text-muted" th:text="${pkg.martialArtName}">Áp dụng nhiều môn</p>
+                    </div>
+                    <div class="price-card__amount tabular-nums"
+                         th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        850,000 đ
+                    </div>
+                    <div class="text-sm text-muted tabular-nums">
+                        <span th:if="${pkg.durationDays != null}" th:text="#{public.home.packages.duration(${pkg.durationDays})}"></span>
+                        <span th:if="${pkg.totalSessions != null}" th:text="#{public.home.packages.sessions(${pkg.totalSessions})}"></span>
+                    </div>
+                    <p class="art-card__desc" th:text="${pkg.description}"></p>
+                    <div class="price-card__footer">
+                        <a class="btn btn--gold btn--block"
+                           sec:authorize="isAnonymous()"
+                           th:href="@{/login}"
+                           th:text="#{public.home.packages.enrollNow}">
+                            Đăng ký học
+                        </a>
+                        <a class="btn btn--gold btn--block"
+                           sec:authorize="hasRole('STUDENT')"
+                           th:href="@{/student/enrollments(packageId=${pkg.id})}"
+                           th:text="#{public.home.packages.enrollNow}">
+                            Đăng ký học
+                        </a>
+                        <a class="btn btn--secondary btn--block"
+                           sec:authorize="hasAnyRole('STAFF', 'ADMIN') and !hasRole('STUDENT')"
+                           th:href="@{/staff/enrollments/new(packageId=${pkg.id})}"
+                           th:text="#{public.home.packages.enrollDesk}">
+                            Ghi danh tại quầy
+                        </a>
+                        <span class="text-xs text-muted"
+                              sec:authorize="isAuthenticated() and !hasRole('STUDENT') and !hasAnyRole('STAFF', 'ADMIN')"
+                              th:text="#{public.packages.nonStudentNote}">
+                            Ghi danh dành cho tài khoản Võ sinh (liên hệ Lễ tân nếu cần mở hồ sơ học viên).
+                        </span>
+                    </div>
+                </article>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(packages)}" th:text="#{public.packages.empty}">
+                Hiện chưa có gói học nào thuộc nhóm này.
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

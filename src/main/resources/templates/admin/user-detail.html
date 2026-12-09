@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Chi tiết Tài khoản & Hồ sơ', 'admin-users', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title" th:text="${userDetail.fullName}">Chi tiết tài khoản</h2>
+            <p class="page-header__subtitle" th:text="${userDetail.email} + (${userDetail.phone != null ? ' · ' + userDetail.phone : ''})"></p>
+        </div>
+        <a class="btn btn--secondary btn--sm" th:href="@{/admin/users}">Quay lại danh sách</a>
+    </div>
+
+    <div class="profile-stack">
+        <!-- 0. Thông tin cá nhân & Hồ sơ Học viên (do Quản trị viên cập nhật) -->
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Thông tin cá nhân &amp; Hồ sơ Học viên</h3>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/admin/users/{id}/personal-profile(id=${userDetail.id})}"
+                      th:object="${personalForm}"
+                      method="post"
+                      data-prevent-double-submit>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="adm-fullName">Họ và tên *</label>
+                            <input id="adm-fullName" type="text" class="form-control" th:field="*{fullName}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="adm-phone">Số điện thoại</label>
+                            <input id="adm-phone" type="tel" class="form-control" th:field="*{phone}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="adm-dob">Ngày sinh</label>
+                            <input id="adm-dob" type="date" class="form-control" th:field="*{dateOfBirth}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="adm-gender">Giới tính</label>
+                            <select id="adm-gender" class="form-control" th:field="*{gender}">
+                                <option value="">-- Chọn giới tính --</option>
+                                <option th:each="g : ${genders}" th:value="${g}" th:text="${g.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group form-group--full">
+                            <label class="form-label" for="adm-address">Địa chỉ</label>
+                            <input id="adm-address" type="text" class="form-control" th:field="*{address}">
+                        </div>
+
+                        <th:block th:if="${userDetail.studentCode != null and userDetail.roles.contains(T(com.martialartssystem.enums.RoleCode).ROLE_STUDENT)}">
+                            <div class="form-group">
+                                <label class="form-label" for="adm-height">Chiều cao (cm)</label>
+                                <input id="adm-height" type="number" step="0.1" class="form-control tabular-nums"
+                                       th:field="*{heightCm}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="adm-weight">Cân nặng (kg)</label>
+                                <input id="adm-weight" type="number" step="0.1" class="form-control tabular-nums"
+                                       th:field="*{weightKg}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="adm-guardianName">Phụ huynh / Người giám hộ</label>
+                                <input id="adm-guardianName" type="text" class="form-control" th:field="*{guardianName}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="adm-guardianPhone">SĐT người giám hộ</label>
+                                <input id="adm-guardianPhone" type="tel" class="form-control" th:field="*{guardianPhone}">
+                            </div>
+                            <div class="form-group form-group--full">
+                                <label class="form-label" for="adm-medical">Ghi chú sức khỏe / Chấn thương</label>
+                                <textarea id="adm-medical" class="form-control" th:field="*{medicalNotes}"></textarea>
+                            </div>
+                        </th:block>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary" data-loading-text="Đang lưu...">
+                            Lưu thông tin cá nhân
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </article>
+
+        <!-- 0b. Trạng thái tài khoản (áp dụng cho mọi vai trò: Học viên, HLV, Lễ tân, Quản trị viên) -->
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Trạng thái Tài khoản</h3>
+                <span class="badge"
+                      th:classappend="${userDetail.status.name() == 'ACTIVE'} ? ' badge--jade' : (${userDetail.status.name() == 'LOCKED'} ? ' badge--danger' : ' badge--neutral')"
+                      th:text="${userDetail.status.displayName}">Hoạt động</span>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/admin/users/{id}/status(id=${userDetail.id})}"
+                      method="post"
+                      class="inline-action-form"
+                      data-prevent-double-submit>
+                    <label class="form-label" for="account-status-select">Đổi trạng thái</label>
+                    <select id="account-status-select" name="status" class="form-control form-control--sm" required>
+                        <option th:each="s : ${userStatuses}"
+                                th:value="${s}"
+                                th:selected="${s == userDetail.status}"
+                                th:text="${s.displayName}"></option>
+                    </select>
+                    <button type="submit" class="btn btn--primary btn--sm" data-loading-text="Đang cập nhật...">
+                        Cập nhật trạng thái
+                    </button>
+                </form>
+                <p class="form-hint mt-3">
+                    Khi chuyển sang <strong>Tạm khóa</strong> hoặc <strong>Ngừng hoạt động</strong>, phiên đăng nhập hiện tại của tài khoản sẽ bị chấm dứt ngay lập tức.
+                </p>
+            </div>
+        </article>
+
+        <!-- 1. Phân vai trò & Hồ sơ Nhân viên (CHỈ hiển thị đối với tài khoản Staff / Quản trị viên) -->
+        <article class="card" th:if="${isStaffAccount}">
+            <div class="card__header">
+                <h3 class="card__title">Phân vai trò &amp; Hồ sơ Nhân viên</h3>
+                <div class="table-actions">
+                    <span class="badge badge--info mono"
+                          th:if="${userDetail.staffCode != null and userDetail.roles.contains(T(com.martialartssystem.enums.RoleCode).ROLE_STAFF)}"
+                          th:text="${userDetail.staffCode}"></span>
+                </div>
+            </div>
+            <div class="card__body">
+                <form th:action="@{/admin/users/{id}/roles-profiles(id=${userDetail.id})}"
+                      th:object="${updateForm}"
+                      method="post"
+                      data-role-form
+                      data-prevent-double-submit>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="ud-status">Trạng thái tài khoản</label>
+                            <select id="ud-status" class="form-control" th:field="*{status}">
+                                <option th:each="s : ${userStatuses}" th:value="${s}" th:text="${s.displayName}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <span class="form-label">Vai trò được gán</span>
+                            <div class="checkbox-grid">
+                                <label class="checkbox-pill" th:each="role : ${staffAssignableRoles}">
+                                    <input type="checkbox" th:field="*{roleCodes}" th:value="${role}">
+                                    <span th:text="${role.displayName}">Role</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="subform-block"
+                         data-role-section="ROLE_STAFF"
+                         th:hidden="${!updateForm.roleCodes.contains(T(com.martialartssystem.enums.RoleCode).ROLE_STAFF)}">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="ud-staff-pos">Vị trí Nhân viên</label>
+                                <select id="ud-staff-pos" class="form-control" th:field="*{staffPosition}">
+                                    <option th:each="pos : ${staffPositions}" th:value="${pos}" th:text="${pos.displayName}"></option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="ud-shift">Ca làm việc</label>
+                                <input id="ud-shift" type="text" class="form-control" th:field="*{workShift}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary" data-loading-text="Đang lưu...">
+                            Lưu phân quyền &amp; hồ sơ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </article>
+
+        <!-- 2. Hồ sơ Huấn luyện viên (kinh nghiệm, giá kèm 1-1 & tiểu sử hiển thị công khai) -->
+        <article class="card"
+                 th:if="${userDetail.instructorProfileId != null and userDetail.roles.contains(T(com.martialartssystem.enums.RoleCode).ROLE_INSTRUCTOR)}">
+            <div class="card__header">
+                <h3 class="card__title">Hồ sơ Huấn luyện viên &amp; Tiểu sử công khai</h3>
+                <span class="badge badge--info mono"
+                      th:if="${userDetail.instructorCode != null}"
+                      th:text="${userDetail.instructorCode}">HLV001</span>
+            </div>
+            <div class="card__body">
+                <div class="media-upload-row">
+                    <div class="portrait-preview">
+                        <img th:if="${userDetail.instructorPortraitUrl != null}"
+                             th:src="@{${userDetail.instructorPortraitUrl}}"
+                             th:alt="'Ảnh công khai của HLV ' + ${userDetail.fullName}">
+                        <span th:if="${userDetail.instructorPortraitUrl == null}"
+                              th:text="${#strings.toUpperCase(#strings.substring(userDetail.fullName, 0, 1))}"
+                              aria-hidden="true">H</span>
+                    </div>
+                    <div class="media-upload-row__body">
+                        <div class="form-label">Ảnh chân dung công khai HLV (hiển thị tại trang Đội ngũ HLV)</div>
+                        <form th:action="@{/admin/users/{id}/instructor-portrait(id=${userDetail.id})}"
+                              method="post"
+                              enctype="multipart/form-data"
+                              class="media-upload-controls"
+                              data-prevent-double-submit>
+                            <label class="sr-only" for="ip-portrait-file">Chọn ảnh chân dung HLV</label>
+                            <input id="ip-portrait-file"
+                                   type="file"
+                                   name="portraitFile"
+                                   class="form-control"
+                                   accept=".jpg,.jpeg,.jfif,.png,.webp,.gif,.avif,.bmp,.tif,.tiff,.heic,.heif,image/*"
+                                   required>
+                            <button type="submit" class="btn btn--secondary btn--sm" data-loading-text="Đang tải...">
+                                Cập nhật ảnh HLV
+                            </button>
+                        </form>
+                        <div class="media-upload-meta">
+                            <span class="form-hint">Hỗ trợ JPG, JPEG, PNG, WebP, GIF, AVIF, BMP, TIFF, HEIC/HEIF (tối đa 10 MB).</span>
+                            <form th:if="${userDetail.instructorPortraitUrl != null}"
+                                  th:action="@{/admin/users/{id}/instructor-portrait/delete(id=${userDetail.id})}"
+                                  method="post"
+                                  data-confirm="Bạn có chắc chắn muốn gỡ ảnh chân dung công khai của HLV này?">
+                                <button type="submit" class="btn btn--danger-ghost btn--sm">Gỡ ảnh</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <form th:action="@{/admin/users/{id}/instructor-profile(id=${userDetail.id})}"
+                      th:object="${instructorProfileForm}"
+                      method="post"
+                      data-prevent-double-submit>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="ip-exp">Kinh nghiệm giảng dạy (năm)</label>
+                            <input id="ip-exp" type="number" min="0" class="form-control tabular-nums"
+                                   th:field="*{yearsOfExperience}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ip-rate">Đơn giá kèm 1-1 (VNĐ/giờ)</label>
+                            <input id="ip-rate" type="number" step="10000" min="0" class="form-control tabular-nums"
+                                   th:field="*{privateHourlyRate}">
+                        </div>
+                        <div class="form-group form-group--full">
+                            <label class="checkbox-pill">
+                                <input type="checkbox" th:field="*{acceptingPrivate}">
+                                <span>Đang nhận lịch kèm riêng 1-1</span>
+                            </label>
+                        </div>
+                        <div class="form-group form-group--full">
+                            <label class="form-label" for="ip-bio">Tiểu sử / Giới thiệu HLV (hiển thị tại Trang chủ &amp; Danh sách HLV)</label>
+                            <textarea id="ip-bio" rows="4" class="form-control" th:field="*{bio}"
+                                      placeholder="Nhập giới thiệu ngắn về kinh nghiệm, thành tích và phong cách huấn luyện..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary" data-loading-text="Đang lưu...">
+                            Lưu hồ sơ Huấn luyện viên
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </article>
+
+        <!-- 3. Chuyên môn & Chứng chỉ HLV (hiển thị khi có vai trò & hồ sơ HLV) -->
+        <div class="dashboard-two-col"
+             th:if="${userDetail.instructorProfileId != null and userDetail.roles.contains(T(com.martialartssystem.enums.RoleCode).ROLE_INSTRUCTOR)}">
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title">Chuyên môn giảng dạy</h3>
+                </div>
+                <div class="card__body">
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(userDetail.specialties)}">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Bộ môn</th>
+                                <th>Hình thức</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="sp : ${userDetail.specialties}">
+                                <td>
+                                    <strong th:text="${sp.martialArtName}">Taekwondo</strong>
+                                    <div class="text-xs text-muted" th:text="${sp.qualificationNote}"></div>
+                                </td>
+                                <td class="text-xs">
+                                    <span class="badge badge--info" th:if="${sp.canTeachGroup}">Nhóm</span>
+                                    <span class="badge badge--accent" th:if="${sp.canTeachPrivate}">1-1</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/admin/users/{id}/specialties/{spId}/delete(id=${userDetail.id},spId=${sp.id})}"
+                                          method="post"
+                                          data-confirm="Bạn có chắc chắn muốn gỡ chuyên môn này khỏi hồ sơ HLV?">
+                                        <button type="submit" class="btn btn--danger-ghost btn--sm">Gỡ</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <form th:action="@{/admin/users/{id}/specialties(id=${userDetail.id})}"
+                          th:object="${specialtyForm}"
+                          method="post"
+                          class="subform-block"
+                          data-prevent-double-submit>
+                        <div class="form-group">
+                            <label class="form-label" for="sp-art">Thêm bộ môn giảng dạy</label>
+                            <select id="sp-art" class="form-control" th:field="*{martialArtId}" required>
+                                <option value="">-- Chọn bộ môn --</option>
+                                <option th:each="art : ${martialArts}" th:value="${art.id}" th:text="${art.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox-grid">
+                                <label class="checkbox-pill">
+                                    <input type="checkbox" th:field="*{canTeachGroup}">
+                                    <span>Dạy lớp nhóm</span>
+                                </label>
+                                <label class="checkbox-pill">
+                                    <input type="checkbox" th:field="*{canTeachPrivate}">
+                                    <span>Dạy kèm 1-1</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="sp-note">Ghi chú chuyên môn</label>
+                            <input id="sp-note" type="text" class="form-control" th:field="*{qualificationNote}">
+                        </div>
+                        <button type="submit" class="btn btn--secondary btn--sm">Thêm chuyên môn</button>
+                    </form>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title">Chứng chỉ chuyên môn</h3>
+                </div>
+                <div class="card__body">
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(userDetail.certifications)}">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Chứng chỉ</th>
+                                <th>Ngày cấp</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="cert : ${userDetail.certifications}">
+                                <td>
+                                    <strong th:text="${cert.title}">Chứng chỉ</strong>
+                                    <div class="text-xs text-muted"
+                                         th:text="${cert.issuingOrganization} + (${cert.certificateCode != null ? ' · ' + cert.certificateCode : ''})"></div>
+                                </td>
+                                <td class="text-xs tabular-nums"
+                                    th:text="${cert.issuedDate != null ? #temporals.format(cert.issuedDate, 'dd/MM/yyyy') : '-'}"></td>
+                                <td>
+                                    <form th:action="@{/admin/users/{id}/certifications/{cId}/delete(id=${userDetail.id},cId=${cert.id})}"
+                                          method="post"
+                                          data-confirm="Bạn có chắc chắn muốn xóa chứng chỉ này?">
+                                        <button type="submit" class="btn btn--danger-ghost btn--sm">Xóa</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <form th:action="@{/admin/users/{id}/certifications(id=${userDetail.id})}"
+                          th:object="${certificationForm}"
+                          method="post"
+                          class="subform-block"
+                          data-prevent-double-submit>
+                        <div class="form-group">
+                            <label class="form-label" for="cert-title">Tên chứng chỉ *</label>
+                            <input id="cert-title" type="text" class="form-control" th:field="*{title}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cert-org">Đơn vị cấp *</label>
+                            <input id="cert-org" type="text" class="form-control" th:field="*{issuingOrganization}" required>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="cert-art">Bộ môn</label>
+                                <select id="cert-art" class="form-control" th:field="*{martialArtId}">
+                                    <option value="">Chung</option>
+                                    <option th:each="art : ${martialArts}" th:value="${art.id}" th:text="${art.name}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cert-code">Mã chứng chỉ</label>
+                                <input id="cert-code" type="text" class="form-control mono" th:field="*{certificateCode}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cert-issued">Ngày cấp</label>
+                                <input id="cert-issued" type="date" class="form-control" th:field="*{issuedDate}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cert-expiry">Ngày hết hạn</label>
+                                <input id="cert-expiry" type="date" class="form-control" th:field="*{expiryDate}">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--secondary btn--sm">Thêm chứng chỉ</button>
+                        </div>
+                    </form>
+                </div>
+            </article>
+        </div>
+
+        <!-- 3. Bảng đai hợp nhất user_belts (dùng chung cho cả Học viên và HLV) -->
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Lịch sử Cấp đai</h3>
+            </div>
+            <div class="card__body">
+                <div class="admin-split">
+                    <form th:action="@{/admin/users/{id}/belts(id=${userDetail.id})}"
+                          th:object="${beltForm}"
+                          method="post"
+                          data-prevent-double-submit>
+                        <div class="form-group">
+                            <label class="form-label" for="ub-rank">Cấp đai *</label>
+                            <select id="ub-rank" class="form-control" th:field="*{beltRankId}" required>
+                                <option value="">-- Chọn cấp đai --</option>
+                                <option th:each="rank : ${beltRanks}"
+                                        th:value="${rank.id}"
+                                        th:text="${rank.martialArt.name} + ' — ' + ${rank.name} + ' (Cấp ' + ${rank.levelOrder} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ub-date">Ngày đạt đai *</label>
+                            <input id="ub-date" type="date" class="form-control" th:field="*{achievedDate}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ub-cert">Mã chứng chỉ đai</label>
+                            <input id="ub-cert" type="text" class="form-control mono" th:field="*{certificateCode}">
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-pill">
+                                <input type="checkbox" th:field="*{current}">
+                                <span>Đặt làm đai hiện tại của bộ môn này</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ub-notes">Ghi chú</label>
+                            <input id="ub-notes" type="text" class="form-control" th:field="*{notes}">
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--sm">Ghi nhận cấp đai</button>
+                    </form>
+
+                    <div>
+                        <div class="table-wrap" th:if="${!#lists.isEmpty(userDetail.belts)}">
+                            <table class="table">
+                                <thead>
+                                <tr>
+                                    <th>Bộ môn</th>
+                                    <th>Cấp đai</th>
+                                    <th>Ngày đạt</th>
+                                    <th>Mã chứng chỉ</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="b : ${userDetail.belts}">
+                                    <td th:text="${b.martialArtName}">Taekwondo</td>
+                                    <td>
+                                        <span th:replace="~{fragments/belt-badge :: beltBadge(${b.beltName}, ${b.colorHex})}"></span>
+                                    </td>
+                                    <td class="tabular-nums" th:text="${#temporals.format(b.achievedDate, 'dd/MM/yyyy')}"></td>
+                                    <td class="mono text-xs" th:text="${b.certificateCode != null ? b.certificateCode : '-'}"></td>
+                                    <td>
+                                        <span class="badge badge--success" th:if="${b.current}">Đai hiện tại</span>
+                                        <span class="badge badge--neutral" th:unless="${b.current}">Lịch sử</span>
+                                    </td>
+                                    <td>
+                                        <form th:if="${b.removable}"
+                                              th:action="@{/admin/users/{id}/belts/{beltId}/delete(id=${userDetail.id},beltId=${b.id})}"
+                                              method="post"
+                                              data-confirm="Bạn có chắc chắn muốn gỡ bản ghi cấp đai thủ công này?">
+                                            <button type="submit" class="btn btn--danger-ghost btn--sm">Gỡ</button>
+                                        </form>
+                                        <span class="text-xs text-muted" th:unless="${b.removable}">—</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" th:if="${#lists.isEmpty(userDetail.belts)}">
+                            Chưa ghi nhận cấp đai nào.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

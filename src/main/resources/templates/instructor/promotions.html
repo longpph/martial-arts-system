@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{instructor.promo.pageTitle}, 'instructor-promotions', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{instructor.promo.heading}">Đề xuất &amp; Kiểm tra Lên đai cuối buổi tập</h1>
+            <p class="page-header__subtitle" th:text="#{instructor.promo.subtitle}">
+                Học viên không tự đăng ký lên đai. HLV chủ động đề xuất học viên đủ điều kiện, chọn buổi tập cuối giờ (miễn phí) và chấm 3 điểm thành phần (TB ≥ 6.50 &amp; không điểm nào &lt; 5.00 → gửi Quản trị viên duyệt cấp đai).
+            </p>
+        </div>
+    </div>
+
+    <div class="profile-stack">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">
+                    <span th:text="#{instructor.promo.candidatesTitle}">Học viên thuộc chuyên môn có thang đai</span> (<span class="tabular-nums" th:text="${#lists.size(promotionsView.candidates)}">0</span>)
+                </h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(promotionsView.candidates)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{instructor.private.colStudentArt}">Học viên &amp; Bộ môn</th>
+                            <th th:text="#{instructor.promo.colBeltPath}">Đai hiện tại → Mục tiêu</th>
+                            <th th:text="#{instructor.promo.colAccumulated}">Tích lũy buổi / tháng</th>
+                            <th th:text="#{instructor.promo.colEligibility}">Điều kiện lên đai</th>
+                            <th th:text="#{instructor.promo.colNominate}">Đề xuất</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${promotionsView.candidates}">
+                            <td>
+                                <strong th:text="${c.studentName}"></strong>
+                                <span class="mono text-xs text-muted" th:text="'(' + ${c.studentCode} + ')'"></span>
+                                <div class="text-xs text-muted" th:text="${c.martialArtName}"></div>
+                            </td>
+                            <td>
+                                <span th:replace="~{fragments/belt-badge :: beltBadge(${c.currentBeltName}, ${c.currentBeltColorHex})}"></span>
+                                <span> → </span>
+                                <span th:replace="~{fragments/belt-badge :: beltBadge(${c.nextBeltName}, ${c.nextBeltColorHex})}"></span>
+                            </td>
+                            <td class="tabular-nums text-sm">
+                                <div th:text="#{instructor.promo.sessionsLine(${c.attendedSessions}, ${c.minSessionsRequired})}"></div>
+                                <div class="text-xs text-muted" th:text="#{instructor.promo.monthsLine(${c.monthsElapsed}, ${c.minMonthsRequired})}"></div>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${c.eligible} ? ' badge--jade' : ' badge--neutral'"
+                                      th:text="${c.eligible} ? #{instructor.promo.eligible} : #{instructor.promo.notEligible}"></span>
+                                <div class="text-xs text-muted" th:text="${c.eligibilityNote}"></div>
+                            </td>
+                            <td>
+                                <form th:if="${c.eligible and !c.hasOpenPromotion}"
+                                      th:action="@{/instructor/promotions/nominate}"
+                                      method="post"
+                                      data-prevent-double-submit>
+                                    <input type="hidden" name="studentProfileId" th:value="${c.studentProfileId}">
+                                    <input type="hidden" name="martialArtId" th:value="${c.martialArtId}">
+                                    <button type="submit" class="btn btn--primary btn--sm"
+                                            th:attr="data-loading-text=#{instructor.promo.nominating}"
+                                            th:text="#{instructor.promo.nominateBtn}">
+                                        Đề xuất lên đai
+                                    </button>
+                                </form>
+                                <span class="badge badge--info" th:if="${c.hasOpenPromotion}" th:text="#{instructor.promo.openRecord}">Đang có hồ sơ</span>
+                                <span class="text-xs text-muted" th:if="${!c.eligible and !c.hasOpenPromotion}">—</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(promotionsView.candidates)}"
+                     th:text="#{instructor.promo.emptyCandidates}">
+                    Chưa có học viên nào thuộc bộ môn có hệ thống đai của bạn.
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">
+                    <span th:text="#{instructor.promo.listTitle}">Hồ sơ Lên đai tôi đã đề xuất</span> (<span class="tabular-nums" th:text="${#lists.size(promotionsView.promotions)}">0</span>)
+                </h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(promotionsView.promotions)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{instructor.promo.colStudentBelt}">Học viên &amp; Lộ trình đai</th>
+                            <th th:text="#{student.belts.colExamSession}">Buổi kiểm tra cuối giờ</th>
+                            <th th:text="#{instructor.promo.colScores}">Điểm 3 phần</th>
+                            <th th:text="#{common.status}">Trạng thái</th>
+                            <th th:text="#{common.actions}">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${promotionsView.promotions}">
+                            <td>
+                                <strong th:text="${p.studentName}"></strong>
+                                <span class="mono text-xs text-muted" th:text="'(' + ${p.studentCode} + ')'"></span>
+                                <div class="text-xs text-muted" th:text="${p.martialArtName}"></div>
+                                <div>
+                                    <span th:replace="~{fragments/belt-badge :: beltBadge(${p.currentBeltName}, ${p.currentBeltColorHex})}"></span>
+                                    <span> → </span>
+                                    <span th:replace="~{fragments/belt-badge :: beltBadge(${p.targetBeltName}, ${p.targetBeltColorHex})}"></span>
+                                </div>
+                            </td>
+                            <td class="text-sm">
+                                <span th:if="${p.sessionSummary != null}" th:text="${p.sessionSummary}"></span>
+                                <span class="text-muted" th:if="${p.sessionSummary == null}" th:text="#{instructor.promo.noSessionChosen}">Chưa chọn buổi kiểm tra</span>
+                            </td>
+                            <td class="tabular-nums text-xs">
+                                <div th:if="${p.averageScore != null}">
+                                    <div>KT: <strong th:text="${p.techniqueScore}"></strong> · ĐK: <strong th:text="${p.sparringScore}"></strong> · LT: <strong th:text="${p.theoryScore}"></strong></div>
+                                    <div><span th:text="#{instructor.promo.avgLine}">Trung bình:</span> <strong th:text="${p.averageScore}"></strong> / 10</div>
+                                </div>
+                                <span class="text-muted" th:if="${p.averageScore == null}" th:text="#{instructor.promo.notGraded}">Chưa chấm</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${p.status.name() == 'APPROVED'} ? ' badge--jade' :
+                                                      (${p.status.name() == 'PENDING_APPROVAL'} ? ' badge--info' :
+                                                      (${p.status.name() == 'NOMINATED' or p.status.name() == 'SCHEDULED'} ? ' badge--accent' : ' badge--danger'))"
+                                      th:text="${@i18n.label(p.status)}"></span>
+                                <div class="text-xs text-muted" th:if="${p.adminNote != null}"
+                                     th:text="#{instructor.promo.adminNotePrefix(${p.adminNote})}"></div>
+                            </td>
+                            <td>
+                                <div class="action-stack" th:if="${p.status.name() == 'NOMINATED'}">
+                                    <form th:action="@{/instructor/promotions/{id}/schedule(id=${p.id})}"
+                                          method="post"
+                                          class="inline-action-form">
+                                        <select name="sessionKey" class="form-control form-control--sm" required th:aria-label="#{instructor.promo.selectSessionAria}">
+                                            <option value="" th:text="#{instructor.promo.selectSessionPlaceholder}">-- Chọn buổi tập cuối giờ --</option>
+                                            <option th:each="opt : ${promotionsView.availableSessions}"
+                                                    th:if="${opt.martialArtId == p.martialArtId and (opt.studentProfileId == null or opt.studentProfileId == p.studentProfileId)}"
+                                                    th:value="${opt.sessionKey}"
+                                                    th:text="${opt.label}"></option>
+                                        </select>
+                                        <button type="submit" class="btn btn--primary btn--sm" th:text="#{instructor.promo.scheduleBtn}">Hẹn kiểm tra</button>
+                                    </form>
+                                    <form th:action="@{/instructor/promotions/{id}/cancel(id=${p.id})}"
+                                          method="post"
+                                          th:attr="data-confirm=#{instructor.promo.cancelConfirm}">
+                                        <button type="submit" class="btn btn--danger-ghost btn--sm" th:text="#{instructor.promo.cancelBtn}">Hủy đề xuất</button>
+                                    </form>
+                                </div>
+
+                                <div class="action-stack" th:if="${p.status.name() == 'SCHEDULED'}">
+                                    <form th:if="${p.gradeAllowed}"
+                                          th:action="@{/instructor/promotions/{id}/grade(id=${p.id})}"
+                                          method="post"
+                                          class="action-stack"
+                                          data-prevent-double-submit>
+                                        <div class="inline-action-form">
+                                            <input type="number" step="0.25" min="0" max="10" name="techniqueScore"
+                                                   class="form-control form-control--sm score-input"
+                                                   th:placeholder="#{instructor.promo.techPlaceholder}" required th:aria-label="#{instructor.promo.techAria}">
+                                            <input type="number" step="0.25" min="0" max="10" name="sparringScore"
+                                                   class="form-control form-control--sm score-input"
+                                                   th:placeholder="#{instructor.promo.sparPlaceholder}" required th:aria-label="#{instructor.promo.sparAria}">
+                                            <input type="number" step="0.25" min="0" max="10" name="theoryScore"
+                                                   class="form-control form-control--sm score-input"
+                                                   th:placeholder="#{instructor.promo.theoryPlaceholder}" required th:aria-label="#{instructor.promo.theoryAria}">
+                                        </div>
+                                        <div class="inline-action-form">
+                                            <input type="text" name="examinerComment" class="form-control form-control--sm"
+                                                   th:placeholder="#{instructor.promo.commentPlaceholder}" th:aria-label="#{instructor.promo.commentAria}">
+                                            <button type="submit" class="btn btn--primary btn--sm"
+                                                    th:attr="data-loading-text=#{instructor.promo.grading}"
+                                                    th:text="#{instructor.promo.saveGradeBtn}">
+                                                Lưu điểm
+                                            </button>
+                                        </div>
+                                    </form>
+                                    <span class="text-xs text-muted" th:unless="${p.gradeAllowed}" th:text="#{instructor.promo.gradeNotOpen}">
+                                        Chưa đến giờ buổi kiểm tra — form chấm điểm sẽ tự mở khi buổi tập bắt đầu.
+                                    </span>
+                                </div>
+
+                                <span class="text-xs text-muted"
+                                      th:if="${p.status.name() != 'NOMINATED' and p.status.name() != 'SCHEDULED'}"
+                                      th:text="#{instructor.promo.coachStepDone}">
+                                    Đã hoàn tất bước HLV
+                                </span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(promotionsView.promotions)}"
+                     th:text="#{instructor.promo.emptyPromotions}">
+                    Bạn chưa tạo hồ sơ đề xuất lên đai nào.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

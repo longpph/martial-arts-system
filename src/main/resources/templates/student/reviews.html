@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{student.reviews.pageTitle}, 'student-reviews', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{student.reviews.heading}">Đánh giá Lớp học &amp; Buổi tập</h1>
+            <p class="page-header__subtitle" th:text="#{student.reviews.subtitle}">
+                Học viên có thể gửi đánh giá cho lớp nhóm đã điểm danh từ 3 buổi trở lên hoặc buổi kèm riêng 1-1 đã hoàn thành.
+            </p>
+        </div>
+    </div>
+
+    <div class="profile-stack">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">
+                    <span th:text="#{student.reviews.eligibleTitle}">Khóa học &amp; Buổi 1-1 đủ điều kiện đánh giá</span> (<span class="tabular-nums" th:text="${#lists.size(reviewsView.eligibleTargets)}">0</span>)
+                </h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(reviewsView.eligibleTargets)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.reviews.colTypeContent}">Loại &amp; Nội dung</th>
+                            <th th:text="#{student.reviews.colCoach}">Huấn luyện viên</th>
+                            <th th:text="#{student.reviews.colSubmit}">Gửi đánh giá (1–5 sao)</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="t : ${reviewsView.eligibleTargets}">
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${t.martialClassId != null} ? ' badge--info' : ' badge--accent'"
+                                      th:text="${t.targetTypeLabel}"></span>
+                                <div><strong th:text="${t.targetName}"></strong></div>
+                                <div class="text-xs text-muted" th:text="${t.qualificationNote}"></div>
+                            </td>
+                            <td th:text="${t.instructorName}"></td>
+                            <td>
+                                <form th:action="@{/student/reviews}"
+                                      method="post"
+                                      class="inline-action-form"
+                                      data-prevent-double-submit>
+                                    <input th:if="${t.martialClassId != null}" type="hidden" name="martialClassId" th:value="${t.martialClassId}">
+                                    <input th:if="${t.privateSessionId != null}" type="hidden" name="privateSessionId" th:value="${t.privateSessionId}">
+                                    <select name="rating" class="form-control form-control--sm" required th:aria-label="#{student.reviews.ratingAria}">
+                                        <option value="5" th:text="#{student.reviews.rating5}">5 / 5 — Xuất sắc</option>
+                                        <option value="4" th:text="#{student.reviews.rating4}">4 / 5 — Rất tốt</option>
+                                        <option value="3" th:text="#{student.reviews.rating3}">3 / 5 — Khá</option>
+                                        <option value="2" th:text="#{student.reviews.rating2}">2 / 5 — Cần cải thiện</option>
+                                        <option value="1" th:text="#{student.reviews.rating1}">1 / 5 — Chưa hài lòng</option>
+                                    </select>
+                                    <input type="text" name="comment" class="form-control form-control--sm"
+                                           th:placeholder="#{student.reviews.commentPlaceholder}" th:aria-label="#{student.reviews.commentAria}">
+                                    <button type="submit" class="btn btn--primary btn--sm"
+                                            th:attr="data-loading-text=#{student.reviews.submitting}"
+                                            th:text="#{student.reviews.submitBtn}">
+                                        Gửi đánh giá
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(reviewsView.eligibleTargets)}" th:text="#{student.reviews.emptyEligible}">
+                    Hiện chưa có lớp học (≥ 3 buổi điểm danh) hoặc buổi 1-1 đã hoàn thành nào chưa đánh giá.
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">
+                    <span th:text="#{student.reviews.myReviewsTitle}">Đánh giá tôi đã gửi</span> (<span class="tabular-nums" th:text="${#lists.size(reviewsView.myReviews)}">0</span>)
+                </h3>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(reviewsView.myReviews)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.reviews.colTarget}">Đối tượng</th>
+                            <th th:text="#{student.reviews.colCoach}">HLV</th>
+                            <th th:text="#{student.reviews.colScore}">Điểm</th>
+                            <th th:text="#{student.reviews.colComment}">Nhận xét</th>
+                            <th th:text="#{common.status}">Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${reviewsView.myReviews}">
+                            <td>
+                                <span class="badge badge--neutral" th:text="${r.targetTypeLabel}"></span>
+                                <div><strong th:text="${r.targetName}"></strong></div>
+                            </td>
+                            <td th:text="${r.instructorName}"></td>
+                            <td class="tabular-nums"><strong th:text="${r.rating} + ' / 5'"></strong></td>
+                            <td class="text-sm text-muted" th:text="${r.comment != null ? r.comment : '—'}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${r.visible} ? ' badge--jade' : ' badge--neutral'"
+                                      th:text="${r.visible} ? #{student.reviews.visible} : #{student.reviews.hidden}"></span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(reviewsView.myReviews)}" th:text="#{student.reviews.emptyMine}">
+                    Bạn chưa gửi đánh giá nào.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

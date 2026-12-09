@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public-layout :: layout(#{public.arts.pageTitle}, ~{::main})}">
+<body>
+<main>
+    <section class="page-banner">
+        <div class="container">
+            <h1 class="page-banner__title" th:text="#{public.arts.bannerTitle}">Hệ thống Bộ môn Võ thuật</h1>
+            <p class="page-banner__desc" th:text="#{public.arts.bannerDesc}">
+                Lựa chọn giữa các bộ môn có lộ trình thang đai truyền thống hoặc các môn đối kháng hiện đại theo trình độ kỹ năng.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="instructor-carousel" data-carousel th:if="${!#lists.isEmpty(martialArts)}">
+                <button type="button"
+                        class="instructor-carousel__nav instructor-carousel__nav--prev"
+                        data-carousel-prev
+                        th:aria-label="#{public.arts.prevAria}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                </button>
+
+                <div class="instructor-carousel__track art-carousel__track"
+                     data-carousel-track
+                     tabindex="0"
+                     role="region"
+                     th:aria-label="#{public.arts.listAria}">
+                    <article class="art-card art-card--with-media art-slide-card"
+                             th:each="art : ${martialArts}"
+                             th:classappend="${art.hasBeltSystem} ? ' art-card--belt' : ' art-card--combat'">
+                        <div class="art-card__stage"
+                             th:if="${art.model3dUrl != null or art.imageUrl != null}"
+                             th:classappend="${art.model3dUrl != null} ? ' art-card__stage--3d' : ''"
+                             th:attr="data-tilt-stage=${art.model3dUrl == null ? 'true' : null}">
+                            <th:block th:if="${art.model3dUrl != null}">
+                                <model-viewer class="art-card__model"
+                                              th:src="@{${art.model3dUrl}}"
+                                              th:alt="#{public.arts.modelAlt(${art.name})}"
+                                              camera-controls
+                                              disable-zoom
+                                              disable-pan
+                                              auto-rotate
+                                              auto-rotate-delay="1800"
+                                              rotation-per-second="20deg"
+                                              camera-orbit="0deg 84deg 108%"
+                                              min-camera-orbit="-Infinity 84deg auto"
+                                              max-camera-orbit="Infinity 84deg auto"
+                                              shadow-intensity="0.95"
+                                              shadow-softness="0.72"
+                                              environment-image="neutral"
+                                              exposure="1.06"
+                                              interaction-prompt="none"
+                                              touch-action="pan-y"></model-viewer>
+                            </th:block>
+                            <img class="art-card__cutout"
+                                 th:if="${art.model3dUrl == null and art.imageUrl != null}"
+                                 th:src="@{${art.imageUrl}}"
+                                 th:alt="#{public.arts.cutoutAlt(${art.name})}"
+                                 loading="lazy">
+                        </div>
+                        <div class="art-card__body">
+                            <div>
+                                <div class="art-card__top">
+                                    <span class="art-card__code" th:text="${art.code}">TKD</span>
+                                    <span class="badge badge--jade" th:if="${art.hasBeltSystem}" th:text="#{public.home.arts.badgeBelt}">Hệ thống đai</span>
+                                    <span class="badge badge--primary" th:unless="${art.hasBeltSystem}" th:text="#{public.home.arts.badgeSkill}">Theo trình độ</span>
+                                </div>
+                                <h2 class="art-card__title" th:text="${art.name}">Taekwondo</h2>
+                                <p class="art-card__desc" th:text="${art.description}">Mô tả bộ môn</p>
+                            </div>
+                            <div class="art-card__footer">
+                                <a class="btn btn--secondary btn--sm"
+                                   th:href="@{/martial-arts/{id}(id=${art.id})}"
+                                   th:text="${art.hasBeltSystem} ? #{public.arts.detailWithBelts} : #{public.arts.detailWithPath}">
+                                    Xem chi tiết &amp; thang đai
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <button type="button"
+                        class="instructor-carousel__nav instructor-carousel__nav--next"
+                        data-carousel-next
+                        th:aria-label="#{public.arts.nextAria}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(martialArts)}" th:text="#{public.arts.empty}">
+                Hiện chưa có bộ môn nào đang mở.
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

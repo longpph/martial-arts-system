@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Bảng điều khiển Lễ tân & Vận hành', 'staff-dashboard', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Tổng quan Vận hành &amp; Lễ tân</h2>
+            <p class="page-header__subtitle">
+                Theo dõi yêu cầu học thử mới, hóa đơn chờ thu ngân tại quầy và lịch buổi học diễn ra hôm nay.
+            </p>
+        </div>
+        <div class="table-actions">
+            <a class="btn btn--secondary btn--sm" th:href="@{/staff/trial-requests}">Xử lý Học thử</a>
+            <a class="btn btn--primary btn--sm" th:href="@{/staff/enrollments/new}">Ghi danh tại quầy</a>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <article class="kpi-card">
+            <span class="kpi-card__label">Học thử mới cần liên hệ</span>
+            <strong class="kpi-card__value tabular-nums" th:text="${dashboard.newTrialRequestsCount}">0</strong>
+            <span class="kpi-card__sub">Chưa liên hệ tư vấn</span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label">Hóa đơn chưa thanh toán</span>
+            <strong class="kpi-card__value tabular-nums" th:text="${dashboard.unpaidInvoicesCount}">0</strong>
+            <span class="kpi-card__sub tabular-nums"
+                  th:text="${#numbers.formatDecimal(dashboard.unpaidTotalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label">Buổi học hôm nay</span>
+            <strong class="kpi-card__value tabular-nums" th:text="${dashboard.todaySessionsCount}">0</strong>
+            <span class="kpi-card__sub">Có thể gán HLV dạy thay khi cần</span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label">Ghi danh đang hoạt động</span>
+            <strong class="kpi-card__value tabular-nums" th:text="${dashboard.activeEnrollmentsCount}">0</strong>
+            <span class="kpi-card__sub">Đang hiệu lực</span>
+        </article>
+    </div>
+
+    <div class="dashboard-two-col">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Hóa đơn chờ thu học phí</h3>
+                <a class="btn btn--ghost btn--sm" th:href="@{/staff/invoices}">Xem tất cả</a>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.recentUnpaidInvoices)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Mã HĐ &amp; Học viên</th>
+                            <th>Tổng thu</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="inv : ${dashboard.recentUnpaidInvoices}">
+                            <td>
+                                <span class="mono text-xs" th:text="${inv.invoiceCode}"></span>
+                                <div><strong th:text="${inv.studentName}"></strong></div>
+                                <div class="text-xs text-muted" th:text="${inv.targetDescription}"></div>
+                            </td>
+                            <td class="tabular-nums">
+                                <strong th:text="${#numbers.formatDecimal(inv.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                            </td>
+                            <td>
+                                <a class="btn btn--primary btn--sm" th:href="@{/staff/invoices/{id}(id=${inv.id})}">Thu ngân</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.recentUnpaidInvoices)}">
+                    Không có hóa đơn tồn đọng cần thu.
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title">Yêu cầu Học thử mới nhất</h3>
+                <a class="btn btn--ghost btn--sm" th:href="@{/staff/trial-requests}">Quản lý</a>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.recentNewTrials)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Khách đăng ký</th>
+                            <th>Bộ môn &amp; Ghi chú</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tr : ${dashboard.recentNewTrials}">
+                            <td>
+                                <strong th:text="${tr.fullName}"></strong>
+                                <div class="mono text-xs text-muted" th:text="${tr.phone}"></div>
+                            </td>
+                            <td>
+                                <span class="badge badge--accent" th:text="${tr.martialArtName}"></span>
+                                <div class="text-xs text-muted" th:text="${tr.preferredScheduleNote != null ? tr.preferredScheduleNote : '—'}"></div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.recentNewTrials)}">
+                    Hiện chưa có yêu cầu học thử mới nào.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

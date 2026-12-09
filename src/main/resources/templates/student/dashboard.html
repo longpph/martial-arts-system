@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{student.dashboard.pageTitle}, 'student-dashboard', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{student.dashboard.greeting(${dashboard.studentName})}">Tổng quan Học viên</h1>
+            <p class="page-header__subtitle">
+                <span th:text="#{student.dashboard.codePrefix}">Mã học viên</span>
+                <span class="mono" th:text="${dashboard.studentCode}">HV</span>
+                <span th:text="#{student.dashboard.subtitleSuffix}"> · Theo dõi nhanh lịch tập lớp nhóm, buổi kèm riêng 1-1, tiến độ cấp đai và học phí.</span>
+            </p>
+        </div>
+        <div class="table-actions">
+            <a class="btn btn--secondary btn--sm" th:href="@{/student/belts}" th:text="#{student.dashboard.btnBelts}">Tiến độ đai</a>
+            <a class="btn btn--gold btn--sm" th:href="@{/student/private-sessions}" th:text="#{student.dashboard.btnBookPrivate}">Đặt lịch 1-1</a>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <article class="kpi-card">
+            <span class="kpi-card__label" th:text="#{student.dashboard.kpi.activePlans}">Gói học đang hoạt động</span>
+            <strong class="kpi-card__value tabular-nums" th:text="${dashboard.activeEnrollmentsCount}">0</strong>
+            <span class="kpi-card__sub" th:text="#{student.dashboard.kpi.activePlansSub}">Lớp nhóm &amp; gói kèm 1-1</span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label" th:text="#{student.dashboard.kpi.upcoming}">Buổi học sắp tới</span>
+            <strong class="kpi-card__value tabular-nums"
+                    th:text="#{student.dashboard.kpi.upcomingValue(${dashboard.upcomingGroupSessionsCount}, ${dashboard.upcomingPrivateSessionsCount})}">0</strong>
+            <span class="kpi-card__sub" th:text="#{student.dashboard.kpi.upcomingSub}">Xem chi tiết ở Thời khóa biểu</span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label" th:text="#{student.dashboard.kpi.belts}">Cấp đai &amp; Lên đai</span>
+            <strong class="kpi-card__value tabular-nums" th:text="#{student.dashboard.kpi.beltsValue(${dashboard.activeBeltsCount})}">0</strong>
+            <span class="kpi-card__sub tabular-nums" th:text="#{student.dashboard.kpi.beltsSub(${dashboard.openPromotionsCount})}"></span>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-card__label" th:text="#{student.dashboard.kpi.unpaid}">Hóa đơn chưa thanh toán</span>
+            <strong class="kpi-card__value tabular-nums" th:text="${dashboard.unpaidInvoicesCount}">0</strong>
+            <span class="kpi-card__sub tabular-nums"
+                  th:text="${#numbers.formatDecimal(dashboard.unpaidTotalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+        </article>
+    </div>
+
+    <div class="dashboard-two-col">
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{student.dashboard.nextGroup.title}">Buổi lớp nhóm kế tiếp</h3>
+                <a class="btn btn--ghost btn--sm" th:href="@{/student/schedule}" th:text="#{student.dashboard.nextGroup.link}">Thời khóa biểu</a>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.nextGroupSessions)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.dashboard.nextGroup.colDateTime}">Ngày &amp; Giờ</th>
+                            <th th:text="#{student.dashboard.nextGroup.colClass}">Lớp học</th>
+                            <th th:text="#{student.dashboard.nextGroup.colRoom}">Phòng</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ses : ${dashboard.nextGroupSessions}">
+                            <td class="tabular-nums">
+                                <strong th:text="${#temporals.format(ses.sessionDate, 'dd/MM/yyyy')}"></strong>
+                                <div class="text-xs text-muted" th:text="${ses.timeRangeLabel}"></div>
+                            </td>
+                            <td>
+                                <strong th:text="${ses.className}"></strong>
+                                <div class="text-xs text-muted" th:text="${ses.instructorName}"></div>
+                            </td>
+                            <td th:text="${ses.roomName}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.nextGroupSessions)}"
+                     th:text="#{student.dashboard.nextGroup.empty}">
+                    Chưa có buổi lớp nhóm sắp tới.
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card__header">
+                <h3 class="card__title" th:text="#{student.dashboard.nextPrivate.title}">Buổi Kèm riêng 1-1 sắp tới</h3>
+                <a class="btn btn--ghost btn--sm" th:href="@{/student/private-sessions}" th:text="#{student.dashboard.nextPrivate.link}">Quản lý 1-1</a>
+            </div>
+            <div class="card__body">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.nextPrivateSessions)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{student.dashboard.nextGroup.colDateTime}">Ngày &amp; Giờ</th>
+                            <th th:text="#{student.dashboard.nextPrivate.colCoachArt}">HLV &amp; Môn</th>
+                            <th th:text="#{common.status}">Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ps : ${dashboard.nextPrivateSessions}">
+                            <td class="tabular-nums">
+                                <strong th:text="${#temporals.format(ps.sessionDate, 'dd/MM/yyyy')}"></strong>
+                                <div class="text-xs text-muted" th:text="${ps.timeRangeLabel}"></div>
+                            </td>
+                            <td>
+                                <strong th:text="${ps.instructorName}"></strong>
+                                <div class="text-xs text-muted" th:text="${ps.martialArtName}"></div>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ps.status.name() == 'CONFIRMED'} ? ' badge--jade' : ' badge--accent'"
+                                      th:text="${@i18n.label(ps.status)}"></span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(dashboard.nextPrivateSessions)}"
+                     th:text="#{student.dashboard.nextPrivate.empty}">
+                    Chưa có buổi kèm riêng 1-1 sắp tới.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</body>
+</html>

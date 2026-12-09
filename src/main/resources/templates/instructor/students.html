@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{instructor.students.pageTitle}, 'instructor-students', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{instructor.students.heading}">Học viên do tôi phụ trách</h1>
+            <p class="page-header__subtitle" th:text="#{instructor.students.subtitle}">
+                Theo dõi thể trạng (chiều cao, cân nặng, BMI), lưu ý sức khỏe/chấn thương và cấp đai của học viên trong lớp nhóm &amp; kèm riêng 1-1.
+            </p>
+        </div>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title" data-auto-filter-sync="title">
+                <span th:text="#{instructor.students.listTitle}">Danh sách Võ sinh</span> (<span class="tabular-nums" th:text="${#lists.size(students)}">0</span>)
+            </h3>
+            <form th:action="@{/instructor/students}" method="get" class="table-actions" data-auto-filter-form>
+                <select name="classId" class="form-control" th:aria-label="#{instructor.students.filterClassAria}">
+                    <option value="" th:text="#{instructor.students.allClasses}">Tất cả lớp &amp; kèm 1-1</option>
+                    <option th:each="cls : ${classes}"
+                            th:value="${cls.classId}"
+                            th:selected="${selectedClassId != null and selectedClassId == cls.classId}"
+                            th:text="${cls.className} + ' (' + ${cls.martialArtName} + ')'"></option>
+                </select>
+                <input type="search"
+                       name="keyword"
+                       class="form-control"
+                       th:value="${keyword}"
+                       th:placeholder="#{instructor.students.searchPlaceholder}"
+                       th:aria-label="#{instructor.students.searchAria}">
+                <button type="submit" class="btn btn--secondary btn--sm" th:text="#{common.filter}">Lọc</button>
+            </form>
+        </div>
+        <div class="card__body" data-auto-filter-target="instructor-students">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(students)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{instructor.attendance.colStudent}">Học viên</th>
+                        <th th:text="#{instructor.students.colClassFormat}">Lớp / Hình thức</th>
+                        <th th:text="#{instructor.students.colBelts}">Cấp đai hiện tại</th>
+                        <th th:text="#{instructor.students.colHealth}">Thể trạng &amp; BMI</th>
+                        <th th:text="#{instructor.students.colMedical}">Ghi chú sức khỏe</th>
+                        <th th:text="#{common.actions}">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="st : ${students}">
+                        <td>
+                            <div class="mono text-xs text-muted" th:text="${st.studentCode}">HV</div>
+                            <strong th:text="${st.fullName}">Tên học viên</strong>
+                            <div class="text-xs text-muted tabular-nums"
+                                 th:if="${st.phone != null}"
+                                 th:text="${st.phone}"></div>
+                        </td>
+                        <td>
+                            <div class="action-stack">
+                                <span class="badge badge--neutral"
+                                      th:each="lbl : ${st.trainingLabels}"
+                                      th:text="${lbl}">Lớp</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-stack" th:if="${!#lists.isEmpty(st.currentBelts)}">
+                                <div th:each="belt : ${st.currentBelts}">
+                                    <span th:replace="~{fragments/belt-badge :: beltBadge(${belt.beltName}, ${belt.colorHex})}"></span>
+                                </div>
+                            </div>
+                            <span class="text-xs text-muted" th:if="${#lists.isEmpty(st.currentBelts)}"
+                                  th:text="#{instructor.students.noBelt}">Không dùng đai / Chưa có</span>
+                        </td>
+                        <td class="tabular-nums">
+                            <div th:text="${(st.heightCm != null ? st.heightCm + ' cm' : '—') + ' · ' + (st.weightKg != null ? st.weightKg + ' kg' : '—')}">—</div>
+                            <div class="text-xs text-muted"
+                                 th:if="${st.bmi != null}"
+                                 th:text="'BMI ' + ${st.bmi} + ' (' + ${st.bmiCategory} + ')'"></div>
+                        </td>
+                        <td>
+                            <div th:if="${st.hasMedicalAlert}">
+                                <span class="badge badge--danger" th:text="#{instructor.attendance.medicalAlert}">Lưu ý y tế</span>
+                                <div class="text-xs text-muted" th:text="${st.medicalNotes}"></div>
+                            </div>
+                            <span class="text-xs text-muted" th:unless="${st.hasMedicalAlert}"
+                                  th:text="#{instructor.students.normal}">Bình thường</span>
+                        </td>
+                        <td>
+                            <a class="btn btn--primary btn--sm"
+                               th:href="@{/instructor/students/{id}(id=${st.studentProfileId})}"
+                               th:text="#{instructor.students.updateHealthBtn}">
+                                Cập nhật thể trạng
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(students)}" th:text="#{instructor.students.empty}">
+                Chưa có học viên nào thuộc lớp nhóm hoặc lịch kèm 1-1 bạn phụ trách khớp với bộ lọc.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

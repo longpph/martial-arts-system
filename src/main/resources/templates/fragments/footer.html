@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer class="public-footer" th:fragment="publicFooter">
+    <div class="container">
+        <div class="public-footer__grid">
+            <div>
+                <a class="brand" th:href="@{/}">
+                    <span class="brand__mark" aria-hidden="true">
+                        <img class="brand__logo" th:src="@{/images/logo-chim-lac.png}" alt="" width="82" height="44">
+                    </span>
+                    <span class="brand__text">
+                        <span class="brand__name" th:text="#{nav.brand.name}">Lạc Việt Võ Đường</span>
+                        <span class="brand__sub" th:text="#{nav.brand.tagline}">Rèn Thân Vững Chí</span>
+                    </span>
+                </a>
+                <p class="public-footer__text" th:text="#{footer.description}">
+                    Không gian rèn luyện võ thuật đa bộ môn gìn giữ hồn võ đạo Việt Nam song hành cùng phương pháp
+                    huấn luyện đối kháng hiện đại — minh bạch từ lịch tập đến từng nấc thang tiến bộ.
+                </p>
+            </div>
+
+            <div>
+                <h2 class="public-footer__heading" th:text="#{footer.explore.heading}">Khám phá Võ đường</h2>
+                <nav class="public-footer__links" th:aria-label="#{footer.explore.aria}">
+                    <a th:href="@{/martial-arts}" th:text="#{footer.explore.martialArts}">Tinh hoa các bộ môn</a>
+                    <a th:href="@{/instructors}" th:text="#{footer.explore.instructors}">Đội ngũ Võ sư &amp; HLV</a>
+                    <a th:href="@{/packages}" th:text="#{footer.explore.packages}">Học phí &amp; Gói rèn luyện</a>
+                    <a th:href="@{/register}" th:text="#{footer.explore.register}">Đăng ký tài khoản Học viên</a>
+                </nav>
+            </div>
+
+            <div>
+                <h2 class="public-footer__heading" th:text="#{footer.standards.heading}">Chuẩn mực vận hành</h2>
+                <div class="public-footer__links">
+                    <span th:text="#{footer.standards.promotion}">Lên đai cuối buổi tập · 2 cấp phê duyệt</span>
+                    <span th:text="#{footer.standards.tuition}">Học phí thu trọn gói 1 lần · Rõ ràng</span>
+                    <span th:text="#{footer.standards.schedule}">Lịch phòng tập &amp; HLV đồng bộ không trùng</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="public-footer__inner">
+            <span th:text="#{footer.copyright}">&copy; 2026 Võ Đường Lạc Việt — Hệ thống Quản lý Trung tâm Võ thuật Đa Bộ Môn.</span>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Quản lý Hoàn tiền', 'admin-refunds', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title">Quản lý Yêu cầu Hoàn tiền</h2>
+            <p class="page-header__subtitle">
+                Gói tập nhóm hoàn 70% giá trị hóa đơn (áp dụng yêu cầu lập dưới 7 ngày và chưa phát sinh điểm danh);
+                gói 1-1 hoàn 70% theo số buổi còn lại; buổi lẻ 1-1 hoàn theo quy định hủy lịch.
+            </p>
+        </div>
+        <a class="btn btn--secondary btn--sm" th:href="@{/staff/invoices}">Danh sách Hóa đơn</a>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title" data-auto-filter-sync="title">
+                Danh sách yêu cầu hoàn tiền (<span class="tabular-nums" th:text="${#lists.size(refundRequests)}">0</span>)
+            </h3>
+            <form th:action="@{/admin/refunds}" method="get" class="table-actions" data-auto-filter-form>
+                <select name="status" class="form-control" aria-label="Lọc theo trạng thái yêu cầu hoàn tiền">
+                    <option value="">Tất cả trạng thái</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:selected="${selectedStatus == st}"
+                            th:text="${st.displayName}"></option>
+                </select>
+                <button type="submit" class="btn btn--secondary btn--sm">Lọc</button>
+            </form>
+        </div>
+        <div class="card__body" data-auto-filter-target="admin-refunds">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(refundRequests)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Mã yêu cầu &amp; Hóa đơn</th>
+                        <th>Học viên &amp; Tình trạng gói</th>
+                        <th>Số tiền hoàn / Khấu trừ</th>
+                        <th>Phương thức &amp; Lý do</th>
+                        <th>Trạng thái</th>
+                        <th>Phê duyệt</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="req : ${refundRequests}">
+                        <td>
+                            <div class="mono text-sm"><strong th:text="${req.requestCode}">REF</strong></div>
+                            <div>
+                                <a class="mono text-xs"
+                                   th:href="@{/staff/invoices/{id}(id=${req.invoiceId})}"
+                                   th:text="${req.invoiceCode}">INV</a>
+                            </div>
+                            <div class="tabular-nums text-xs text-muted"
+                                 th:if="${req.createdAt != null}"
+                                 th:text="${#temporals.format(req.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                        </td>
+                        <td>
+                            <div>
+                                <strong th:text="${req.studentName}">Học viên</strong>
+                                <span class="mono text-xs text-muted" th:text="'(' + ${req.studentCode} + ')'"></span>
+                            </div>
+                            <div class="text-xs" th:text="${req.targetDescription}"></div>
+                            <div class="text-xs text-muted" th:if="${req.usageContext != null}" th:text="${req.usageContext}"></div>
+                        </td>
+                        <td class="tabular-nums">
+                            <div>
+                                Hoàn:
+                                <strong th:text="${#numbers.formatDecimal(req.refundAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                            </div>
+                            <div class="text-xs text-muted"
+                                 th:text="'HĐ gốc: ' + ${#numbers.formatDecimal(req.invoiceTotalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+                            <div class="text-xs text-muted"
+                                 th:if="${req.retainedFeeAmount != null and req.retainedFeeAmount.signum() > 0}"
+                                 th:text="'Khấu trừ / đã dùng: ' + ${#numbers.formatDecimal(req.retainedFeeAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+                        </td>
+                        <td class="text-sm">
+                            <div>
+                                <strong th:text="${req.refundMethod.displayName}"></strong>
+                                <span class="text-xs text-muted" th:text="'· Gửi bởi ' + ${req.requestedByName}"></span>
+                            </div>
+                            <div class="text-xs mono" th:if="${req.bankAccountInfo != null}" th:text="${req.bankAccountInfo}"></div>
+                            <div class="text-xs text-muted" th:text="${req.reason}"></div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${req.status.name() == 'APPROVED'} ? ' badge--jade' :
+                                                  (${req.status.name() == 'PENDING'} ? ' badge--accent' :
+                                                  (${req.status.name() == 'REJECTED'} ? ' badge--danger' : ' badge--info'))"
+                                  th:text="${req.status.displayName}"></span>
+                            <div class="text-xs text-muted"
+                                 th:if="${req.reviewedByName != null and req.reviewedAt != null}"
+                                 th:text="'Bởi ' + ${req.reviewedByName} + ' · ' + ${#temporals.format(req.reviewedAt, 'dd/MM/yyyy HH:mm')}"></div>
+                            <div class="text-xs text-muted" th:if="${req.reviewNote != null}" th:text="${req.reviewNote}"></div>
+                        </td>
+                        <td>
+                            <form class="promotion-decision-form"
+                                  th:if="${req.status.name() == 'PENDING'}"
+                                  th:action="@{/admin/refunds/{id}/approve(id=${req.id})}"
+                                  th:attr="data-approve-action=@{/admin/refunds/{id}/approve(id=${req.id})},data-reject-action=@{/admin/refunds/{id}/reject(id=${req.id})}"
+                                  method="post"
+                                  data-promotion-decision-form
+                                  data-prevent-double-submit>
+                                <select class="form-control form-control--sm"
+                                        data-promotion-decision-select
+                                        aria-label="Chọn quyết định xử lý hoàn tiền">
+                                    <option value="approve" selected>Phê duyệt hoàn tiền</option>
+                                    <option value="reject">Từ chối yêu cầu</option>
+                                </select>
+                                <input type="text"
+                                       name="reviewNote"
+                                       class="form-control form-control--sm"
+                                       data-promotion-note-input
+                                       data-reject-required="true"
+                                       data-approve-placeholder="Ghi chú đối soát (tùy chọn)..."
+                                       data-reject-placeholder="Nhập lý do từ chối bắt buộc..."
+                                       placeholder="Ghi chú đối soát (tùy chọn)..."
+                                       aria-label="Ghi chú đối soát hoặc lý do từ chối">
+                                <button type="submit"
+                                        class="btn btn--primary btn--sm"
+                                        data-promotion-submit
+                                        data-approve-label="Phê duyệt hoàn tiền"
+                                        data-reject-label="Xác nhận từ chối"
+                                        data-approve-loading="Đang hoàn tiền..."
+                                        data-reject-loading="Đang từ chối..."
+                                        data-loading-text="Đang hoàn tiền...">
+                                    Phê duyệt hoàn tiền
+                                </button>
+                            </form>
+                            <span class="text-xs text-muted" th:unless="${req.status.name() == 'PENDING'}">—</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(refundRequests)}">
+                Không có yêu cầu hoàn tiền nào phù hợp bộ lọc.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

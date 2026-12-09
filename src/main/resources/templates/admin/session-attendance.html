@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard-layout :: layout('Điểm danh buổi tập (Quản trị)', ${activeMenu != null ? activeMenu : 'admin-sessions'}, ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h2 class="page-header__title" th:text="'Điểm danh — ' + ${attendanceView.session.className}">Điểm danh</h2>
+            <p class="page-header__subtitle tabular-nums">
+                <span th:text="${attendanceView.session.dayOfWeekLabel} + ', ' + ${#temporals.format(attendanceView.session.sessionDate, 'dd/MM/yyyy')}"></span>
+                <span> · </span>
+                <span th:text="${attendanceView.session.timeRangeLabel}"></span>
+                <span> · Phòng: </span>
+                <span th:text="${attendanceView.session.roomName}"></span>
+                <span> · HLV phụ trách: </span>
+                <strong th:text="${attendanceView.session.instructorName}"></strong>
+            </p>
+        </div>
+        <div class="table-actions">
+            <a class="btn btn--secondary btn--sm"
+               th:if="${returnTo == 'staff-sessions'}"
+               th:href="@{/staff/sessions}">Quay lại Buổi học &amp; Dạy thay</a>
+            <a class="btn btn--secondary btn--sm"
+               th:href="@{/admin/sessions}">Quản lý điểm danh</a>
+            <a class="btn btn--ghost btn--sm"
+               th:href="@{/admin/classes/{id}(id=${attendanceView.session.martialClassId})}">Quay lại lớp học</a>
+        </div>
+    </div>
+
+    <div class="alert"
+         th:classappend="${attendanceView.editable} ? ' alert--info' : ' alert--warning'">
+        <div class="alert__content">
+            <span th:text="${attendanceView.editWindowMessage}">Thông báo quyền chỉnh sửa điểm danh</span>
+        </div>
+    </div>
+
+    <article class="card">
+        <div class="card__header">
+            <h3 class="card__title">
+                Danh sách Học viên (<span class="tabular-nums" th:text="${#lists.size(attendanceView.rows)}">0</span>)
+            </h3>
+            <span class="badge badge--primary">Quyền Quản trị</span>
+        </div>
+        <div class="card__body">
+            <form th:if="${!#lists.isEmpty(attendanceView.rows)}"
+                  th:action="@{/admin/sessions/{id}/attendance(id=${attendanceView.session.id},returnTo=${returnTo})}"
+                  th:object="${attendanceForm}"
+                  method="post"
+                  data-prevent-double-submit>
+
+                <div class="form-group">
+                    <label class="form-label" for="admin-att-topic">Nội dung / Chủ đề buổi tập</label>
+                    <input id="admin-att-topic" type="text" class="form-control" th:field="*{topic}"
+                           th:disabled="${!attendanceView.editable}"
+                           placeholder="VD: Bài quyền số 2 & phản xạ đá vòng cầu...">
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Học viên</th>
+                            <th>Trạng thái điểm danh</th>
+                            <th>Nhận xét kỹ thuật</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row, stat : ${attendanceView.rows}">
+                            <td>
+                                <input type="hidden" th:field="*{entries[__${stat.index}__].studentProfileId}">
+                                <div class="mono text-xs text-muted" th:text="${row.studentCode}">HV</div>
+                                <strong th:text="${row.studentName}">Tên HV</strong>
+                            </td>
+                            <td>
+                                <select class="form-control"
+                                        th:field="*{entries[__${stat.index}__].status}"
+                                        th:disabled="${!attendanceView.editable}"
+                                        aria-label="Trạng thái điểm danh">
+                                    <option th:each="st : ${attendanceStatuses}"
+                                            th:value="${st}"
+                                            th:text="${st.displayName}"></option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text"
+                                       class="form-control"
+                                       th:field="*{entries[__${stat.index}__].instructorNote}"
+                                       th:disabled="${!attendanceView.editable}"
+                                       aria-label="Nhận xét kỹ thuật cho học viên"
+                                       placeholder="Ghi chú tiến bộ hoặc lý do điều chỉnh...">
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-actions" th:if="${attendanceView.editable}">
+                    <button type="submit" class="btn btn--primary" data-loading-text="Đang lưu điểm danh...">
+                        Lưu Điểm danh buổi tập
+                    </button>
+                </div>
+            </form>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(attendanceView.rows)}">
+                Lớp hiện chưa có học viên nào đang học để điểm danh.
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

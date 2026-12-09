@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/portal-layout :: layout(#{profile.pageTitle}, 'profile', ~{::section})}">
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-header__title" th:text="#{profile.heading}">Hồ sơ cá nhân</h1>
+            <p class="page-header__subtitle"
+               th:text="${canEditProfile} ? #{profile.subtitleEditable} : #{profile.subtitleReadOnly}">
+            </p>
+        </div>
+    </div>
+
+    <div class="profile-layout">
+        <!-- Cột trái: Tóm tắt tài khoản, Vai trò & Cấp đai hợp nhất -->
+        <div class="profile-stack">
+            <article class="card">
+                <div class="card__body">
+                    <div class="profile-avatar-row">
+                        <div class="profile-avatar">
+                            <img class="profile-avatar__img"
+                                 th:if="${profileView.avatarUrl != null}"
+                                 th:src="@{${profileView.avatarUrl}}"
+                                 th:alt="#{profile.avatarAlt(${profileView.fullName})}">
+                            <span th:if="${profileView.avatarUrl == null}"
+                                  th:text="${#strings.toUpperCase(#strings.substring(profileView.fullName, 0, 1))}"
+                                  aria-hidden="true">U</span>
+                        </div>
+                        <form th:action="@{/profile/avatar}"
+                              method="post"
+                              enctype="multipart/form-data"
+                              data-auto-submit-file-form>
+                            <input id="profile-avatar-file"
+                                   type="file"
+                                   name="avatarFile"
+                                   class="sr-only"
+                                   tabindex="-1"
+                                   th:aria-label="#{profile.avatarAria}"
+                                   accept=".jpg,.jpeg,.jfif,.png,.webp,.gif,.avif,.bmp,.tif,.tiff,.heic,.heif,image/*"
+                                   data-auto-submit-file>
+                            <label for="profile-avatar-file"
+                                   class="btn btn--secondary btn--sm"
+                                   data-file-trigger-label
+                                   th:text="#{profile.avatarBtn}">
+                                Cập nhật ảnh
+                            </label>
+                        </form>
+                    </div>
+                    <h3 class="card__title" th:text="${profileView.fullName}">Tên người dùng</h3>
+                    <p class="text-sm text-muted" th:text="${profileView.email}">email@lacviet.vn</p>
+
+                    <div class="role-list">
+                        <span class="badge badge--primary"
+                              th:each="role : ${profileView.roles}"
+                              th:text="${@i18n.label(role)}">
+                            Học viên
+                        </span>
+                    </div>
+
+                    <dl class="meta-list">
+                        <div class="meta-item">
+                            <dt th:text="#{profile.meta.status}">Trạng thái</dt>
+                            <dd>
+                                <span class="badge badge--success" th:text="${@i18n.label(profileView.status)}">
+                                    Đang hoạt động
+                                </span>
+                            </dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{profile.meta.auth}">Xác thực</dt>
+                            <dd th:text="${@i18n.label(profileView.authProvider)}">LOCAL</dd>
+                        </div>
+                        <div class="meta-item" th:if="${profileView.hasStudentProfile}">
+                            <dt th:text="#{profile.meta.studentCode}">Mã Học viên</dt>
+                            <dd class="mono tabular-nums" th:text="${profileView.studentCode}">HV20260001</dd>
+                        </div>
+                        <div class="meta-item" th:if="${profileView.hasStudentProfile and profileView.studentJoinedDate != null}">
+                            <dt th:text="#{profile.meta.joinedDate}">Ngày nhập học</dt>
+                            <dd class="tabular-nums"
+                                th:text="${#temporals.format(profileView.studentJoinedDate, 'dd/MM/yyyy')}"></dd>
+                        </div>
+                        <div class="meta-item" th:if="${profileView.hasInstructorProfile}">
+                            <dt th:text="#{profile.meta.instructorCode}">Mã HLV</dt>
+                            <dd class="mono tabular-nums" th:text="${profileView.instructorCode}">HLV001</dd>
+                        </div>
+                        <div class="meta-item" th:if="${profileView.hasInstructorProfile}">
+                            <dt th:text="#{profile.meta.experience}">Kinh nghiệm</dt>
+                            <dd class="tabular-nums" th:text="#{public.instructorDetail.experienceValue(${profileView.instructorYearsOfExperience})}">
+                                5 năm
+                            </dd>
+                        </div>
+                        <div class="meta-item" th:if="${profileView.hasStaffProfile}">
+                            <dt th:text="#{profile.meta.staffCode}">Mã Nhân viên</dt>
+                            <dd class="mono tabular-nums" th:text="${profileView.staffCode}">NV001</dd>
+                        </div>
+                        <div class="meta-item" th:if="${profileView.hasStaffProfile}">
+                            <dt th:text="#{profile.meta.position}">Vị trí</dt>
+                            <dd th:text="${@i18n.label(profileView.staffPosition)}">Lễ tân</dd>
+                        </div>
+                    </dl>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{profile.belts.title}">Cấp đai hiện tại</h3>
+                </div>
+                <div class="card__body">
+                    <div class="belt-list" th:if="${!#lists.isEmpty(profileView.currentBelts)}">
+                        <div class="belt-row" th:each="belt : ${profileView.currentBelts}">
+                            <div>
+                                <div class="belt-row__art" th:text="${belt.martialArtName}">Taekwondo</div>
+                                <div class="text-xs text-muted tabular-nums"
+                                     th:text="#{profile.belts.achievedOn(${#temporals.format(belt.achievedDate, 'dd/MM/yyyy')})}">
+                                    01/01/2026
+                                </div>
+                            </div>
+                            <span th:replace="~{fragments/belt-badge :: beltBadge(${belt.beltName}, ${belt.colorHex})}"></span>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-muted" th:if="${#lists.isEmpty(profileView.currentBelts)}"
+                       th:text="#{profile.belts.empty}">
+                        Chưa ghi nhận cấp đai (hoặc chỉ tham gia bộ môn không dùng hệ thống đai).
+                    </p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Cột phải: Chế độ Read-Only cho Học viên | Form cập nhật cho Nhân sự + Đổi mật khẩu -->
+        <div class="profile-stack">
+            <!-- Chế độ CHỈ XEM dành cho Học viên thuần (Mức 1) -->
+            <article class="card" th:unless="${canEditProfile}">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{profile.readOnly.title}">Thông tin cá nhân &amp; Hồ sơ võ sinh</h3>
+                    <span class="badge badge--neutral" th:text="#{profile.readOnly.badge}">Chỉ xem</span>
+                </div>
+                <div class="card__body">
+                    <div class="alert alert--info" role="note">
+                        <div class="alert__content">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            <span th:text="#{profile.readOnly.notice}">
+                                Thông tin định danh và hồ sơ võ sinh do Lễ tân / Quản trị viên quản lý để đảm bảo chính xác
+                                giấy tờ và chứng chỉ lên đai. Vui lòng liên hệ quầy lễ tân khi cần cập nhật.
+                            </span>
+                        </div>
+                    </div>
+
+                    <dl class="meta-list">
+                        <div class="meta-item">
+                            <dt th:text="#{auth.field.fullName}">Họ và tên</dt>
+                            <dd th:text="${profileView.fullName}">-</dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{auth.field.email}">Email</dt>
+                            <dd th:text="${profileView.email}">-</dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{auth.field.phone}">Số điện thoại</dt>
+                            <dd class="tabular-nums" th:text="${profileView.phone != null ? profileView.phone : #messages.msg('profile.notUpdated')}"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{profile.field.dob}">Ngày sinh</dt>
+                            <dd class="tabular-nums"
+                                th:text="${profileView.dateOfBirth != null ? #temporals.format(profileView.dateOfBirth, 'dd/MM/yyyy') : #messages.msg('profile.notUpdated')}"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{profile.field.gender}">Giới tính</dt>
+                            <dd th:text="${profileView.gender != null ? @i18n.label(profileView.gender) : #messages.msg('profile.notUpdated')}"></dd>
+                        </div>
+                        <div class="meta-item">
+                            <dt th:text="#{profile.field.address}">Địa chỉ</dt>
+                            <dd th:text="${profileView.address != null ? profileView.address : #messages.msg('profile.notUpdated')}"></dd>
+                        </div>
+                        <th:block th:if="${profileView.hasStudentProfile}">
+                            <div class="meta-item">
+                                <dt th:text="#{profile.field.bodyMetrics}">Chiều cao / Cân nặng</dt>
+                                <dd class="tabular-nums"
+                                    th:text="${(profileView.studentHeightCm != null ? profileView.studentHeightCm + ' cm' : '-') + ' · ' + (profileView.studentWeightKg != null ? profileView.studentWeightKg + ' kg' : '-')}"></dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{profile.field.guardian}">Phụ huynh / Giám hộ</dt>
+                                <dd th:text="${profileView.studentGuardianName != null ? profileView.studentGuardianName : #messages.msg('common.none')}"></dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{profile.field.guardianPhone}">SĐT người giám hộ</dt>
+                                <dd class="tabular-nums"
+                                    th:text="${profileView.studentGuardianPhone != null ? profileView.studentGuardianPhone : #messages.msg('common.none')}"></dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt th:text="#{profile.field.medicalNotes}">Ghi chú sức khỏe</dt>
+                                <dd th:text="${profileView.studentMedicalNotes != null ? profileView.studentMedicalNotes : #messages.msg('profile.noNotes')}"></dd>
+                            </div>
+                        </th:block>
+                    </dl>
+                </div>
+            </article>
+
+            <!-- Form tự cập nhật dành cho Nhân sự (Admin / Staff / Instructor) -->
+            <article class="card" th:if="${canEditProfile}">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{profile.edit.title}">Thông tin cá nhân</h3>
+                </div>
+                <div class="card__body">
+                    <form th:action="@{/profile}"
+                          th:object="${profileForm}"
+                          method="post"
+                          novalidate
+                          data-prevent-double-submit>
+
+                        <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                            <p class="error-summary__title" th:text="#{profile.edit.errorSummary}">Không thể lưu hồ sơ — vui lòng kiểm tra:</p>
+                            <ul class="error-summary__list">
+                                <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                            </ul>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="profile-fullName">
+                                    <span th:text="#{auth.field.fullName}">Họ và tên</span> <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <input id="profile-fullName"
+                                       type="text"
+                                       class="form-control"
+                                       th:field="*{fullName}"
+                                       th:attr="aria-invalid=${#fields.hasErrors('fullName')},aria-describedby=${#fields.hasErrors('fullName')} ? 'profile-fullName-error' : null"
+                                       required>
+                                <span id="profile-fullName-error" class="form-error"
+                                      th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="profile-phone" th:text="#{auth.field.phone}">Số điện thoại</label>
+                                <input id="profile-phone"
+                                       type="tel"
+                                       class="form-control"
+                                       th:field="*{phone}"
+                                       th:attr="aria-invalid=${#fields.hasErrors('phone')},aria-describedby=${#fields.hasErrors('phone')} ? 'profile-phone-error' : null">
+                                <span id="profile-phone-error" class="form-error"
+                                      th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="profile-dob" th:text="#{profile.field.dob}">Ngày sinh</label>
+                                <input id="profile-dob"
+                                       type="date"
+                                       class="form-control"
+                                       th:field="*{dateOfBirth}"
+                                       th:attr="aria-invalid=${#fields.hasErrors('dateOfBirth')},aria-describedby=${#fields.hasErrors('dateOfBirth')} ? 'profile-dob-error' : null">
+                                <span id="profile-dob-error" class="form-error"
+                                      th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="profile-gender" th:text="#{profile.field.gender}">Giới tính</label>
+                                <select id="profile-gender" class="form-control" th:field="*{gender}">
+                                    <option value="" th:text="#{profile.field.genderPlaceholder}">-- Chọn giới tính --</option>
+                                    <option th:each="g : ${genders}" th:value="${g}" th:text="${@i18n.label(g)}"></option>
+                                </select>
+                            </div>
+
+                            <div class="form-group form-group--full">
+                                <label class="form-label" for="profile-address" th:text="#{profile.field.address}">Địa chỉ</label>
+                                <input id="profile-address"
+                                       type="text"
+                                       class="form-control"
+                                       th:field="*{address}">
+                            </div>
+
+                            <div class="form-group form-group--full" th:if="${profileView.hasInstructorProfile}">
+                                <label class="form-label" for="profile-instructor-bio" th:text="#{profile.field.instructorBio}">
+                                    Tiểu sử / Giới thiệu Huấn luyện viên
+                                </label>
+                                <textarea id="profile-instructor-bio"
+                                          rows="4"
+                                          class="form-control"
+                                          th:field="*{instructorBio}"
+                                          th:attr="aria-invalid=${#fields.hasErrors('instructorBio')},aria-describedby=${#fields.hasErrors('instructorBio')} ? 'profile-instructor-bio-error' : null"
+                                          th:placeholder="#{profile.field.instructorBioPlaceholder}"></textarea>
+                                <span id="profile-instructor-bio-error" class="form-error"
+                                      th:if="${#fields.hasErrors('instructorBio')}" th:errors="*{instructorBio}"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit"
+                                    class="btn btn--primary"
+                                    th:attr="data-loading-text=#{profile.edit.saving}"
+                                    th:text="#{common.save}">
+                                Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </article>
+
+            <!-- Đổi mật khẩu (dành cho mọi tài khoản LOCAL, kể cả Học viên) -->
+            <article class="card" th:if="${profileView.authProvider.name() == 'LOCAL'}">
+                <div class="card__header">
+                    <h3 class="card__title" th:text="#{profile.password.title}">Đổi mật khẩu</h3>
+                </div>
+                <div class="card__body">
+                    <form th:action="@{/profile/change-password}"
+                          th:object="${passwordForm}"
+                          method="post"
+                          novalidate
+                          data-prevent-double-submit>
+
+                        <div class="error-summary" role="alert" th:if="${#fields.hasAnyErrors()}">
+                            <p class="error-summary__title" th:text="#{profile.password.errorSummary}">Không thể đổi mật khẩu:</p>
+                            <ul class="error-summary__list">
+                                <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+                            </ul>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group form-group--full">
+                                <label class="form-label" for="currentPassword">
+                                    <span th:text="#{profile.password.current}">Mật khẩu hiện tại</span> <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <input id="currentPassword"
+                                       type="password"
+                                       class="form-control"
+                                       th:field="*{currentPassword}"
+                                       th:attr="aria-invalid=${#fields.hasErrors('currentPassword')},aria-describedby=${#fields.hasErrors('currentPassword')} ? 'currentPassword-err' : null"
+                                       autocomplete="current-password"
+                                       required>
+                                <span id="currentPassword-err" class="form-error" th:if="${#fields.hasErrors('currentPassword')}"
+                                      th:errors="*{currentPassword}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="newPassword">
+                                    <span th:text="#{profile.password.new}">Mật khẩu mới</span> <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <input id="newPassword"
+                                       type="password"
+                                       class="form-control"
+                                       th:field="*{newPassword}"
+                                       th:attr="aria-invalid=${#fields.hasErrors('newPassword')},aria-describedby=${#fields.hasErrors('newPassword')} ? 'newPassword-err' : 'newPassword-hint'"
+                                       autocomplete="new-password"
+                                       required>
+                                <span id="newPassword-hint" class="form-hint" th:unless="${#fields.hasErrors('newPassword')}"
+                                      th:text="#{auth.register.passwordHint}">
+                                    Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt (không khoảng trắng).
+                                </span>
+                                <span id="newPassword-err" class="form-error" th:if="${#fields.hasErrors('newPassword')}"
+                                      th:errors="*{newPassword}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="confirmNewPassword">
+                                    <span th:text="#{profile.password.confirmNew}">Xác nhận mật khẩu mới</span> <span class="form-required" aria-hidden="true">*</span>
+                                </label>
+                                <input id="confirmNewPassword"
+                                       type="password"
+                                       class="form-control"
+                                       th:field="*{confirmPassword}"
+                                       th:attr="aria-invalid=${#fields.hasErrors('confirmPassword')},aria-describedby=${#fields.hasErrors('confirmPassword')} ? 'confirmNewPassword-err' : null"
+                                       autocomplete="new-password"
+                                       required>
+                                <span id="confirmNewPassword-err" class="form-error" th:if="${#fields.hasErrors('confirmPassword')}"
+                                      th:errors="*{confirmPassword}"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit"
+                                    class="btn btn--secondary"
+                                    th:attr="data-loading-text=#{profile.password.submitting}"
+                                    th:text="#{profile.password.submit}">
+                                Cập nhật mật khẩu
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+</body>
+</html>

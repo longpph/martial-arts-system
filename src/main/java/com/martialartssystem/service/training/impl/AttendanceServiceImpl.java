@@ -14,6 +14,7 @@ import com.martialartssystem.enums.AttendanceStatus;
 import com.martialartssystem.enums.ClassSessionStatus;
 import com.martialartssystem.enums.EnrollmentStatus;
 import com.martialartssystem.enums.PrivateSessionStatus;
+import com.martialartssystem.enums.UserStatus;
 import com.martialartssystem.exception.BusinessRuleException;
 import com.martialartssystem.exception.ResourceNotFoundException;
 import com.martialartssystem.model.booking.PrivateSession;
@@ -124,7 +125,9 @@ public class AttendanceServiceImpl implements AttendanceService {
         EditWindowCheck window = evaluateEditWindow(session, isAdmin, effectiveNow);
 
         List<Enrollment> activeEnrollments = enrollmentRepository.findByMartialClassIdAndStatusWithStudent(
-                session.getMartialClass().getId(), EnrollmentStatus.ACTIVE);
+                session.getMartialClass().getId(), EnrollmentStatus.ACTIVE).stream()
+                .filter(AttendanceServiceImpl::isStudentAccountActive)
+                .toList();
         Map<Long, Attendance> existingByStudent = new HashMap<>();
         for (Attendance att : attendanceRepository.findByClassSessionIdWithStudent(sessionId)) {
             existingByStudent.put(att.getStudentProfile().getId(), att);
@@ -198,11 +201,13 @@ public class AttendanceServiceImpl implements AttendanceService {
             session.setTopic(topic);
         }
 
-        // Chỉ cho phép điểm danh học viên đang học (ACTIVE) của lớp hoặc đã có bản ghi điểm danh của buổi này
+        // Chỉ cho phép điểm danh học viên đang học (ACTIVE, tài khoản không bị khoá) của lớp hoặc đã có bản ghi điểm danh của buổi này
         Set<Long> allowedStudentIds = new HashSet<>();
         for (Enrollment enr : enrollmentRepository.findByMartialClassIdAndStatusWithStudent(
                 session.getMartialClass().getId(), EnrollmentStatus.ACTIVE)) {
-            allowedStudentIds.add(enr.getStudentProfile().getId());
+            if (isStudentAccountActive(enr)) {
+                allowedStudentIds.add(enr.getStudentProfile().getId());
+            }
         }
         for (Attendance existing : attendanceRepository.findByClassSessionIdWithStudent(sessionId)) {
             allowedStudentIds.add(existing.getStudentProfile().getId());
@@ -255,21 +260,19 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .toList();
 
         LocalDate today = LocalDate.now();
+        LocalDate calendarFromDate = today.minusMonths(3);
         List<ClassSessionDto> upcomingSessions = new ArrayList<>();
         for (Long classId : activeClassIds) {
-            classSessionRepository.findUpcomingByMartialClassId(classId, today, ClassSessionStatus.SCHEDULED)
+            MartialClass mc = enrollments.stream()
+                    .map(Enrollment::getMartialClass)
+                    .filter(Objects::nonNull)
+                    .filter(c -> c.getId().equals(classId))
+                    .findFirst()
+                    .orElseThrow();
+            classSessionRepository.findByMartialClassIdWithDetails(classId)
                     .stream()
-                    .limit(15)
-                    .map(s -> {
-                        // Load martialClass lazily safely via enrollment's fetched reference? Better: findByIdWithDetails or map
-                        MartialClass mc = enrollments.stream()
-                                .map(Enrollment::getMartialClass)
-                                .filter(Objects::nonNull)
-                                .filter(c -> c.getId().equals(classId))
-                                .findFirst()
-                                .orElseThrow();
-                        return toSessionDtoWithClass(s, mc);
-                    })
+                    .filter(s -> !s.getSessionDate().isBefore(calendarFromDate))
+                    .map(s -> toSessionDtoWithClass(s, mc))
                     .forEach(upcomingSessions::add);
         }
         upcomingSessions.sort(Comparator.comparing(ClassSessionDto::sessionDate)
@@ -294,11 +297,12 @@ public class AttendanceServiceImpl implements AttendanceService {
         List<PrivateSessionDto> upcomingPrivateSessions = privateSessionRepository
                 .findUpcomingByStudentProfileIdWithDetails(
                         student.getId(),
-                        today,
+                        calendarFromDate,
                         EnumSet.of(
                                 PrivateSessionStatus.PENDING,
                                 PrivateSessionStatus.AWAITING_PAYMENT,
-                                PrivateSessionStatus.CONFIRMED
+                                PrivateSessionStatus.CONFIRMED,
+                                PrivateSessionStatus.COMPLETED
                         )
                 )
                 .stream()
@@ -439,6 +443,11 @@ public class AttendanceServiceImpl implements AttendanceService {
                 session.getStatus(),
                 session.getNotes()
         );
+    }
+
+    /** Học viên có tài khoản bị khoá (LOCKED) bị loại khỏi danh sách lớp / điểm danh. */
+    private static boolean isStudentAccountActive(Enrollment enrollment) {
+        return enrollment.getStudentProfile().getUser().getStatus() == UserStatus.ACTIVE;
     }
 
     private String trimToNull(String value) {

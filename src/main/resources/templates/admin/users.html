@@ -184,8 +184,6 @@
                                       th:text="${u.status.displayName}"></span>
                                 <span class="badge badge--danger" th:if="${u.status.name() == 'LOCKED'}"
                                       th:text="${u.status.displayName}"></span>
-                                <span class="badge badge--neutral" th:if="${u.status.name() == 'INACTIVE'}"
-                                      th:text="${u.status.displayName}"></span>
                             </td>
                             <td>
                                 <a class="btn btn--secondary btn--sm" th:href="@{/admin/users/{id}(id=${u.id})}">

@@ -11,96 +11,64 @@
                 Theo dõi các buổi tập cố định sắp tới của những lớp bạn đang theo học và nhận xét chuyên môn từ Huấn luyện viên.
             </p>
         </div>
+        <div class="table-actions">
+            <a class="btn btn--secondary btn--sm" th:href="@{/student/private-sessions}"
+               th:text="#{student.schedule.upcomingPrivate.manageBtn}">Quản lý &amp; Đặt lịch 1-1</a>
+        </div>
     </div>
 
     <div class="profile-stack">
         <article class="card">
-            <div class="card__header">
-                <h3 class="card__title">
-                    <span th:text="#{student.schedule.upcomingGroup.title}">Các buổi tập sắp tới</span> (<span class="tabular-nums" th:text="${#lists.size(scheduleView.upcomingSessions)}">0</span>)
-                </h3>
-            </div>
-            <div class="card__body">
-                <div class="table-wrap" th:if="${!#lists.isEmpty(scheduleView.upcomingSessions)}">
-                    <table class="table">
-                        <thead>
-                        <tr>
-                            <th th:text="#{student.dashboard.nextGroup.colDateTime}">Ngày &amp; Giờ</th>
-                            <th th:text="#{student.dashboard.nextGroup.colClass}">Lớp học</th>
-                            <th th:text="#{student.schedule.upcomingGroup.colRoom}">Phòng tập</th>
-                            <th th:text="#{student.schedule.upcomingGroup.colCoach}">HLV đứng lớp</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="ses : ${scheduleView.upcomingSessions}">
-                            <td class="tabular-nums">
-                                <strong th:text="${#temporals.format(ses.sessionDate, 'dd/MM/yyyy')}"></strong>
-                                <div class="text-xs text-muted" th:text="${@i18n.dayOfWeek(ses.sessionDate)} + ' · ' + ${ses.timeRangeLabel}"></div>
-                            </td>
-                            <td>
-                                <strong th:text="${ses.className}"></strong>
-                                <div class="text-xs text-muted" th:text="${ses.martialArtName}"></div>
-                            </td>
-                            <td th:text="${ses.roomName}"></td>
-                            <td>
-                                <span th:text="${ses.instructorName}"></span>
-                                <span class="badge badge--accent" th:if="${ses.substituteInstructor}"
-                                      th:text="#{student.schedule.upcomingGroup.substitute}">Dạy thay</span>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+            <div class="card__body" data-schedule-calendar="student">
+                <div class="cal-legend-bar">
+                    <div class="timetable-legend">
+                        <span class="timetable-legend__item">
+                            <span class="timetable-legend__dot timetable-legend__dot--heritage" aria-hidden="true"></span>
+                            <span th:text="#{student.schedule.upcomingGroup.title}">Các buổi tập sắp tới</span>
+                        </span>
+                        <span class="timetable-legend__item">
+                            <span class="timetable-legend__dot timetable-legend__dot--accent" aria-hidden="true"></span>
+                            <span th:text="#{student.schedule.upcomingPrivate.title}">Buổi Kèm riêng 1-1 sắp tới</span>
+                        </span>
+                        <span class="timetable-legend__item">
+                            <span class="timetable-legend__dot timetable-legend__dot--info" aria-hidden="true"></span>
+                            <span>Đã hoàn thành</span>
+                        </span>
+                    </div>
+                    <span class="timetable-legend__summary tabular-nums" data-cal-summary>0</span>
                 </div>
-                <div class="empty-state" th:if="${#lists.isEmpty(scheduleView.upcomingSessions)}"
-                     th:text="#{student.schedule.upcomingGroup.empty}">
-                    Chưa có buổi học sắp tới. Hãy đăng ký lớp học cố định và hoàn tất học phí để kích hoạt lịch tập.
-                </div>
-            </div>
-        </article>
 
-        <article class="card">
-            <div class="card__header">
-                <h3 class="card__title">
-                    <span th:text="#{student.schedule.upcomingPrivate.title}">Buổi Kèm riêng 1-1 sắp tới</span> (<span class="tabular-nums" th:text="${#lists.size(scheduleView.upcomingPrivateSessions)}">0</span>)
-                </h3>
-                <a class="btn btn--secondary btn--sm" th:href="@{/student/private-sessions}"
-                   th:text="#{student.schedule.upcomingPrivate.manageBtn}">Quản lý &amp; Đặt lịch 1-1</a>
-            </div>
-            <div class="card__body">
-                <div class="table-wrap" th:if="${!#lists.isEmpty(scheduleView.upcomingPrivateSessions)}">
-                    <table class="table">
-                        <thead>
-                        <tr>
-                            <th th:text="#{student.dashboard.nextGroup.colDateTime}">Ngày &amp; Giờ</th>
-                            <th th:text="#{student.schedule.upcomingPrivate.colArtCoach}">Bộ môn &amp; HLV</th>
-                            <th th:text="#{student.schedule.upcomingGroup.colRoom}">Phòng tập</th>
-                            <th th:text="#{common.status}">Trạng thái</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="ps : ${scheduleView.upcomingPrivateSessions}">
-                            <td class="tabular-nums">
-                                <strong th:text="${#temporals.format(ps.sessionDate, 'dd/MM/yyyy')}"></strong>
-                                <div class="text-xs text-muted" th:text="${@i18n.dayOfWeek(ps.sessionDate)} + ' · ' + ${ps.timeRangeLabel}"></div>
-                            </td>
-                            <td>
-                                <strong th:text="${ps.martialArtName}"></strong>
-                                <div class="text-xs text-muted" th:text="#{student.schedule.upcomingPrivate.coachPrefix(${ps.instructorName})}"></div>
-                            </td>
-                            <td th:text="${ps.roomName != null ? ps.roomName : #messages.msg('student.schedule.upcomingPrivate.noRoom')}"></td>
-                            <td>
-                                <span class="badge"
-                                      th:classappend="${ps.status.name() == 'CONFIRMED'} ? ' badge--jade' :
-                                                      (${ps.status.name() == 'AWAITING_PAYMENT'} ? ' badge--info' : ' badge--accent')"
-                                      th:text="${@i18n.label(ps.status)}"></span>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="empty-state" th:if="${#lists.isEmpty(scheduleView.upcomingPrivateSessions)}"
-                     th:text="#{student.schedule.upcomingPrivate.empty}">
-                    Bạn chưa có lịch kèm riêng 1-1 sắp tới.
+                <div data-cal-mount></div>
+
+                <div class="cal-data" hidden>
+                    <div th:each="ses : ${scheduleView.upcomingSessions}"
+                         data-cal-event
+                         th:data-date="${#temporals.format(ses.sessionDate, 'yyyy-MM-dd')}"
+                         th:data-start="${#temporals.format(ses.startTime, 'HH:mm')}"
+                         th:data-end="${#temporals.format(ses.endTime, 'HH:mm')}"
+                         th:data-time-range="${ses.timeRangeLabel}"
+                         th:data-title="${ses.className}"
+                         th:data-subtitle="${ses.martialArtName}"
+                         th:data-badge="${ses.martialArtName}"
+                         th:data-room="${ses.roomName}"
+                         th:data-meta="${ses.instructorName}"
+                         th:data-variant="${ses.status.name() == 'CANCELLED' ? 'cancelled' : (ses.status.name() == 'COMPLETED' ? 'info' : 'heritage')}">
+                        <span data-cal-status th:text="${@i18n.label(ses.status)}"></span>
+                    </div>
+
+                    <div th:each="ps : ${scheduleView.upcomingPrivateSessions}"
+                         data-cal-event
+                         th:data-date="${#temporals.format(ps.sessionDate, 'yyyy-MM-dd')}"
+                         th:data-start="${#temporals.format(ps.startTime, 'HH:mm')}"
+                         th:data-end="${#temporals.format(ps.endTime, 'HH:mm')}"
+                         th:data-time-range="${ps.timeRangeLabel}"
+                         th:data-title="${ps.martialArtName}"
+                         th:data-badge="#{portal.subnav.privateSessions}"
+                         th:data-room="${ps.roomName != null ? ps.roomName : 'Chưa xếp sàn'}"
+                         th:data-meta="${ps.instructorName}"
+                         th:data-variant="${ps.status.name() == 'COMPLETED' ? 'info' : 'accent'}">
+                        <span data-cal-status th:text="${@i18n.label(ps.status)}"></span>
+                    </div>
                 </div>
             </div>
         </article>

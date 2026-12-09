@@ -31,7 +31,13 @@ public interface AdminUserService {
 
     User createUser(AdminCreateUserForm form, MultipartFile instructorPortrait);
 
-    void updateUserStatus(Long targetUserId, Long actingAdminId, UserStatus status);
+    /**
+     * Khoá / mở khoá tài khoản. Khi khoá sẽ kiểm tra ràng buộc nghiệp vụ (HLV còn lớp/buổi dạy, buổi 1-1 đã xác nhận)
+     * và tự xử lý yêu cầu 1-1 đang chờ / hóa đơn chưa thanh toán liên quan.
+     *
+     * @return thông báo kết quả (kèm tóm tắt các xử lý tự động) để hiển thị cho Quản trị viên
+     */
+    String updateUserStatus(Long targetUserId, Long actingAdminId, UserStatus status);
 
     void updateUserRolesAndProfiles(Long targetUserId, Long actingAdminId, AdminUserUpdateForm form);
 

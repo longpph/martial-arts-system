@@ -161,7 +161,7 @@
                             <h2 class="card__title" th:text="#{public.artDetail.instructorsTitle}">Huấn luyện viên bộ môn</h2>
                         </div>
                         <div class="card__body">
-                            <div class="belt-list" th:if="${!#lists.isEmpty(detail.instructors)}">
+                            <div class="belt-list" data-paginate="5" th:if="${!#lists.isEmpty(detail.instructors)}">
                                 <div class="belt-row" th:each="hlv : ${detail.instructors}">
                                     <div>
                                         <div class="belt-row__art" th:text="${hlv.fullName}">Tên HLV</div>

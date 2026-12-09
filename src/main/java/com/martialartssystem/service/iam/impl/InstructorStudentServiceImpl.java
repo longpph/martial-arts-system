@@ -9,6 +9,7 @@ import com.martialartssystem.enums.AttendanceStatus;
 import com.martialartssystem.enums.ClassSessionStatus;
 import com.martialartssystem.enums.EnrollmentStatus;
 import com.martialartssystem.enums.PrivateSessionStatus;
+import com.martialartssystem.enums.UserStatus;
 import com.martialartssystem.exception.ResourceNotFoundException;
 import com.martialartssystem.model.booking.PrivateSession;
 import com.martialartssystem.model.finance.Enrollment;
@@ -112,6 +113,7 @@ public class InstructorStudentServiceImpl implements InstructorStudentService {
         Map<Long, ManagedStudentBucket> buckets = collectManagedStudentBuckets(instructor.getId(), classId);
 
         return buckets.values().stream()
+                .filter(bucket -> bucket.studentProfile().getUser().getStatus() == UserStatus.ACTIVE)
                 .filter(bucket -> matchesKeyword(bucket.studentProfile(), normalized))
                 .sorted(Comparator.comparing(
                         b -> b.studentProfile().getUser().getFullName(),
@@ -251,6 +253,10 @@ public class InstructorStudentServiceImpl implements InstructorStudentService {
     private StudentProfile requireManagedStudent(Long instructorProfileId, Long studentProfileId) {
         StudentProfile studentProfile = studentProfileRepository.findByIdWithUser(studentProfileId)
                 .orElseThrow(() -> new ResourceNotFoundException("Hồ sơ Học viên", studentProfileId));
+        if (studentProfile.getUser().getStatus() != UserStatus.ACTIVE) {
+            throw new AccessDeniedException(
+                    "Tài khoản học viên này đã bị khoá và được loại khỏi danh sách lớp do bạn phụ trách.");
+        }
 
         boolean inManagedEnrollment = enrollmentRepository.existsManagedByInstructor(
                 instructorProfileId, studentProfileId, MANAGED_ENROLLMENT_STATUSES);

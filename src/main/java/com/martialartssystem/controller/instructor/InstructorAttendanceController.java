@@ -39,9 +39,9 @@ public class InstructorAttendanceController {
             @AuthenticationPrincipal CustomUserDetails principal,
             Model model
     ) {
-        LocalDate effectiveDate = fromDate != null ? fromDate : LocalDate.now().minusDays(7);
+        LocalDate effectiveDate = fromDate != null ? fromDate : LocalDate.now().minusMonths(3);
         model.addAttribute("sessions", attendanceService.findInstructorSessions(principal.getId(), effectiveDate));
-        model.addAttribute("selectedFromDate", effectiveDate);
+        model.addAttribute("selectedFromDate", fromDate != null ? fromDate : LocalDate.now());
         return "instructor/sessions";
     }
 

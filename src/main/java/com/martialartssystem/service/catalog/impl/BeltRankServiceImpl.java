@@ -14,10 +14,15 @@ import com.martialartssystem.service.catalog.BeltRankService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class BeltRankServiceImpl implements BeltRankService {
+
+    private static final int TEMP_LEVEL_OFFSET = 100_000;
 
     private final BeltRankRepository beltRankRepository;
     private final MartialArtRepository martialArtRepository;
@@ -74,16 +79,22 @@ public class BeltRankServiceImpl implements BeltRankService {
     @Transactional
     public BeltRank create(BeltRankForm form) {
         MartialArt art = validateMartialArtSupportsBelt(form.getMartialArtId());
-        if (beltRankRepository.existsByMartialArtIdAndLevelOrder(art.getId(), form.getLevelOrder())) {
-            throw new BusinessRuleException("LEVEL_EXISTS",
-                    "Thứ tự cấp đai " + form.getLevelOrder() + " đã tồn tại trong bộ môn " + art.getName() + ".");
-        }
+        List<BeltRank> existingRanks = new ArrayList<>(
+                beltRankRepository.findByMartialArtIdOrderByLevelOrderAsc(art.getId()));
+        int nextLevel = existingRanks.size() + 1;
 
-        BeltRank rank = new BeltRank(art, form.getName().trim(), blankToNull(form.getColorHex()), form.getLevelOrder());
+        BeltRank rank = new BeltRank(art, form.getName().trim(), blankToNull(form.getColorHex()), nextLevel);
         rank.setMinSessionsRequired(form.getMinSessionsRequired());
         rank.setMinMonthsRequired(form.getMinMonthsRequired());
         rank.setDescription(blankToNull(form.getDescription()));
-        return beltRankRepository.save(rank);
+        BeltRank saved = beltRankRepository.saveAndFlush(rank);
+
+        if (form.getLevelOrder() != null && form.getLevelOrder() >= 1 && form.getLevelOrder() < nextLevel) {
+            int targetIdx = form.getLevelOrder() - 1;
+            existingRanks.add(targetIdx, saved);
+            reindexContiguous(existingRanks);
+        }
+        return saved;
     }
 
     @Override
@@ -91,11 +102,10 @@ public class BeltRankServiceImpl implements BeltRankService {
     public BeltRank update(Long id, BeltRankForm form) {
         BeltRank existing = findById(id);
         MartialArt art = validateMartialArtSupportsBelt(form.getMartialArtId());
-        if (beltRankRepository.existsByMartialArtIdAndLevelOrderAndIdNot(art.getId(), form.getLevelOrder(), id)) {
-            throw new BusinessRuleException("LEVEL_EXISTS",
-                    "Thứ tự cấp đai " + form.getLevelOrder() + " đã tồn tại trong bộ môn " + art.getName() + ".");
-        }
-        if (!existing.getMartialArt().getId().equals(art.getId())
+        Long oldArtId = existing.getMartialArt().getId();
+        boolean changingArt = !oldArtId.equals(art.getId());
+
+        if (changingArt
                 && (userBeltRepository.existsByBeltRankId(id)
                 || martialClassRepository.existsByMinBeltRankIdOrMaxBeltRankId(id, id)
                 || beltPromotionRepository.existsByCurrentBeltRankIdOrTargetBeltRankId(id, id))) {
@@ -105,14 +115,88 @@ public class BeltRankServiceImpl implements BeltRankService {
             );
         }
 
-        existing.setMartialArt(art);
         existing.setName(form.getName().trim());
         existing.setColorHex(blankToNull(form.getColorHex()));
-        existing.setLevelOrder(form.getLevelOrder());
         existing.setMinSessionsRequired(form.getMinSessionsRequired());
         existing.setMinMonthsRequired(form.getMinMonthsRequired());
         existing.setDescription(blankToNull(form.getDescription()));
+
+        if (changingArt) {
+            List<BeltRank> targetArtRanks = beltRankRepository.findByMartialArtIdOrderByLevelOrderAsc(art.getId());
+            existing.setMartialArt(art);
+            existing.setLevelOrder(targetArtRanks.size() + 1);
+            beltRankRepository.saveAndFlush(existing);
+
+            List<BeltRank> remainingOldRanks = beltRankRepository.findByMartialArtIdOrderByLevelOrderAsc(oldArtId);
+            reindexContiguous(remainingOldRanks);
+            return existing;
+        }
+
         return beltRankRepository.save(existing);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        BeltRank existing = findById(id);
+        if (userBeltRepository.existsByBeltRankId(id)
+                || martialClassRepository.existsByMinBeltRankIdOrMaxBeltRankId(id, id)
+                || beltPromotionRepository.existsByCurrentBeltRankIdOrTargetBeltRankId(id, id)) {
+            throw new BusinessRuleException(
+                    "BELT_RANK_IN_USE",
+                    "Không thể xóa cấp đai '" + existing.getName()
+                            + "' vì đã có học viên/HLV, lớp học hoặc hồ sơ lên đai đang tham chiếu."
+            );
+        }
+
+        Long martialArtId = existing.getMartialArt().getId();
+        beltRankRepository.delete(existing);
+        beltRankRepository.flush();
+
+        List<BeltRank> remaining = beltRankRepository.findByMartialArtIdOrderByLevelOrderAsc(martialArtId);
+        reindexContiguous(remaining);
+    }
+
+    @Override
+    @Transactional
+    public List<BeltRank> reorder(Long martialArtId, List<Long> orderedIds) {
+        validateMartialArtSupportsBelt(martialArtId);
+        List<BeltRank> currentRanks = beltRankRepository.findByMartialArtIdOrderByLevelOrderAsc(martialArtId);
+        if (currentRanks.isEmpty() || orderedIds == null || orderedIds.isEmpty()) {
+            return currentRanks;
+        }
+
+        Map<Long, BeltRank> byId = new LinkedHashMap<>();
+        for (BeltRank rank : currentRanks) {
+            byId.put(rank.getId(), rank);
+        }
+
+        List<BeltRank> reordered = new ArrayList<>(currentRanks.size());
+        for (Long rankId : orderedIds) {
+            BeltRank matched = byId.remove(rankId);
+            if (matched != null) {
+                reordered.add(matched);
+            }
+        }
+        reordered.addAll(byId.values());
+
+        reindexContiguous(reordered);
+        return reordered;
+    }
+
+    private void reindexContiguous(List<BeltRank> orderedRanks) {
+        if (orderedRanks.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < orderedRanks.size(); i++) {
+            orderedRanks.get(i).setLevelOrder(TEMP_LEVEL_OFFSET + i + 1);
+        }
+        beltRankRepository.saveAllAndFlush(orderedRanks);
+
+        for (int i = 0; i < orderedRanks.size(); i++) {
+            orderedRanks.get(i).setLevelOrder(i + 1);
+        }
+        beltRankRepository.saveAllAndFlush(orderedRanks);
     }
 
     private MartialArt validateMartialArtSupportsBelt(Long martialArtId) {

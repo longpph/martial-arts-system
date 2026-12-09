@@ -231,7 +231,7 @@ public class TrialRequestServiceImpl implements TrialRequestService {
         if (existingUserOpt.isPresent() && existingUserOpt.get().getStatus() != UserStatus.ACTIVE) {
             throw new BusinessRuleException(
                     "EXISTING_USER_INACTIVE",
-                    "Tài khoản gắn với email " + resolvedEmail + " hiện đang bị khóa hoặc ngừng hoạt động, không thể chuyển đổi."
+                    "Tài khoản gắn với email " + resolvedEmail + " hiện đang bị khoá tài khoản, không thể chuyển đổi."
             );
         }
 

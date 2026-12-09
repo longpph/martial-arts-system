@@ -81,7 +81,7 @@
                         <h3 class="card__title" th:text="#{public.classDetail.weeklySchedules}">
                             Khung giờ cố định hàng tuần
                         </h3>
-                        <div class="belt-list" th:if="${!#lists.isEmpty(classDetail.schedules)}">
+                        <div class="belt-list" data-paginate="5" th:if="${!#lists.isEmpty(classDetail.schedules)}">
                             <div class="belt-row" th:each="sch : ${classDetail.schedules}">
                                 <strong th:text="${@i18n.dayOfWeek(sch.dayOfWeek)}">Thứ 2</strong>
                                 <span class="tabular-nums" th:text="${sch.timeRangeLabel} + ' · ' + ${sch.roomName}"></span>
@@ -118,7 +118,7 @@
                             <h2 class="card__title" th:text="#{public.classDetail.upcomingTitle}">Các buổi tập sắp tới</h2>
                         </div>
                         <div class="card__body">
-                            <div class="belt-list" th:if="${!#lists.isEmpty(classDetail.upcomingSessions)}">
+                            <div class="belt-list" data-paginate="5" th:if="${!#lists.isEmpty(classDetail.upcomingSessions)}">
                                 <div class="belt-row" th:each="ses : ${classDetail.upcomingSessions}">
                                     <div>
                                         <div class="belt-row__art tabular-nums"
@@ -144,7 +144,7 @@
                                   th:text="#{public.classDetail.ratingSummary(${'' + classRating.averageRating}, ${classRating.totalReviews})}"></span>
                         </div>
                         <div class="card__body">
-                            <div class="belt-list" th:if="${classReviews != null and !#lists.isEmpty(classReviews)}">
+                            <div class="belt-list" data-paginate="5" th:if="${classReviews != null and !#lists.isEmpty(classReviews)}">
                                 <div class="belt-row" th:each="rev : ${classReviews}">
                                     <div>
                                         <strong th:text="${rev.studentName}">Học viên</strong>

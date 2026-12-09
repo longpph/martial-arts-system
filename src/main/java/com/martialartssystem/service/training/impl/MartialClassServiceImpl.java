@@ -1079,7 +1079,7 @@ public class MartialClassServiceImpl implements MartialClassService {
         InstructorProfile instructor = instructorProfileRepository.findByIdWithUser(instructorProfileId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy Huấn luyện viên đã chọn."));
         if (instructor.getUser().getStatus() != UserStatus.ACTIVE) {
-            throw new BusinessRuleException("INSTRUCTOR_INACTIVE", "Tài khoản Huấn luyện viên này hiện không hoạt động.");
+            throw new BusinessRuleException("INSTRUCTOR_INACTIVE", "Tài khoản Huấn luyện viên này hiện đang bị khoá.");
         }
         InstructorSpecialty specialty = instructorSpecialtyRepository
                 .findByInstructorProfileIdAndMartialArtId(instructorProfileId, martialArt.getId())

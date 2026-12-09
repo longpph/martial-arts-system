@@ -744,3 +744,189 @@ body.is-lightbox-open {
     right: var(--space-3);
   }
 }
+
+/* === Pagination & List Search (Tìm kiếm & Phân trang 5 bản ghi/trang thống nhất toàn hệ thống) === */
+.is-page-hidden {
+  display: none !important;
+}
+
+.list-search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.list-search-field {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 380px;
+}
+
+.list-search-field__icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.list-search-field__input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0.45rem 2.1rem 0.45rem 2.35rem;
+  font-size: var(--text-sm);
+  border-radius: var(--radius-pill);
+}
+
+.list-search-field__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.list-search-field__clear {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.list-search-field__clear:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.list-search-field__clear[hidden] {
+  display: none;
+}
+
+.list-search-meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.list-search-empty {
+  margin-top: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.list-search-empty[hidden] {
+  display: none;
+}
+
+.pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.pagination-bar[hidden] {
+  display: none;
+}
+
+.pagination-bar__info {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination-bar__controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.pagination-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+              color var(--transition-fast), box-shadow var(--transition-fast),
+              opacity var(--transition-fast);
+}
+
+.pagination-btn:hover:not(:disabled):not(.is-active) {
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.pagination-btn.is-active {
+  background: linear-gradient(135deg, var(--color-primary-bright) 0%, var(--color-primary) 100%);
+  border-color: rgba(229, 188, 110, 0.35);
+  color: var(--color-on-primary);
+  box-shadow: 0 6px 14px -4px rgba(169, 35, 35, 0.45);
+  cursor: default;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 34px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .pagination-bar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .pagination-bar__controls {
+    justify-content: center;
+  }
+}

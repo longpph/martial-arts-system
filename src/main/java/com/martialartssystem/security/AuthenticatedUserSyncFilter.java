@@ -18,7 +18,7 @@ import java.util.Optional;
 
 /**
  * Đồng bộ CustomUserDetails trong SecurityContext/HttpSession với dữ liệu mới nhất trong DB.
- * Đảm bảo tên hiển thị (Navbar/Topbar/Sidebar), email, vai trò (Role) và trạng thái khóa (LOCKED/INACTIVE)
+ * Đảm bảo tên hiển thị (Navbar/Topbar/Sidebar), email, vai trò (Role) và trạng thái khoá tài khoản (LOCKED)
  * có hiệu lực tức thì cho mọi vai trò mà không cần đăng xuất đăng nhập lại.
  */
 public class AuthenticatedUserSyncFilter extends OncePerRequestFilter {

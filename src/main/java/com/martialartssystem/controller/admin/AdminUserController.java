@@ -157,11 +157,8 @@ public class AdminUserController {
             RedirectAttributes redirectAttributes
     ) {
         try {
-            adminUserService.updateUserStatus(id, currentAdmin.getId(), status);
-            redirectAttributes.addFlashAttribute(
-                    "successMessage",
-                    "Đã cập nhật trạng thái tài khoản thành '" + status.getDisplayName() + "'."
-            );
+            String message = adminUserService.updateUserStatus(id, currentAdmin.getId(), status);
+            redirectAttributes.addFlashAttribute("successMessage", message);
         } catch (BusinessRuleException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }

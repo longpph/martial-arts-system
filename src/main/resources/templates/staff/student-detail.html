@@ -22,7 +22,7 @@
                 <div class="card__header">
                     <h3 class="card__title">Tóm tắt Võ sinh</h3>
                     <span class="badge"
-                          th:classappend="${studentView.status.name() == 'ACTIVE'} ? ' badge--jade' : ' badge--neutral'"
+                          th:classappend="${studentView.status.name() == 'ACTIVE'} ? ' badge--jade' : ' badge--danger'"
                           th:text="${studentView.status.displayName}">Hoạt động</span>
                 </div>
                 <div class="card__body">
@@ -49,7 +49,7 @@
                     <h3 class="card__title">Cấp đai hiện tại</h3>
                 </div>
                 <div class="card__body">
-                    <div class="belt-list" th:if="${!#lists.isEmpty(studentView.currentBelts)}">
+                    <div class="belt-list" data-paginate="5" th:if="${!#lists.isEmpty(studentView.currentBelts)}">
                         <div class="belt-row" th:each="belt : ${studentView.currentBelts}">
                             <div>
                                 <div class="belt-row__art" th:text="${belt.martialArtName}">Taekwondo</div>

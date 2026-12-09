@@ -8,7 +8,7 @@
         <div>
             <h2 class="page-header__title">Cấu hình Thang đai</h2>
             <p class="page-header__subtitle">
-                Chỉ áp dụng cho các bộ môn có hệ thống thang đai; cấu hình thứ tự cấp bậc, màu đai và điều kiện xét lên đai.
+                Chỉ áp dụng cho các bộ môn có hệ thống thang đai; thứ tự cấp bậc tự động cập nhật khi thêm, xóa hoặc kéo thả sắp xếp trực tiếp trong danh sách.
             </p>
         </div>
     </div>
@@ -55,15 +55,6 @@
 
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="form-label" for="br-level">
-                                Cấp bậc <span class="form-required" aria-hidden="true">*</span>
-                            </label>
-                            <input id="br-level" type="number" min="1" class="form-control tabular-nums"
-                                   th:field="*{levelOrder}" required>
-                            <span class="form-error" th:if="${#fields.hasErrors('levelOrder')}" th:errors="*{levelOrder}"></span>
-                        </div>
-
-                        <div class="form-group">
                             <label class="form-label" for="br-color">Mã màu Hex</label>
                             <input id="br-color" type="text" class="form-control mono" th:field="*{colorHex}"
                                    placeholder="#EAB308">
@@ -84,6 +75,10 @@
                             <span class="form-error" th:if="${#fields.hasErrors('minMonthsRequired')}" th:errors="*{minMonthsRequired}"></span>
                         </div>
                     </div>
+
+                    <p class="form-hint mb-4">
+                        Thứ tự cấp bậc được tính động tự động (mặc định nối tiếp cấp cao nhất). Sau khi thêm, bạn có thể kéo thả trực tiếp các dòng trong bảng bên phải để đổi thứ tự cấp đai.
+                    </p>
 
                     <div class="form-group">
                         <label class="form-label" for="br-desc">Yêu cầu kỹ thuật</label>
@@ -114,10 +109,20 @@
             </div>
             <div class="card__body" data-auto-filter-target="admin-belt-ranks">
 
+                <form th:action="@{/admin/belt-ranks/reorder}" method="post" data-belt-reorder-form hidden></form>
+
+                <div class="belt-reorder-toolbar" th:if="${!#lists.isEmpty(beltRanks)}">
+                    <span class="text-xs text-muted">
+                        Giữ chuột vào biểu tượng <strong>⋮⋮</strong> và kéo lên/xuống để thay đổi thứ tự cấp đai trong cùng bộ môn.
+                    </span>
+                    <span class="belt-reorder-status" data-belt-reorder-status aria-live="polite"></span>
+                </div>
+
                 <div class="table-wrap" th:if="${!#lists.isEmpty(beltRanks)}">
-                    <table class="table">
+                    <table class="table" data-belt-reorder-table>
                         <thead>
                         <tr>
+                            <th class="drag-col" aria-label="Sắp xếp"></th>
                             <th>Bộ môn</th>
                             <th>Cấp</th>
                             <th>Cấp đai</th>
@@ -126,9 +131,25 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="rank : ${beltRanks}">
+                        <tr th:each="rank : ${beltRanks}"
+                            draggable="true"
+                            class="belt-rank-row"
+                            th:data-rank-id="${rank.id}"
+                            th:data-martial-art-id="${rank.martialArt.id}">
+                            <td class="drag-col">
+                                <span class="drag-handle" title="Kéo để đổi thứ tự cấp đai" aria-label="Kéo để sắp xếp">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <circle cx="9" cy="5" r="1.75"></circle>
+                                        <circle cx="15" cy="5" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle>
+                                        <circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="19" r="1.75"></circle>
+                                        <circle cx="15" cy="19" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
                             <td th:text="${rank.martialArt.name}">Taekwondo</td>
-                            <td class="tabular-nums" th:text="'Cấp ' + ${rank.levelOrder}">Cấp 1</td>
+                            <td class="tabular-nums" data-level-cell th:text="'Cấp ' + ${rank.levelOrder}">Cấp 1</td>
                             <td>
                                 <span th:replace="~{fragments/belt-badge :: beltBadge(${rank.name}, ${rank.colorHex})}"></span>
                             </td>
@@ -137,8 +158,19 @@
                                 24 buổi · 3 tháng
                             </td>
                             <td>
-                                <a class="btn btn--secondary btn--sm"
-                                   th:href="@{/admin/belt-ranks(martialArtId=${rank.martialArt.id},editId=${rank.id})}">Sửa</a>
+                                <div class="table-actions">
+                                    <a class="btn btn--secondary btn--sm"
+                                       th:href="@{/admin/belt-ranks(martialArtId=${rank.martialArt.id},editId=${rank.id})}">Sửa</a>
+                                    <form th:action="@{/admin/belt-ranks/{id}/delete(id=${rank.id})}"
+                                          method="post"
+                                          th:data-confirm="'Xóa cấp đai ' + ${rank.name} + '? Các cấp đai phía sau trong cùng bộ môn sẽ tự động đánh lại số cấp.'"
+                                          data-prevent-double-submit>
+                                        <input type="hidden" name="martialArtId" th:value="${selectedMartialArtId}">
+                                        <button type="submit" class="btn btn--danger-ghost btn--sm" data-loading-text="Đang xóa...">
+                                            Xóa
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         </tbody>

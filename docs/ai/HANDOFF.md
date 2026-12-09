@@ -8,7 +8,7 @@
 > Cập nhật lần cuối: 2026-12-09
 
 ## 1. Công việc đang dang dở
-- Không có công việc dở dang. **Toàn bộ Sprint 1–3, Đa ngôn ngữ `VI`/`EN` (ADR-020), Luồng Hoàn tiền 2 cấp (`refund_requests` bảng #27, BR-015), và Lưu trữ Cloud S3-compatible + 3D CDN + Multi-stage `Dockerfile` cho Render/Aiven (ADR-021) đã hoàn tất 100%**, vượt qua `.\mvnw.cmd -B test` (**27/27 JPA Repository**, **43/43 test pass**, 0 failures, 0 errors).
+- Không có công việc dở dang. **Toàn bộ Sprint 1–3, Đa ngôn ngữ `VI`/`EN` (ADR-020), Luồng Hoàn tiền 2 cấp (`refund_requests` bảng #27, BR-015), Lưu trữ Cloud S3-compatible + 3D CDN + Multi-stage `Dockerfile` cho Render/Aiven (ADR-021), và Hoàn thiện nghiệp vụ Khoá tài khoản (`UserStatus` 2 trạng thái `ACTIVE`/`LOCKED`, lọc học viên bị khoá khỏi danh sách lớp/điểm danh, kiểm tra ràng buộc khi khoá Học viên & HLV) đã hoàn tất 100%**, vượt qua `.\mvnw.cmd -B test` (**27/27 JPA Repository**, **47/47 test pass**, 0 failures, 0 errors).
 
 ## 2. Lưu ý quan trọng (Bắt buộc nhớ để không lệch thiết kế)
 - **Đường dẫn & Định danh:** Thư mục gốc `D:\java-spring-mvc\martial-arts-system`, `groupId = com.martialartssystem`, `artifactId = martial_arts_system`, package gốc `com.martialartssystem`, DB dev `martial_arts_system_dev`.

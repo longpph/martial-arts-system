@@ -2471,3 +2471,4 @@ UNION ALL SELECT 'private_sessions', COUNT(*) FROM private_sessions
 UNION ALL SELECT 'belt_promotions', COUNT(*) FROM belt_promotions
 UNION ALL SELECT 'reviews', COUNT(*) FROM reviews
 UNION ALL SELECT 'refund_requests', COUNT(*) FROM refund_requests;
+ select * from users;

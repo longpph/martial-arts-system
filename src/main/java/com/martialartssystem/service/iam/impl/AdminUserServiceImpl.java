@@ -9,6 +9,9 @@ import com.martialartssystem.dto.iam.InstructorCertificationForm;
 import com.martialartssystem.dto.iam.InstructorSpecialtyForm;
 import com.martialartssystem.dto.iam.UserBeltForm;
 import com.martialartssystem.enums.AuthProvider;
+import com.martialartssystem.enums.ClassSessionStatus;
+import com.martialartssystem.enums.EnrollmentStatus;
+import com.martialartssystem.enums.InvoiceStatus;
 import com.martialartssystem.enums.MartialClassStatus;
 import com.martialartssystem.enums.PrivateSessionStatus;
 import com.martialartssystem.enums.RoleCode;
@@ -19,7 +22,9 @@ import com.martialartssystem.exception.ResourceNotFoundException;
 import com.martialartssystem.model.catalog.BeltRank;
 import com.martialartssystem.model.catalog.InstructorCertification;
 import com.martialartssystem.model.catalog.InstructorSpecialty;
+import com.martialartssystem.model.booking.PrivateSession;
 import com.martialartssystem.model.catalog.MartialArt;
+import com.martialartssystem.model.finance.Invoice;
 import com.martialartssystem.model.iam.InstructorProfile;
 import com.martialartssystem.model.iam.Role;
 import com.martialartssystem.model.iam.StaffProfile;
@@ -27,11 +32,15 @@ import com.martialartssystem.model.iam.StudentProfile;
 import com.martialartssystem.model.iam.User;
 import com.martialartssystem.model.iam.UserRole;
 import com.martialartssystem.model.progression.UserBelt;
+import com.martialartssystem.model.training.ClassSession;
+import com.martialartssystem.model.training.MartialClass;
 import com.martialartssystem.repository.booking.PrivateSessionRepository;
 import com.martialartssystem.repository.catalog.BeltRankRepository;
 import com.martialartssystem.repository.catalog.InstructorCertificationRepository;
 import com.martialartssystem.repository.catalog.InstructorSpecialtyRepository;
 import com.martialartssystem.repository.catalog.MartialArtRepository;
+import com.martialartssystem.repository.finance.EnrollmentRepository;
+import com.martialartssystem.repository.finance.InvoiceRepository;
 import com.martialartssystem.repository.iam.InstructorProfileRepository;
 import com.martialartssystem.repository.iam.RoleRepository;
 import com.martialartssystem.repository.iam.StaffProfileRepository;
@@ -39,8 +48,10 @@ import com.martialartssystem.repository.iam.StudentProfileRepository;
 import com.martialartssystem.repository.iam.UserRepository;
 import com.martialartssystem.repository.iam.UserRoleRepository;
 import com.martialartssystem.repository.progression.UserBeltRepository;
+import com.martialartssystem.repository.training.ClassSessionRepository;
 import com.martialartssystem.repository.training.MartialClassRepository;
 import com.martialartssystem.service.common.ImageStorageService;
+import com.martialartssystem.service.finance.InvoiceService;
 import com.martialartssystem.service.iam.AdminUserService;
 import com.martialartssystem.util.CodeGeneratorUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -51,6 +62,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -81,6 +94,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     private final PrivateSessionRepository privateSessionRepository;
     private final PasswordEncoder passwordEncoder;
     private final ImageStorageService imageStorageService;
+    private final ClassSessionRepository classSessionRepository;
+    private final EnrollmentRepository enrollmentRepository;
+    private final InvoiceRepository invoiceRepository;
+    private final InvoiceService invoiceService;
 
     public AdminUserServiceImpl(
             UserRepository userRepository,
@@ -97,7 +114,11 @@ public class AdminUserServiceImpl implements AdminUserService {
             MartialClassRepository martialClassRepository,
             PrivateSessionRepository privateSessionRepository,
             PasswordEncoder passwordEncoder,
-            ImageStorageService imageStorageService
+            ImageStorageService imageStorageService,
+            ClassSessionRepository classSessionRepository,
+            EnrollmentRepository enrollmentRepository,
+            InvoiceRepository invoiceRepository,
+            InvoiceService invoiceService
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -114,6 +135,10 @@ public class AdminUserServiceImpl implements AdminUserService {
         this.privateSessionRepository = privateSessionRepository;
         this.passwordEncoder = passwordEncoder;
         this.imageStorageService = imageStorageService;
+        this.classSessionRepository = classSessionRepository;
+        this.enrollmentRepository = enrollmentRepository;
+        this.invoiceRepository = invoiceRepository;
+        this.invoiceService = invoiceService;
     }
 
     @Override
@@ -311,7 +336,7 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     @Transactional
-    public void updateUserStatus(Long targetUserId, Long actingAdminId, UserStatus status) {
+    public String updateUserStatus(Long targetUserId, Long actingAdminId, UserStatus status) {
         if (status == null) {
             throw new BusinessRuleException("INVALID_STATUS", "Vui lòng chọn trạng thái tài khoản hợp lệ.");
         }
@@ -320,11 +345,191 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (targetUserId.equals(actingAdminId) && status != UserStatus.ACTIVE) {
             throw new BusinessRuleException(
                     "SELF_LOCKOUT",
-                    "Bạn không thể tự khóa hoặc ngừng hoạt động tài khoản Quản trị viên đang đăng nhập."
+                    "Bạn không thể tự khoá tài khoản Quản trị viên đang đăng nhập."
             );
         }
+        if (user.getStatus() == status) {
+            return status == UserStatus.LOCKED
+                    ? "Tài khoản này đang ở trạng thái Khoá tài khoản."
+                    : "Tài khoản này đang hoạt động.";
+        }
+
+        List<String> notes = status == UserStatus.LOCKED
+                ? applyAccountLock(user, actingAdminId)
+                : List.of();
         user.setStatus(status);
         userRepository.save(user);
+
+        StringBuilder message = new StringBuilder(status == UserStatus.LOCKED
+                ? "Đã khoá tài khoản " + user.getFullName() + ". Phiên đăng nhập hiện tại (nếu có) đã bị thu hồi."
+                : "Đã mở khoá tài khoản " + user.getFullName() + ".");
+        if (status == UserStatus.ACTIVE && studentProfileRepository.findByUserId(user.getId()).isPresent()) {
+            message.append(" Học viên tự động hiển thị lại trong danh sách các lớp đang theo học.");
+        }
+        for (String note : notes) {
+            message.append(' ').append(note);
+        }
+        return message.toString();
+    }
+
+    /**
+     * Kiểm tra ràng buộc &amp; xử lý dữ liệu nghiệp vụ liên quan trước khi chuyển tài khoản sang LOCKED.
+     * Toàn bộ kiểm tra chặn được thực hiện trước, chỉ khi hợp lệ mới thay đổi dữ liệu.
+     *
+     * <ul>
+     *   <li><b>HLV:</b> chặn khi còn phụ trách lớp OPEN/IN_PROGRESS, buổi dạy thay sắp tới hoặc buổi 1-1
+     *       đã xác nhận chưa diễn ra; tự từ chối yêu cầu 1-1 đang chờ &amp; hủy buổi 1-1 chờ thanh toán.</li>
+     *   <li><b>Học viên:</b> chặn khi còn buổi 1-1 đã xác nhận chưa diễn ra; tự hủy yêu cầu 1-1 đang chờ
+     *       &amp; hóa đơn chưa thanh toán (ghi danh chờ thanh toán / buổi 1-1 chờ thanh toán). Ghi danh lớp nhóm
+     *       đang học/bảo lưu được giữ nguyên (giữ chỗ &amp; học phí) nhưng ẩn khỏi danh sách lớp, điểm danh.</li>
+     * </ul>
+     */
+    private List<String> applyAccountLock(User user, Long actingAdminId) {
+        LocalDateTime now = LocalDateTime.now();
+        Optional<InstructorProfile> instructorOpt = instructorProfileRepository.findByUserId(user.getId());
+        Optional<StudentProfile> studentOpt = studentProfileRepository.findByUserId(user.getId());
+
+        List<PrivateSession> instructorSessions = instructorOpt
+                .map(ip -> privateSessionRepository.findByInstructorProfileIdWithDetails(ip.getId()))
+                .orElse(List.of());
+        List<PrivateSession> studentSessions = studentOpt
+                .map(sp -> privateSessionRepository.findByStudentProfileIdWithDetails(sp.getId()))
+                .orElse(List.of());
+
+        // ===== 1. Kiểm tra chặn (không thay đổi dữ liệu) =====
+        List<String> blockers = new ArrayList<>();
+        if (instructorOpt.isPresent()) {
+            InstructorProfile instructor = instructorOpt.get();
+            List<MartialClass> teachingClasses = martialClassRepository
+                    .findByInstructorProfileIdWithMartialArt(instructor.getId()).stream()
+                    .filter(mc -> mc.getStatus() == MartialClassStatus.OPEN
+                            || mc.getStatus() == MartialClassStatus.IN_PROGRESS)
+                    .toList();
+            if (!teachingClasses.isEmpty()) {
+                blockers.add("đang phụ trách " + teachingClasses.size() + " lớp ("
+                        + teachingClasses.stream().map(MartialClass::getClassCode).collect(Collectors.joining(", "))
+                        + ") — hãy đổi HLV phụ trách lớp trước");
+            }
+            Set<Long> teachingClassIds = teachingClasses.stream().map(MartialClass::getId).collect(Collectors.toSet());
+            List<ClassSession> substituteSessions = classSessionRepository
+                    .findByInstructorProfileIdFromDateWithDetails(instructor.getId(), now.toLocalDate()).stream()
+                    .filter(s -> s.getStatus() == ClassSessionStatus.SCHEDULED)
+                    .filter(s -> LocalDateTime.of(s.getSessionDate(), s.getEndTime()).isAfter(now))
+                    .filter(s -> !teachingClassIds.contains(s.getMartialClass().getId()))
+                    .toList();
+            if (!substituteSessions.isEmpty()) {
+                blockers.add("còn " + substituteSessions.size()
+                        + " buổi dạy thay sắp tới — hãy đổi HLV dạy thay cho các buổi này");
+            }
+            long confirmedPrivate = countUpcomingConfirmed(instructorSessions, now);
+            if (confirmedPrivate > 0) {
+                blockers.add("còn " + confirmedPrivate
+                        + " buổi kèm 1-1 đã xác nhận chưa diễn ra — hãy báo bận/hủy các buổi này trước");
+            }
+        }
+        if (studentOpt.isPresent()) {
+            long confirmedPrivate = countUpcomingConfirmed(studentSessions, now);
+            if (confirmedPrivate > 0) {
+                blockers.add("học viên còn " + confirmedPrivate
+                        + " buổi kèm 1-1 đã xác nhận chưa diễn ra — hãy hủy/điều chỉnh các buổi này trước");
+            }
+        }
+        if (!blockers.isEmpty()) {
+            throw new BusinessRuleException(
+                    "ACCOUNT_LOCK_BLOCKED",
+                    "Không thể khoá tài khoản " + user.getFullName() + ": " + String.join("; ", blockers) + "."
+            );
+        }
+
+        // ===== 2. Xử lý dữ liệu liên quan =====
+        List<String> notes = new ArrayList<>();
+        if (instructorOpt.isPresent()) {
+            InstructorProfile instructor = instructorOpt.get();
+            int rejected = 0;
+            int cancelled = 0;
+            for (PrivateSession ps : instructorSessions) {
+                if (ps.getStatus() == PrivateSessionStatus.PENDING) {
+                    ps.setStatus(PrivateSessionStatus.REJECTED);
+                    ps.setCancelReason("Tự động từ chối do tài khoản HLV đã bị khoá");
+                    privateSessionRepository.save(ps);
+                    rejected++;
+                } else if (ps.getStatus() == PrivateSessionStatus.AWAITING_PAYMENT) {
+                    ps.setStatus(PrivateSessionStatus.CANCELLED_BY_INSTRUCTOR);
+                    ps.setCancelReason("Tự động hủy do tài khoản HLV đã bị khoá");
+                    privateSessionRepository.save(ps);
+                    cancelInvoiceOfPrivateSession(ps.getId(), actingAdminId,
+                            "Tự động hủy do tài khoản HLV đã bị khoá");
+                    cancelled++;
+                }
+            }
+            if (rejected > 0) {
+                notes.add("Đã tự động từ chối " + rejected + " yêu cầu kèm 1-1 đang chờ HLV xác nhận.");
+            }
+            if (cancelled > 0) {
+                notes.add("Đã tự động hủy " + cancelled + " buổi kèm 1-1 chờ thanh toán (kèm hóa đơn).");
+            }
+            long privatePackages = enrollmentRepository.findManagedByInstructorWithStudent(
+                            instructor.getId(), EnumSet.of(EnrollmentStatus.ACTIVE, EnrollmentStatus.PAUSED)).stream()
+                    .filter(e -> e.getMartialClass() == null
+                            && e.getPreferredInstructor() != null
+                            && e.getPreferredInstructor().getId().equals(instructor.getId()))
+                    .count();
+            if (privatePackages > 0) {
+                notes.add("Lưu ý: còn " + privatePackages
+                        + " gói kèm 1-1 đang chỉ định HLV này — học viên không thể đặt thêm buổi cho tới khi mở khoá.");
+            }
+            notes.add("HLV đã được ẩn khỏi trang công khai, danh sách đặt lịch 1-1 và danh sách phân công lớp.");
+        }
+        if (studentOpt.isPresent()) {
+            StudentProfile student = studentOpt.get();
+            int cancelledRequests = 0;
+            for (PrivateSession ps : studentSessions) {
+                if (ps.getStatus() == PrivateSessionStatus.PENDING) {
+                    ps.setStatus(PrivateSessionStatus.CANCELLED_BY_STUDENT);
+                    ps.setCancelReason("Tự động hủy do tài khoản học viên đã bị khoá");
+                    privateSessionRepository.save(ps);
+                    cancelledRequests++;
+                }
+            }
+            int cancelledInvoices = 0;
+            for (Invoice invoice : invoiceRepository.findByStudentProfileIdWithDetails(student.getId())) {
+                if (invoice.getStatus() == InvoiceStatus.UNPAID) {
+                    invoiceService.cancelUnpaidInvoice(invoice.getId(), actingAdminId,
+                            "Tự động hủy do tài khoản học viên đã bị khoá");
+                    cancelledInvoices++;
+                }
+            }
+            if (cancelledRequests > 0) {
+                notes.add("Đã tự động hủy " + cancelledRequests + " yêu cầu kèm 1-1 đang chờ xác nhận.");
+            }
+            if (cancelledInvoices > 0) {
+                notes.add("Đã tự động hủy " + cancelledInvoices
+                        + " hóa đơn chưa thanh toán (ghi danh / buổi 1-1 chờ thanh toán).");
+            }
+            long groupEnrollments = enrollmentRepository.findByStudentProfileIdWithDetails(student.getId()).stream()
+                    .filter(e -> e.getMartialClass() != null)
+                    .filter(e -> e.getStatus() == EnrollmentStatus.ACTIVE || e.getStatus() == EnrollmentStatus.PAUSED)
+                    .count();
+            if (groupEnrollments > 0) {
+                notes.add("Học viên đã được loại khỏi danh sách " + groupEnrollments
+                        + " lớp đang theo học (điểm danh, danh sách học viên của HLV, đề xuất lên đai); "
+                        + "ghi danh & học phí được giữ nguyên, sẽ hiển thị lại khi mở khoá.");
+            }
+        }
+        return notes;
+    }
+
+    private long countUpcomingConfirmed(List<PrivateSession> sessions, LocalDateTime now) {
+        return sessions.stream()
+                .filter(ps -> ps.getStatus() == PrivateSessionStatus.CONFIRMED)
+                .filter(ps -> LocalDateTime.of(ps.getSessionDate(), ps.getEndTime()).isAfter(now))
+                .count();
+    }
+
+    private void cancelInvoiceOfPrivateSession(Long privateSessionId, Long actingAdminId, String reason) {
+        invoiceRepository.findByPrivateSessionId(privateSessionId)
+                .filter(inv -> inv.getStatus() == InvoiceStatus.UNPAID)
+                .ifPresent(inv -> invoiceService.cancelUnpaidInvoice(inv.getId(), actingAdminId, reason));
     }
 
     @Override
@@ -368,10 +573,13 @@ public class AdminUserServiceImpl implements AdminUserService {
             }
             if (form.getStatus() != UserStatus.ACTIVE) {
                 throw new BusinessRuleException("SELF_LOCKOUT",
-                        "Bạn không thể tự khóa hoặc vô hiệu hóa tài khoản đang đăng nhập.");
+                        "Bạn không thể tự khoá tài khoản đang đăng nhập.");
             }
         }
 
+        if (form.getStatus() == UserStatus.LOCKED && user.getStatus() != UserStatus.LOCKED) {
+            applyAccountLock(user, actingAdminId);
+        }
         user.setStatus(form.getStatus());
         userRepository.save(user);
 

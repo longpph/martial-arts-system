@@ -16,4 +16,8 @@ public interface BeltRankService {
     BeltRank create(BeltRankForm form);
 
     BeltRank update(Long id, BeltRankForm form);
+
+    void delete(Long id);
+
+    List<BeltRank> reorder(Long martialArtId, List<Long> orderedIds);
 }

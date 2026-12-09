@@ -60,7 +60,7 @@
                             th:text="${st.joinedDate != null ? #temporals.format(st.joinedDate, 'dd/MM/yyyy') : '—'}">—</td>
                         <td>
                             <span class="badge"
-                                  th:classappend="${st.status.name() == 'ACTIVE'} ? ' badge--jade' : ' badge--neutral'"
+                                  th:classappend="${st.status.name() == 'ACTIVE'} ? ' badge--jade' : ' badge--danger'"
                                   th:text="${st.status.displayName}">Hoạt động</span>
                         </td>
                         <td>

@@ -112,7 +112,7 @@
                                   th:text="#{public.instructorDetail.noRatingBadge}">Chưa có đánh giá</span>
                         </div>
                         <div class="card__body">
-                            <div class="belt-list" th:if="${instructorReviews != null and !#lists.isEmpty(instructorReviews)}">
+                            <div class="belt-list" data-paginate="5" th:if="${instructorReviews != null and !#lists.isEmpty(instructorReviews)}">
                                 <div class="belt-row" th:each="rev : ${instructorReviews}">
                                     <div>
                                         <strong th:text="${rev.studentName}">Học viên</strong>
@@ -162,7 +162,7 @@
 
                         <div class="subform-block" th:if="${!#lists.isEmpty(instructor.currentBelts)}">
                             <h3 class="card__title" th:text="#{public.instructorDetail.currentBelts}">Cấp đai hiện tại</h3>
-                            <div class="belt-list">
+                            <div class="belt-list" data-paginate="5">
                                 <div class="belt-row" th:each="belt : ${instructor.currentBelts}">
                                     <span class="belt-row__art" th:text="${belt.martialArtName}">Taekwondo</span>
                                     <span th:replace="~{fragments/belt-badge :: beltBadge(${belt.beltName}, ${belt.colorHex})}"></span>

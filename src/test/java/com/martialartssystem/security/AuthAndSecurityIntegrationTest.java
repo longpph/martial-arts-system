@@ -187,13 +187,13 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("auth/profile"))
                 .andExpect(model().attribute("canEditProfile", false))
-                .andExpect(content().string(containsString("portal-subnav")))
+                .andExpect(content().string(containsString("portal-sidebar")))
                 .andExpect(content().string(not(containsString("dashboard-shell"))));
 
         mockMvc.perform(get("/student/dashboard").with(user(principal)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("student/dashboard"))
-                .andExpect(content().string(containsString("portal-subnav")))
+                .andExpect(content().string(containsString("portal-sidebar")))
                 .andExpect(content().string(not(containsString("dashboard-shell"))));
 
         // Student cố gửi POST /profile tự sửa hồ sơ phải bị chặn 403 Forbidden (Mức 1)
@@ -343,7 +343,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(content().string(containsString("dashboard-shell")));
         mockMvc.perform(get("/instructor/dashboard").with(user(adminInstructorPrincipal)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("portal-subnav")))
+                .andExpect(content().string(containsString("portal-sidebar")))
                 .andExpect(content().string(not(containsString("dashboard-shell"))));
 
         // HLV thuần không vào được Back-office (/admin/**, /staff/**), dùng Portal layout ở /instructor/**
@@ -353,7 +353,7 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/instructor/dashboard").with(user(pureInstructorPrincipal)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("portal-subnav")))
+                .andExpect(content().string(containsString("portal-sidebar")))
                 .andExpect(content().string(not(containsString("dashboard-shell"))));
 
         // Lễ tân (ADR-015) xem & cập nhật hồ sơ Học viên tại /staff/students/**
@@ -683,10 +683,10 @@ class AuthAndSecurityIntegrationTest {
         mockMvc.perform(post("/admin/users/" + instructor.getId() + "/status")
                         .with(user(adminPrincipal))
                         .with(csrf())
-                        .param("status", "INACTIVE"))
+                        .param("status", "LOCKED"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attributeExists("successMessage"));
-        assertThat(userRepository.findById(instructor.getId()).orElseThrow().getStatus()).isEqualTo(UserStatus.INACTIVE);
+        assertThat(userRepository.findById(instructor.getId()).orElseThrow().getStatus()).isEqualTo(UserStatus.LOCKED);
 
         mockMvc.perform(post("/admin/users/" + student.getId() + "/status")
                         .with(user(adminPrincipal))

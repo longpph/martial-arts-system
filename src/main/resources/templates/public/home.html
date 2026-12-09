@@ -276,7 +276,7 @@
                 </p>
             </div>
 
-            <div class="pricing-grid" th:if="${!#lists.isEmpty(overview.packages)}">
+            <div class="pricing-grid" data-paginate="5" th:if="${!#lists.isEmpty(overview.packages)}">
                 <article class="price-card" th:each="pkg : ${overview.packages}">
                     <div>
                         <span class="badge badge--neutral" th:text="${@i18n.label(pkg.packageType)}">Lớp nhóm</span>

@@ -766,94 +766,75 @@
   min-height: 100vh;
 }
 
-.portal-subnav-wrap {
-  position: sticky;
+.portal-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  flex: 1;
+  min-width: 0;
+}
+
+.portal-sidebar {
   top: var(--topbar-height);
-  z-index: 25;
-  background-color: rgba(255, 253, 249, 0.94);
+  height: calc(100vh - var(--topbar-height));
+}
+
+.portal-workspace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.portal-mobile-bar {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: rgba(255, 253, 249, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-border);
 }
 
-.portal-subnav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
-  padding: var(--space-3) 0;
-}
-
-.portal-subnav__group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.portal-subnav__group + .portal-subnav__group {
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--color-border-strong);
-}
-
-.portal-subnav__label {
-  font-size: 0.7rem;
+.portal-mobile-bar__title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent-hover);
-  margin-right: var(--space-1);
-}
-
-.portal-subnav__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  border: 1px solid transparent;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
-}
-
-.portal-subnav__link:hover {
-  background-color: var(--color-surface-muted);
   color: var(--color-text);
-}
-
-.portal-subnav__link--active {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font-weight: 600;
-}
-
-.portal-subnav__link--active:hover {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
-  color: var(--color-on-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .portal-main {
   flex: 1;
-  padding: var(--space-8) 0 var(--space-12);
+  padding: var(--space-6) var(--space-6) var(--space-12);
 }
 
-@media (max-width: 900px) {
-  .portal-subnav-wrap {
-    position: static;
+.portal-content {
+  max-width: 1460px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+  .portal-shell {
+    grid-template-columns: 1fr;
   }
 
-  .portal-subnav__group + .portal-subnav__group {
-    padding-left: 0;
-    border-left: none;
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--color-border);
-    width: 100%;
+  .portal-sidebar {
+    top: 0;
+    height: 100vh;
+  }
+
+  .portal-mobile-bar {
+    display: flex;
+  }
+
+  .portal-mobile-bar__btn {
+    display: inline-flex;
   }
 
   .portal-main {
-    padding: var(--space-6) 0 var(--space-10);
+    padding: var(--space-5) var(--space-4) var(--space-10);
   }
 }
 
@@ -1010,4 +991,429 @@
   .class-form__ref-card {
     position: static;
   }
+}
+
+/* === Portal Interactive Schedule Calendar (Tuần & Tháng — HLV & Học viên) === */
+.cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.cal-toolbar__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cal-toolbar__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-toolbar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cal-date-jump {
+  width: 158px;
+  min-height: 36px;
+  padding: 0.3rem 0.65rem;
+  font-size: var(--text-xs);
+  border-radius: var(--radius-pill);
+}
+
+.cal-view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+}
+
+.cal-view-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.cal-view-switch__btn.is-active {
+  background: linear-gradient(135deg, var(--color-primary-bright) 0%, var(--color-primary) 100%);
+  color: var(--color-on-primary);
+  box-shadow: 0 4px 12px -4px rgba(169, 35, 35, 0.45);
+}
+
+.cal-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.timetable-legend__dot--accent {
+  background-color: var(--color-accent);
+}
+
+.timetable-legend__dot--info {
+  background-color: var(--color-info);
+}
+
+.timetable__day-date {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0.12rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(253, 248, 240, 0.1);
+  color: var(--color-accent-bright);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timetable__day-head--today {
+  background: linear-gradient(180deg, rgba(169, 35, 35, 0.92) 0%, var(--color-chrome-bg) 100%);
+  box-shadow: inset 0 -2px 0 var(--color-accent-bright);
+}
+
+.timetable__day-head--today .timetable__day-date {
+  background-color: var(--color-accent-bright);
+  color: var(--color-on-accent);
+}
+
+.timetable__cell--today {
+  background-color: rgba(252, 245, 230, 0.72);
+}
+
+.timetable--portal {
+  min-width: 1080px;
+}
+
+.timetable-slot--portal {
+  height: auto;
+  min-height: 118px;
+}
+
+.timetable-slot--accent {
+  border-left-color: var(--color-accent);
+  background: linear-gradient(180deg, var(--color-surface) 0%, rgba(252, 245, 230, 0.65) 100%);
+}
+
+.timetable-slot--info {
+  border-left-color: var(--color-info);
+  background: linear-gradient(180deg, var(--color-surface) 0%, rgba(228, 239, 250, 0.58) 100%);
+}
+
+.timetable-slot--cancelled {
+  border-left-color: var(--color-danger);
+  background: linear-gradient(180deg, var(--color-surface) 0%, rgba(251, 233, 233, 0.52) 100%);
+  opacity: 0.72;
+}
+
+.timetable-slot--static {
+  cursor: default;
+}
+
+.timetable-slot--static:hover {
+  transform: none;
+  box-shadow: var(--shadow-xs);
+}
+
+.timetable-slot__action {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* === Month Calendar Grid === */
+.cal-month-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cal-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(136px, 1fr));
+  min-width: 952px;
+  border-collapse: collapse;
+}
+
+.cal-month-head {
+  padding: var(--space-3) var(--space-2);
+  background-color: var(--color-chrome-bg);
+  color: var(--color-chrome-text);
+  border-right: 1px solid var(--color-chrome-border);
+  border-bottom: 1px solid var(--color-chrome-border);
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 700;
+  text-align: center;
+}
+
+.cal-month-head:nth-child(7n) {
+  border-right: 0;
+}
+
+.cal-month-head--weekend {
+  background-color: var(--color-chrome-surface);
+  color: var(--color-accent-bright);
+}
+
+.cal-month-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 126px;
+  padding: var(--space-2);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background-color: rgba(255, 253, 249, 0.85);
+}
+
+.cal-month-cell:nth-child(7n) {
+  border-right: 0;
+}
+
+.cal-month-cell--weekend {
+  background-color: rgba(252, 245, 230, 0.42);
+}
+
+.cal-month-cell--outside {
+  background-color: rgba(243, 236, 224, 0.55);
+  color: var(--color-text-muted);
+}
+
+.cal-month-cell--outside .cal-month-day-btn {
+  opacity: 0.55;
+}
+
+.cal-month-cell--today {
+  background-color: rgba(252, 245, 230, 0.92);
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+
+.cal-month-cell__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.cal-month-day-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 0.45rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.cal-month-day-btn:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-primary);
+}
+
+.cal-month-cell--today .cal-month-day-btn {
+  background: linear-gradient(135deg, var(--color-primary-bright), var(--color-primary));
+  color: var(--color-on-primary);
+}
+
+.cal-month-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cal-month-event {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  border-left-width: 3px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+a.cal-month-event:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-xs);
+  color: var(--color-text);
+}
+
+.cal-month-event--heritage {
+  border-left-color: var(--color-jade);
+  background-color: rgba(230, 242, 238, 0.55);
+}
+
+.cal-month-event--accent {
+  border-left-color: var(--color-accent);
+  background-color: rgba(252, 245, 230, 0.85);
+}
+
+.cal-month-event--info {
+  border-left-color: var(--color-info);
+  background-color: rgba(228, 239, 250, 0.72);
+}
+
+.cal-month-event--cancelled {
+  border-left-color: var(--color-danger);
+  background-color: rgba(251, 233, 233, 0.65);
+  opacity: 0.72;
+}
+
+.cal-month-event__time {
+  font-weight: 700;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-month-event__title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-month-event__meta {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-empty-note {
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .cal-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cal-toolbar__nav,
+  .cal-toolbar__right {
+    justify-content: space-between;
+  }
+}
+
+/* === Belt Rank Drag-and-Drop Reorder === */
+.belt-reorder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.belt-reorder-status {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-jade);
+}
+
+.belt-reorder-status--error {
+  color: var(--color-danger);
+}
+
+.drag-col {
+  width: 40px;
+  text-align: center;
+  padding-left: var(--space-2);
+  padding-right: var(--space-1);
+}
+
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  cursor: grab;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.drag-handle:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-primary);
+}
+
+.belt-rank-row {
+  transition: background-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.belt-rank-row.is-dragging {
+  opacity: 0.45;
+  background-color: var(--color-accent-soft);
+}
+
+.belt-rank-row.is-dragging .drag-handle {
+  cursor: grabbing;
+}
+
+.belt-rank-row.is-drag-disabled {
+  opacity: 0.4;
+}
+
+.belt-rank-row.is-drop-before td {
+  box-shadow: inset 0 3px 0 0 var(--color-primary);
+}
+
+.belt-rank-row.is-drop-after td {
+  box-shadow: inset 0 -3px 0 0 var(--color-primary);
+}
+
+.belt-rank-row.is-reordered-flash {
+  background-color: var(--color-jade-soft);
+}
+
+.mb-4 {
+  margin-bottom: var(--space-4);
 }

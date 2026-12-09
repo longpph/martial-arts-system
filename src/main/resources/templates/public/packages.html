@@ -28,7 +28,7 @@
                    th:text="${@i18n.label(pt)}">Loại gói</a>
             </div>
 
-            <div class="pricing-grid" th:if="${!#lists.isEmpty(packages)}">
+            <div class="pricing-grid" data-paginate="5" th:if="${!#lists.isEmpty(packages)}">
                 <article class="price-card" th:each="pkg : ${packages}">
                     <div>
                         <span class="badge badge--neutral" th:text="${@i18n.label(pkg.packageType)}">Lớp nhóm</span>

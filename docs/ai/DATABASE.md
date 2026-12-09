@@ -44,7 +44,7 @@
 | `address` | `VARCHAR(255)` | `NULL` | |
 | `auth_provider` | `VARCHAR(20)` | `NOT NULL, DEFAULT 'LOCAL'` | Enum `AuthProvider`: `LOCAL`, `GOOGLE` |
 | `provider_id` | `VARCHAR(150)` | `NULL` | Subject ID từ OAuth2 |
-| `status` | `VARCHAR(20)` | `NOT NULL, DEFAULT 'ACTIVE'` | Enum `UserStatus`: `ACTIVE`, `INACTIVE`, `LOCKED` |
+| `status` | `VARCHAR(20)` | `NOT NULL, DEFAULT 'ACTIVE'` | Enum `UserStatus`: `ACTIVE`, `LOCKED` (`INACTIVE` cũ được `LegacyUserStatusMigration` tự chuyển sang `LOCKED`) |
 | `created_at` / `updated_at` | `DATETIME(6)` | `NOT NULL` | JPA Auditing |
 
 #### 2. `roles` → Entity `Role`

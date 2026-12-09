@@ -18,9 +18,8 @@ public class BeltRankForm {
     @Pattern(regexp = "^$|^#[0-9A-Fa-f]{6}$", message = "Mã màu phải theo định dạng hex 6 ký tự (ví dụ: #EAB308).")
     private String colorHex = "#F8FAFC";
 
-    @NotNull(message = "Thứ tự cấp bậc không được để trống.")
     @Min(value = 1, message = "Thứ tự cấp bậc phải từ 1 trở lên.")
-    private Integer levelOrder = 1;
+    private Integer levelOrder;
 
     @NotNull(message = "Số buổi tối thiểu không được để trống.")
     @Min(value = 0, message = "Số buổi tối thiểu không được âm.")

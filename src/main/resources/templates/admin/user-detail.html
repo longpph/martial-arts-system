@@ -87,8 +87,8 @@
             <div class="card__header">
                 <h3 class="card__title">Trạng thái Tài khoản</h3>
                 <span class="badge"
-                      th:classappend="${userDetail.status.name() == 'ACTIVE'} ? ' badge--jade' : (${userDetail.status.name() == 'LOCKED'} ? ' badge--danger' : ' badge--neutral')"
-                      th:text="${userDetail.status.displayName}">Hoạt động</span>
+                      th:classappend="${userDetail.status.name() == 'ACTIVE'} ? ' badge--jade' : ' badge--danger'"
+                      th:text="${userDetail.status.displayName}">Đang hoạt động</span>
             </div>
             <div class="card__body">
                 <form th:action="@{/admin/users/{id}/status(id=${userDetail.id})}"
@@ -107,7 +107,9 @@
                     </button>
                 </form>
                 <p class="form-hint mt-3">
-                    Khi chuyển sang <strong>Tạm khóa</strong> hoặc <strong>Ngừng hoạt động</strong>, phiên đăng nhập hiện tại của tài khoản sẽ bị chấm dứt ngay lập tức.
+                    Khi chuyển sang <strong>Khoá tài khoản</strong>, phiên đăng nhập hiện tại sẽ bị chấm dứt ngay lập tức.
+                    <strong>Học viên</strong> sẽ bị loại khỏi danh sách lớp/điểm danh và tự hủy yêu cầu 1-1, hóa đơn chưa thanh toán (bị chặn nếu còn buổi 1-1 đã xác nhận sắp tới).
+                    <strong>Huấn luyện viên</strong> bị chặn nếu còn lớp đang mở/đang giảng dạy, buổi dạy thay hoặc buổi 1-1 đã xác nhận sắp tới; tự từ chối/hủy yêu cầu 1-1 đang chờ và ẩn khỏi trang công khai.
                 </p>
             </div>
         </article>

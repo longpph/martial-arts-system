@@ -14,64 +14,51 @@
     </div>
 
     <article class="card">
-        <div class="card__header">
-            <h3 class="card__title" data-auto-filter-sync="title">
-                <span th:text="#{instructor.sessions.fromTitle}">Buổi dạy từ ngày</span>
-                <span class="tabular-nums" th:text="${#temporals.format(selectedFromDate, 'dd/MM/yyyy')}"></span>
-            </h3>
-            <form th:action="@{/instructor/sessions}" method="get" class="table-actions" data-auto-filter-form>
-                <input type="date" name="fromDate" class="form-control tabular-nums"
-                       th:value="${selectedFromDate}" th:aria-label="#{instructor.sessions.fromDateAria}">
-                <button type="submit" class="btn btn--secondary btn--sm" th:text="#{instructor.sessions.viewScheduleBtn}">Xem lịch</button>
-            </form>
-        </div>
-        <div class="card__body" data-auto-filter-target="instructor-sessions">
-            <div class="table-wrap" th:if="${!#lists.isEmpty(sessions)}">
-                <table class="table">
-                    <thead>
-                    <tr>
-                        <th th:text="#{student.dashboard.nextGroup.colDateTime}">Ngày &amp; Giờ</th>
-                        <th th:text="#{student.dashboard.nextGroup.colClass}">Lớp học</th>
-                        <th th:text="#{student.schedule.upcomingGroup.colRoom}">Phòng tập</th>
-                        <th th:text="#{common.status}">Trạng thái</th>
-                        <th th:text="#{instructor.dashboard.upcomingGroup.colAttendance}">Điểm danh</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="ses : ${sessions}">
-                        <td class="tabular-nums">
-                            <strong th:text="${#temporals.format(ses.sessionDate, 'dd/MM/yyyy')}"></strong>
-                            <div class="text-xs text-muted" th:text="${@i18n.dayOfWeek(ses.sessionDate)} + ' · ' + ${ses.timeRangeLabel}"></div>
-                        </td>
-                        <td>
-                            <div class="mono text-xs text-muted" th:text="${ses.classCode}"></div>
-                            <strong th:text="${ses.className}"></strong>
-                            <span class="badge badge--accent" th:if="${ses.substituteInstructor}"
-                                  th:text="#{student.schedule.upcomingGroup.substitute}">Dạy thay</span>
-                            <div class="text-xs text-muted" th:if="${ses.topic != null}"
-                                 th:text="#{instructor.sessions.topicPrefix(${ses.topic})}"></div>
-                        </td>
-                        <td th:text="${ses.roomName}"></td>
-                        <td>
-                            <span class="badge"
-                                  th:classappend="${ses.status.name() == 'SCHEDULED'} ? ' badge--jade' :
-                                                  (${ses.status.name() == 'COMPLETED'} ? ' badge--info' : ' badge--danger')"
-                                  th:text="${@i18n.label(ses.status)}"></span>
-                        </td>
-                        <td>
-                            <a class="btn btn--primary btn--sm"
-                               th:if="${ses.status.name() != 'CANCELLED'}"
-                               th:href="@{/instructor/sessions/{id}/attendance(id=${ses.id})}"
-                               th:text="#{instructor.dashboard.upcomingGroup.openAttendance}">Mở điểm danh</a>
-                            <span class="text-xs text-muted" th:if="${ses.status.name() == 'CANCELLED'}"
-                                  th:text="#{instructor.sessions.cancelled}">Đã hủy</span>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
+        <div class="card__body"
+             data-schedule-calendar="instructor"
+             th:data-initial-date="${#temporals.format(selectedFromDate, 'yyyy-MM-dd')}">
+
+            <div class="cal-legend-bar">
+                <div class="timetable-legend">
+                    <span class="timetable-legend__item">
+                        <span class="timetable-legend__dot timetable-legend__dot--heritage" aria-hidden="true"></span>
+                        <span th:text="#{instructor.sessions.pageTitle}">Lịch dạy chính</span>
+                    </span>
+                    <span class="timetable-legend__item">
+                        <span class="timetable-legend__dot timetable-legend__dot--accent" aria-hidden="true"></span>
+                        <span th:text="#{student.schedule.upcomingGroup.substitute}">Dạy thay</span>
+                    </span>
+                    <span class="timetable-legend__item">
+                        <span class="timetable-legend__dot timetable-legend__dot--info" aria-hidden="true"></span>
+                        <span>Đã hoàn thành</span>
+                    </span>
+                    <span class="timetable-legend__item">
+                        <span class="timetable-legend__dot timetable-legend__dot--combat" aria-hidden="true"></span>
+                        <span th:text="#{instructor.sessions.cancelled}">Đã hủy</span>
+                    </span>
+                </div>
+                <span class="timetable-legend__summary tabular-nums" data-cal-summary>0</span>
             </div>
-            <div class="empty-state" th:if="${#lists.isEmpty(sessions)}" th:text="#{instructor.sessions.empty}">
-                Không có buổi dạy nào từ mốc ngày đã chọn.
+
+            <div data-cal-mount></div>
+
+            <div class="cal-data" hidden>
+                <div th:each="ses : ${sessions}"
+                     data-cal-event
+                     th:data-date="${#temporals.format(ses.sessionDate, 'yyyy-MM-dd')}"
+                     th:data-start="${#temporals.format(ses.startTime, 'HH:mm')}"
+                     th:data-end="${#temporals.format(ses.endTime, 'HH:mm')}"
+                     th:data-time-range="${ses.timeRangeLabel}"
+                     th:data-title="${ses.className}"
+                     th:data-subtitle="${ses.martialArtName}"
+                     th:data-badge="${ses.substituteInstructor ? 'Dạy thay' : ses.classCode}"
+                     th:data-room="${ses.roomName}"
+                     th:data-meta="${ses.topic != null ? ses.topic : ''}"
+                     th:data-variant="${ses.status.name() == 'CANCELLED' ? 'cancelled' : (ses.status.name() == 'COMPLETED' ? 'info' : (ses.substituteInstructor ? 'accent' : 'heritage'))}"
+                     th:data-href="${ses.status.name() != 'CANCELLED'} ? @{/instructor/sessions/{id}/attendance(id=${ses.id})} : ''"
+                     th:data-action-label="${ses.status.name() != 'CANCELLED'} ? #{instructor.dashboard.upcomingGroup.openAttendance} : ''">
+                    <span data-cal-status th:text="${@i18n.label(ses.status)}"></span>
+                </div>
             </div>
         </div>
     </article>

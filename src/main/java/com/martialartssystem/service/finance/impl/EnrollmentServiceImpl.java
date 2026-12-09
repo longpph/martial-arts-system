@@ -488,7 +488,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             StudentProfile student = studentProfileRepository.findByIdWithUser(requestedStudentProfileId)
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ học viên đã chọn."));
             if (student.getUser().getStatus() != UserStatus.ACTIVE) {
-                throw new BusinessRuleException("STUDENT_INACTIVE", "Tài khoản học viên hiện không hoạt động.");
+                throw new BusinessRuleException("STUDENT_INACTIVE", "Tài khoản học viên hiện đang bị khoá.");
             }
             return student;
         }
